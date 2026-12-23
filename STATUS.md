@@ -10,10 +10,10 @@ Updated 2026-12-23.
 - With strictly local markedness, HG is finite-state (C-002, proof reviewed once by a fresh agent). The proof gives a transducer with at most N(B + 2)^N states: N is the product size and B sums weight * (length - 1) over the banned strings. The transducer it describes matched brute force on 157,662 words from 1,600 random grammars. With C-004, exponential size is sometimes needed, and on that family the two bounds differ only by a log factor in the exponent.
 - Locality matters: one three-state constraint is enough to make HG count (C-003).
 - Finite-state does not mean small (C-004, proof reviewed once by a fresh agent). A family of HG grammars with one strictly local markedness constraint (weight 3) and IDENT (weight 1) has a product of 2p - 1 states, but every transducer for the map (all optima, at most one input symbol per arc) needs at least 2^(p-1). So Siewert's (2026) fast generation for one input does not carry over to compiling the whole map.
-- Constraints that are local on a tier seem to keep HG finite-state too (C-005, draft: a proof sketch that nobody has checked). In 2,400 random fragment grammars the cost gap between states was always finite, and brute force on 3,000 others agreed with the bound. The reason is the one in C-002: only a bounded number of banned patterns can cross any cut.
+- Constraints that are local on a tier keep HG finite-state too (C-005, proof reviewed once by a fresh agent). The proof covers any fragment grammar whose constraints have bounded carry-over: moving a continuation from one output to another output of the same input adds at most a constant number of violations. That can be decided from the grammar and does not depend on the weights. It is sufficient, not shown to be necessary. Strict ranking and contour tiers are not covered.
 - Graph fragments are now the representation for tone and laryngeal data (SPEC 6), run against `evidence/` (SPEC 7). See "Evidence so far".
 
-Only C-002 and C-004 have been reviewed. C-001 is known. Lamont and Emerson may already have the finite-state part of C-002.
+C-002, C-004 and C-005 have each been reviewed once, by a fresh agent and not by a person. C-001 is known. Lamont and Emerson may already have the finite-state part of C-002.
 
 ## Evidence so far
 
@@ -35,17 +35,17 @@ Five languages are entered: 93 forms, of which 86 can be modelled in version 1. 
 
 **Itunyoso Triqui, `foot`.** Eight constraints. The listed ranking gets all 20 forms, and so do weights 8, 7, ..., 1 and 128, 64, ..., 1. Drop any one constraint and no ranking fits.
 
-- **Finite-state? Not settled**, for the ranking (cap 2,000,000) or either set of weights (cap 3,000,000). Those caps were reached at input length 6, with about ten times more vectors at each length.
-- **Probably finite-state with those weights.** The gap between any two states is at most 20 with weights 8, ..., 1 and at most 170 with 128, ..., 1 (`claims/C-005-tier-local/triqui_gap.py`). A finite gap is enough, by the argument of C-002, but that step is not reviewed for grammars with forbidden outputs and the gap comes from one program. It says nothing about strict ranking.
+- **Finite-state? Yes with any positive rational weights** (C-005, Corollary 2). Not settled for the ranking. The engine's closure hits its cap either way (2,000,000 for the ranking, 3,000,000 for the weights) at input length 6, with about ten times more vectors at each length.
+- The gap between any two states is 20 with weights 8, ..., 1 (two programs) and at most 170 with 128, ..., 1 (`claims/C-005-tier-local/triqui_gap.py`). The bound read off the proof for the first set is 182.
 - `realize`, which keeps each input tone near where it started, is what makes it large. It is not strictly local, so C-002 does not cover this grammar. Without it, weights 7, ..., 1 close at 213,127 vectors.
 - First test of `banned_on_tier`: add a ban on 1 or 2 next to 4 on the tone tier (slide 19) to that smaller grammar and it still closes, with weight 1, 3 or 8 on the new constraint (at most 250,783 vectors). That is three grammars, not evidence for a general claim. No form needs the ban.
 - This is a consistency check too. The constraints were built with the forms in view, some inputs are inferred (marked in `note`), and no form is `blocked`, which SPEC 7 asks for. Tone 5 is left out because no form has it.
 
 ## Next
 
-1. Decide the angle. The general theorem is the part most likely to be taken. The open ground is the boundary: which finite-state constraints keep HG finite-state, and can that be decided from the grammar?
+1. Decide the angle. The general theorem is the part most likely to be taken. The open ground is the boundary: which finite-state constraints keep HG finite-state, and can that be decided from the grammar? C-005 gives a decidable sufficient condition; whether it is close to necessary is open.
 2. Read the four items at the end of `lit/novelty.md`.
-3. Write out the proof of C-005 and have a fresh reader check it, after reading Lamont and Hao for it. State it for any grammar with finite gaps, so that it covers Triqui; then the gap can replace the missing pruning in SPEC 5. Also find Triqui forms where spreading fails.
+3. Use the bounded gap in place of the missing pruning in SPEC 5, so that `closure` can settle fragment grammars like Triqui. Also find Triqui forms where spreading fails.
 4. Find Schuh's Bade material to settle how ɗɡ counts.
 5. Second implementation of the closure certificate, then vary the axes listed as `unvaried` in C-002.
 

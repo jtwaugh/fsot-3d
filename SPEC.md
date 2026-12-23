@@ -74,7 +74,7 @@ So links on a tier cannot cross. A single shared timeline is needed because chec
 
 **Not modelled yet:** floating elements, two elements of one tier on one slot (contours), slot insertion and loss, links between tiers.
 
-**What is and is not new.** Fragments that merge when joined, and string codes for non-crossing graphs, are published (`lit/novelty.md`). With only `per_slot` and `banned_fragments` this is the string engine with a better alphabet. What may be new is `banned_on_tier`: C-005 (draft) says that HG stays finite-state with it. Section 5 does not prune fragment grammars, so `closure` often hits its cap on them even when the map is finite-state.
+**What is and is not new.** Fragments that merge when joined, and string codes for non-crossing graphs, are published (`lit/novelty.md`). With only `per_slot` and `banned_fragments` this is the string engine with a better alphabet. What may be new is `banned_on_tier`: C-005 (reviewed) says that HG stays finite-state with it. Section 5 does not prune fragment grammars, so `closure` often hits its cap on them even when the map is finite-state.
 
 ## 7. Evidence
 
