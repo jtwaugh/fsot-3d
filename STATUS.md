@@ -15,7 +15,7 @@ Updated 2026-12-23.
 - Graph fragments are now the representation for tone and laryngeal data (SPEC 6), run against `evidence/` (SPEC 7). See "Evidence so far".
 - A side question: when no ranking fits, how hard is it to find one believable constraint that repairs it? NP-complete if the constraint bans one natural class and the feature list is part of the input (C-009, proof reviewed once by a fresh agent). Easy for a fixed feature list or a ban on one string of segments. The hardness is known in substance from multiple-instance learning; which constraint classes make repair tractable is open.
 
-C-002, C-004, C-005, C-006, C-007, C-009 and C-010 have each been reviewed once, by a fresh agent and not by a person. C-001 is known. Lamont and Emerson may already have the finite-state part of C-002.
+C-002, C-004, C-005, C-006, C-007, C-009, C-010 and C-011 have each been reviewed once, by a fresh agent and not by a person. C-001 is known. Lamont and Emerson may already have the finite-state part of C-002.
 
 ## Evidence so far
 
@@ -97,7 +97,7 @@ C-005 does not cover contour tiers, so it says nothing about the Tsonga model. T
 
 ## Next
 
-1. Decide the angle. The general theorem is the part most likely to be taken. The open ground is the boundary: which finite-state constraints keep HG finite-state, and can that be decided from the grammar? C-005 gives a decidable sufficient condition; whether it is close to necessary is open.
+1. Decide the angle. The general theorem is the part most likely to be taken. The open ground is the boundary: which finite-state constraints keep HG finite-state, and can that be decided from the grammar? C-005 gives a decidable sufficient condition; whether it is close to necessary is open. C-011 (proof reviewed once by a fresh agent) answers the second half for HG with rational weights and substitution only: yes, given a published theorem on min-plus automata that we have not checked, but with no program and no running time. For OT it stays open.
 2. Read the items at the end of `lit/novelty.md`.
 3. Use the bounded gap in place of the missing pruning in SPEC 5, so that `closure` can settle fragment grammars like Triqui. Also find Triqui forms where spreading fails.
 4. Find Schuh's Bade material to settle how ɗɡ counts.
