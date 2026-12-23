@@ -1,4 +1,4 @@
-"""Independent check of SPEC 6 and the Western Bade models. Imports nothing from src/fsot.
+"""Independent check of SPEC 6 and the models of Western Bade and Itunyoso Triqui. Imports nothing from src/fsot.
 
 Graphs are lists of elements (label, first slot, last slot), never symbol strings. Every
 output graph is enumerated, and constraints are read off the elements."""
@@ -61,14 +61,42 @@ def bade(tone, laryngeal, phrase, out, derived_only):
     )
 
 
-def table(form, derived_only):
+def triqui(tone, syllable, out):
+    """Violations: realize, no_4_outside_foot, spread_1, no_rise, few, ident, default, no_3."""
+    slots = range(max(e[2] for e in syllable) + 1)
+    now = [carrier(out, k)[0] for k in slots]
+    was = [(carrier(tone, k) or (None,))[0] for k in slots]
+    origins = [0] + [e[1] for e in tone]
+    seams = list(zip(out, out[1:]))
+    final = [(a, b) for l, a, b in syllable if l == "s"]
+    return (
+        sum(e[0] not in now[since : e[1] + 1] for e, since in zip(tone, origins)),
+        sum(now[k] == "4" for l, a, b in syllable if l == "x" for k in range(a, b + 1)),
+        sum(y[0] == "1" and x[2] > x[1] for x, y in seams),
+        sum(x[0] < y[0] and any(a < y[1] <= b for a, b in final) for x, y in seams),
+        len(out),
+        sum(w is not None and w != o for w, o in zip(was, now)),
+        sum(e[0] != "3" for e in out),
+        now.count("3"),
+    )
+
+
+def tabulate(n, labels, count):
     """{violations: set of output label rows} over every fully toned output graph."""
-    tone, lar, phrase = (read(form[t]) for t in ("tone", "laryngeal", "phrase"))
-    n, out = len(form["tone"].split()), {}
-    for g in tier_graphs(n, "HL"):
-        labels = tuple(carrier(g, k)[0] for k in range(n))
-        out.setdefault(bade(tone, lar, phrase, g, derived_only), set()).add(labels)
+    out = {}
+    for g in tier_graphs(n, labels):
+        out.setdefault(count(g), set()).add(tuple(carrier(g, k)[0] for k in range(n)))
     return out
+
+
+def bade_table(form, derived_only):
+    tone, lar, phrase = (read(form[t]) for t in ("tone", "laryngeal", "phrase"))
+    return tabulate(len(form["tone"].split()), "HL", lambda g: bade(tone, lar, phrase, g, derived_only))
+
+
+def triqui_table(form):
+    tone, syllable = read(form["tone"]), read(form["syllable"])
+    return tabulate(len(form["tone"].split()), "1234", lambda g: triqui(tone, syllable, g))
 
 
 def winners(profiles):
@@ -88,12 +116,12 @@ def winners(profiles):
     return set(rec(frozenset(profiles), frozenset(range(size))))
 
 
-def fitting_ranking(forms, derived_only):
-    """A ranking (constraint indices, best first) that yields 'out' for every form, or None.
+def fitting_ranking(forms, table):
+    """table(form) gives its profiles. A ranking (constraint indices, best first) that yields 'out' for every form, or None.
     Depth-first over rankings; a branch dies once some form has lost every attested output."""
     start = []
     for f in forms:
-        t = table(f, derived_only)
+        t = table(f)
         start.append((t, {tuple(f["out"].split())}))
     size = len(next(iter(start[0][0])))
     dead = set()

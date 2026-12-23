@@ -18,6 +18,7 @@ from fsot.fragments import (  # noqa: E402
     FragmentGrammar,
     banned_fragments,
     banned_on_tier,
+    correspondence,
     joins,
     per_slot,
     primitives,
@@ -25,6 +26,7 @@ from fsot.fragments import (  # noqa: E402
 from fsot.models import models  # noqa: E402
 
 BADE = ROOT / "evidence" / "western-bade" / "forms.toml"
+TRIQUI = ROOT / "evidence" / "itunyoso-triqui" / "forms.toml"
 
 
 def fragments(tiers, labels, n):
@@ -34,6 +36,14 @@ def fragments(tiers, labels, n):
     for _ in range(n):
         out = [s + (p,) for s in out for p in prims if not s or joins(s[-1], p)]
     return [Fragment(tuple(tiers), s) for s in out]
+
+
+def any_link(form):
+    return graphs.bade_table(form, False)
+
+
+def derived(form):
+    return graphs.bade_table(form, True)
 
 
 def complete(f):
@@ -117,6 +127,20 @@ class Constraints(unittest.TestCase):
                         self.assertEqual(outs, {f})
                         self.assertEqual(best, (0, count([e[:3] for e in f.elements("t")])), str(f))
 
+    def test_correspondence_reads_the_input_under_each_output_slot(self):
+        # Violated where the output repeats the input label of the slot before.
+        def step(last, seen, o):
+            return seen, int(last is not None and last == o["t"][0])
+
+        c = correspondence(None, step, lambda i: i["t"][0])
+        g = FragmentGrammar({"t": ["H", "L"]}, {"t": ["H", "L"]}, {"c": c, "one": per_slot(lambda i, o: 1)})
+        for word in product("HL", repeat=4):
+            best, outs = g.optimum(Fragment.parse({"t": " ".join(word)}), ot(g.grammar, "c", "one"))
+            other = {"H": "L", "L": "H"}
+            self.assertEqual(best, (0, 4))
+            self.assertEqual({y.labels("t")[1:] for y in outs}, {tuple(other[x] for x in word[:-1])})
+            self.assertEqual({y.labels("t")[0] for y in outs}, {"H", "L"})
+
     def test_inputs_outside_the_grammar_are_rejected(self):
         g = models()["western-bade"]["any-link"].grammar
         with self.assertRaises(ValueError):
@@ -133,7 +157,7 @@ class Bade(unittest.TestCase):
 
     def compare(self, analysis, form, derived):
         """Engine against enumeration: the same winning profiles with the same surface forms."""
-        table = graphs.table(form, derived)
+        table = graphs.bade_table(form, derived)
         mine = analysis.grammar.contenders(Fragment.parse({t: form[t] for t in self.lang["tiers"]}))
         self.assertEqual(set(mine), graphs.winners(table))
         for p, outs in mine.items():
@@ -157,16 +181,49 @@ class Bade(unittest.TestCase):
                 self.compare(a, form, name == "derived-link")
 
     def test_which_analysis_fits(self):
-        self.assertIsNotNone(graphs.fitting_ranking(self.forms, True))
-        self.assertIsNone(graphs.fitting_ranking(self.forms, False))
+        self.assertIsNotNone(graphs.fitting_ranking(self.forms, derived))
+        self.assertIsNone(graphs.fitting_ranking(self.forms, any_link))
         clash = [f for f in self.forms if f["id"] in ("12b", "26d")]
-        self.assertIsNone(graphs.fitting_ranking(clash, False))
+        self.assertIsNone(graphs.fitting_ranking(clash, any_link))
         for f in clash:
-            self.assertIsNotNone(graphs.fitting_ranking([f], False))
+            self.assertIsNotNone(graphs.fitting_ranking([f], any_link))
 
     def test_the_failure_depends_on_how_the_cluster_is_coded(self):
         recoded = [dict(f, laryngeal=". G" + f["laryngeal"][3:]) if f["id"] in ("25d", "26d") else f for f in self.forms]
-        self.assertIsNotNone(graphs.fitting_ranking(recoded, False))
+        self.assertIsNotNone(graphs.fitting_ranking(recoded, any_link))
+
+
+class Triqui(unittest.TestCase):
+    def setUp(self):
+        _, self.forms = evidence.load(TRIQUI)
+        self.analysis = models()["itunyoso-triqui"]["foot"]
+
+    def compare(self, form):
+        table = graphs.triqui_table(form)
+        mine = self.analysis.grammar.contenders(Fragment.parse({t: form[t] for t in ("tone", "syllable")}))
+        self.assertEqual(set(mine), graphs.winners(table))
+        for p, outs in mine.items():
+            self.assertEqual({y.labels("tone") for y in outs}, table[p])
+
+    def test_every_form_matches_enumeration(self):
+        for f in self.forms:
+            self.compare(f)
+
+    def test_random_inputs_match_enumeration(self):
+        rng = random.Random(7)
+        for _ in range(60):
+            shape = rng.choice(["s -", "w s -", "x w s -"])
+            cells = []
+            for _ in shape.split():
+                cells.append(rng.choice(["-" if cells and cells[-1] != "." else ".", *"1234", "."]))
+            self.compare({"tone": " ".join(cells), "syllable": shape})
+
+    def test_listed_ranking_wins_by_enumeration(self):
+        # Constraint order in the checker is the listed ranking, so profiles compare directly.
+        self.assertEqual(self.analysis.ranking, self.analysis.grammar.grammar.names)
+        for f in self.forms:
+            table = graphs.triqui_table(f)
+            self.assertEqual(table[min(table)], {tuple(f["out"].split())}, f["id"])
 
 
 class Runner(unittest.TestCase):
@@ -200,7 +257,7 @@ class Runner(unittest.TestCase):
 
 class FiniteState(unittest.TestCase):
     def test_bade_with_weights_closes(self):
-        # Weights 8, 7, ..., 1 in ranking order. Closing needs about 1,500 vectors each.
+        # Weights 8, 7, ..., 1 in ranking order.
         for a in models()["western-bade"].values():
             weights = {n: len(a.ranking) - i for i, n in enumerate(a.ranking)}
             self.assertTrue(closure(a.grammar.grammar, hg(a.grammar.grammar, **weights), 5000).closed)

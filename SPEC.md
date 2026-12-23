@@ -7,7 +7,7 @@ The code in `src/fsot` implements this file. Change the spec first, then the cod
 - `pairs` maps `(input, output)` segment pairs to faithfulness violations. `""` on the input side is epenthesis, on the output side deletion. A pair that is missing is not available to GEN.
 - Faithfulness is therefore a one-state machine. Context-sensitive faithfulness is out of scope for now.
 - Each markedness constraint is a complete deterministic machine that reads only the output and adds violations. `banned(alphabet, *strings)` builds the strictly local ones: one violation per occurrence, overlaps included.
-- `forbidden` lists output substrings GEN never produces. They cannot win and they cannot knock out other candidates.
+- `forbidden` lists output substrings GEN never produces. They cannot win and they cannot knock out other candidates. It may also be a machine like a markedness constraint: then an output is never produced if it takes an arc with a violation.
 - Violations are non-negative integers. A cycle of cost-free epenthesis is rejected, because it would tie infinitely many outputs.
 
 ## 2. Product
@@ -30,7 +30,7 @@ A profile that loses under every ranking among prefixes ending in the same state
 
 ## 5. Closure certificate
 
-Read the input left to right and keep, for each state, the cost of the cheapest way to get there, relative to the cheapest state overall. If only finitely many such vectors are reachable, the grammar's optimal map is finite-state: a transducer can guess the next vector and state and follow only cost-tight arcs.
+Read the input left to right and keep, for each state, the cost of the cheapest way to get there, relative to the cheapest state overall. If only finitely many such vectors are reachable, the grammar's optimal map is finite-state: a transducer can track the vector, which the input fixes, choose a pair at each step and follow only cost-tight arcs.
 
 Pruning makes this useful. For states p and q, let `bound[p, q]` be the most any single output continuation can cost from q beyond its cost from p. If p already costs more than q by more than that bound, nothing optimal passes through p, so p is dropped. The bound is left out where it is infinite, and pruning is off when `forbidden` is used, because the two states might then not allow the same continuations.
 
@@ -38,6 +38,8 @@ When a score is a single number, as in HG, `closure` runs the same search on pla
 
 - `closed = True` is a certificate for that grammar. It has one implementation so far.
 - `closed = False` only means the cap was reached. It is not a proof that the map is not finite-state.
+
+The number of vectors can be exponential in the size of the product, and for some grammars so is every transducer for the map (C-004). So a grammar that is finite-state can still hit the cap, and raising the cap may not be practical.
 
 ## 6. Graph fragments
 
@@ -61,17 +63,18 @@ So links on a tier cannot cross. A single shared timeline is needed because chec
 
 **Primitives.** A one-slot fragment is a primitive. Every fragment is the join of exactly one sequence of primitives, so fragments and legal primitive sequences are in one-to-one correspondence.
 
-**Compiling to the engine.** Each primitive becomes one output symbol. Illegal neighbours go in `forbidden`. A left-edge symbol `#` stops a word from starting with an open element. Version 1 keeps the timeline: GEN may change the tiers named as `free`, but never adds or removes slots.
+**Compiling to the engine.** Each primitive becomes one output symbol. Illegal neighbours go in `forbidden`, as a machine that remembers only the last label on each tier. A left-edge symbol `#` stops a word from starting with an open element. Version 1 keeps the timeline: GEN may change the tiers named as `free`, but never adds or removes slots.
 
 **Constraints.**
 
 - `per_slot(f)`: violations from one input primitive and one output primitive. This covers faithfulness and links between tiers, such as H on a voiced onset.
 - `banned_fragments(*F)`: one violation per occurrence of a fragment in the output. Tiers a fragment does not mention can hold anything.
 - `banned_on_tier(tier, *patterns)`: one violation per run of labels that are consecutive on the tier, however many slots lie between or beneath them. This is local on the tier but not in the string code.
+- `correspondence(start, step, sees)`: a finite-state machine that reads the output together with a summary `sees(i)` of the input slot. It is needed when an output is judged against input material that may have moved, as in "each input tone must still be present somewhere". The summary becomes part of the output symbol. This is exact because every output slot stands on exactly one input slot, but it multiplies the alphabet by the number of summaries, so `sees` should keep as little as possible.
 
 **Not modelled yet:** floating elements, two elements of one tier on one slot (contours), slot insertion and loss, links between tiers.
 
-**What is and is not new.** Fragments that merge when joined, and string codes for non-crossing graphs, are published (`lit/novelty.md`). With only the first two kinds of constraint this is the string engine with a better alphabet. The open question is `banned_on_tier`: whether HG stays finite-state when constraints are local on a tier.
+**What is and is not new.** Fragments that merge when joined, and string codes for non-crossing graphs, are published (`lit/novelty.md`). With only `per_slot` and `banned_fragments` this is the string engine with a better alphabet. What may be new is `banned_on_tier`: C-005 (draft) says that HG stays finite-state with it. Section 5 does not prune fragment grammars, so `closure` often hits its cap on them even when the map is finite-state.
 
 ## 7. Evidence
 
@@ -98,12 +101,13 @@ So links on a tier cannot cross. A single shared timeline is needed because chec
 | Order | Language | Tiers that interact | Why | Source, and how it was seen |
 |---|---|---|---|---|
 | 1 | Western Bade (Chadic, Nigeria) | tone, laryngeal, phrase | Voiced onsets block H spreading and voiceless ones block L spreading. Many blocked forms | [Lee 2009, ROA 1027](https://roa.rutgers.edu/files/1027-0409/1027-LEE-0-0.PDF), citing Schuh 2002. Read. **Entered** |
-| 2 | Itunyoso Triqui (Otomanguean, Mexico) | tone, mora | Leftward spreading over any distance. No contours if slots are moras | [DiCanio slides](https://www.acsu.buffalo.edu/~cdicanio/pdfs/Week3_syllables_tone.pdf). Read. **Entered, no model** |
+| 2 | Itunyoso Triqui (Otomanguean, Mexico) | tone, syllable | Leftward spreading over any distance. No contours if slots are moras | [DiCanio slides](https://www.acsu.buffalo.edu/~cdicanio/pdfs/Week3_syllables_tone.pdf). Read. **Entered** |
 | 3 | San Martín Peras Mixtec (Otomanguean, Mexico) | tone, mora, laryngeal | Breathy and glottalized vowels interact with tone; mora loss; opacity. Needs contours | [Eischens](https://beneischens.humspace.ucla.edu/PDFs/EischensPDA.pdf) (key passages read); [Eischens & Hedding 2024](https://www.cambridge.org/core/product/AB8020D3C5795E2C1E3C1FBB89F476B3/core-reader) (summary only). **Started, no model** |
-| 4 | Tsonga (Bantu) | tone, laryngeal, prosodic edge | H spreads to the penult and is stopped by voiced, breathy and aspirated onsets | Lee 2009, section 4.2. Read |
+| 4 | Tsonga (Bantu) | tone, laryngeal, prosodic edge | H spreads to the penult and is stopped by voiced, breathy and aspirated onsets | Lee 2009, section 4.2, citing Baumbach 1987. Read. **Entered, no model** |
 | 5 | siSwati, Digo (Bantu) | tone, laryngeal | Depressor blocking; Digo also needs contours | Lee 2009, pp. 28–31. Read |
 | 6 | Ngizim (Chadic) | tone, laryngeal, phrase | Close to Bade, but glottalized onsets block lowering too. Tests one changed constraint | Lee 2009, p. 120 n. 12. Read, no forms seen |
 | 7 | Quiaviní Zapotec (Otomanguean, Mexico) | tone, laryngeal | Breathy voice goes with low and falling tone | [Chávez-Peón](https://ailla-legacy.lib.utexas.edu/sites/default/files/documents/Chavez_CILLA_V.pdf). Snippet |
+| 8 | Tlingit (Na-Dene, Alaska and Canada) | tone only, so far | An inflectional suffix takes the tone opposite to the last stem vowel. A test of tone acting on tone; it does not meet the first requirement below, and no `blocked` form was found | [Crippen 2010 draft](https://tlingitlanguage.com/wp-content/uploads/2015/01/Grammar-of-Tlingit-Language.pdf). Read in part. **Entered, no model** |
 | Control | Jalapa Mazatec (Otomanguean, Mexico) | none expected | Tone and phonation combine freely | [Garellek & Keating](https://pages.ucsd.edu/~mgarellek/files/Garellek_Keating_WPP_108.pdf). Snippet |
 | Control | Kinyarwanda (Bantu) | none found | Has tone and a voicing process (Dahl's law), but no published interaction found | [Bennett](https://assets.cambridge.org/97811070/73630/excerpt/9781107073630_excerpt.pdf), excerpt read |
 
@@ -127,6 +131,20 @@ Among those, prefer a language that:
 Leave a language out if its key forms rest on one unpublished handout that cannot be checked elsewhere, unless nothing else covers that gap. Western Bade is such an exception: Lee cites Schuh's handout, which has not been seen here.
 
 **Adding a language.** Create `evidence/<language>/forms.toml` and run `python3 tools/evidence.py`. It checks the file and says "no model yet" until `src/fsot/models.py` has one.
+
+## 8. Rust port
+
+`rust/` is a port of sections 1 to 5 with no dependencies. `fsot.native` calls it through `ctypes`, with the same arguments and results as `closure`, `optimum` and `contenders`. Constraints on fragments are Python functions, so section 6 stays in Python and hands over its compiled grammar.
+
+The Python engine is the reference: the port must return exactly what it returns, `by_length` at a cap hit included, and the tests compare the two. The port follows the same reasoning, so **it is not a second implementation** in the sense of `CLAUDE.md`. It does not replace a check in `checker/`.
+
+What it does differently, none of which may change a result:
+
+- **Epenthesis is folded in.** The cheapest epenthesis between each two states is computed once and composed with the arcs of each input symbol. One input symbol is then one min-plus product.
+- **Rankings become single integers.** A score of `d` numbers is packed into one integer, `w` bits per number, highest-ranked first. If every number stays within `2^(w-2)` in size, packed scores add, subtract and compare like the originals. The search bounds the numbers by (input length + 1) x (largest number on a composed arc) + (largest number in a pruning bound). When that no longer fits, it starts again with wider integers, and finally with one 64-bit integer per number.
+- **Lengths are searched in parallel.** All vectors of one input length are expanded before the next, so the counts do not depend on the number of threads.
+
+Scores must be linear in the violations, as those of `ot` and `hg` are: the port reads a score from its values on single violations. At most 16 numbers per score.
 
 ## Changes from the 2018 code
 

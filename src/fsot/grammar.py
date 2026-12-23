@@ -46,12 +46,13 @@ class Grammar:
     """names: constraint order used in every violation profile.
     pairs: {(input, output): {constraint: violations}}; "" is the empty string.
     marked: {constraint: Markedness}.
-    forbidden: output substrings GEN may never produce."""
+    forbidden: output substrings GEN may never produce, or a Markedness whose violating arcs
+    GEN may never take."""
 
     names: tuple
     pairs: dict
     marked: dict = field(default_factory=dict)
-    forbidden: tuple = ()
+    forbidden: tuple | Markedness = ()
 
     def __post_init__(self):
         self.names = tuple(self.names)
@@ -67,7 +68,8 @@ class Grammar:
         self.outputs = sorted({o for _, o in self.pairs if o})
         machines = [(index[n], m) for n, m in self.marked.items()]
         if self.forbidden:
-            machines.append((None, banned(self.outputs, *self.forbidden)))
+            ban = self.forbidden
+            machines.append((None, ban if isinstance(ban, Markedness) else banned(self.outputs, *ban)))
         zero = (0,) * len(self.names)
 
         # Reachable product of the output machines: step[state][symbol] = (next, profile) or None.

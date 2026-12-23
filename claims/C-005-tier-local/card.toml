@@ -1,0 +1,23 @@
+id = "C-005"
+title = "HG with tier-local bans on graph fragments is finite-state"
+kind = "theorem"
+status = "draft"
+statement = "Take a fragment grammar (SPEC 6) whose constraints are all per_slot, banned_fragments or banned_on_tier, with positive rational weights. Then the map from an input to its optimal outputs is a rational relation."
+hypotheses = [
+  { text = "every constraint is per_slot, banned_fragments or banned_on_tier", used_in = "gap: only occurrences that cross the cut, or use the one changed slot, can differ" },
+  { text = "one output slot per input slot, and fixed tiers copied from the input", used_in = "gap: after the same input, both paths agree on the fixed tiers, so only free tiers can make a neighbour illegal" },
+  { text = "free tiers may take any label, or a started element, in any slot", used_in = "gap: an illegal '-X' in the first slot can be replaced by a started X" },
+  { text = "weights, not strict ranking", used_in = "a bounded relative cost leaves finitely many values" },
+  { text = "rational weights", used_in = "bounded costs on a common denominator are finite in number" },
+]
+argument = "SKETCH, not a checked proof. As in C-002, it is enough that after the same input no state needs more than a fixed B beyond any other. Let q copy what p does next. If p's next slot continues an element that q does not have, q starts that element instead; every later slot can be copied exactly. Costs then differ only in that first slot (at most one full set of per_slot violations) and in banned patterns that cross the cut or use the changed slot. A pattern s has at most |s| of those, because each new tier element, or each new slot for a fragment, ends at most one occurrence. So B = sum of weight * |s| over patterns, with |s| in tier elements or slots, plus sum of weight * (largest violation count) over per_slot constraints. States more than B above the cheapest are on no optimal path, and the transducer of C-002 goes through."
+novelty = "unclear; Lamont and Hao not yet read for it"
+kill_test = "claims/C-005-tier-local/kill.py"
+kill_runs = [
+  { date = 2026-12-23, result = "null", tested = "kill.py 400 6: 2400 random grammars, one free tone tier (2 or 3 labels, empty slots allowed in most) and one fixed voicing tier; 1 or 2 banned_on_tier constraints of 1 or 2 patterns, sometimes a banned fragment, 1 to 3 per_slot constraints; weights 1 to 13. The gap was finite in all and never passed B (at most 0.87 of it). 537 passed the closure cap of 3000. With gap pruning, 133 of the first 150 of those closed below 10000. Control: a constraint local on no tier gave a gap above 200 and did not close", violation_from = "unknown for tier-local bans; the control's excess already grows at input length 3", tested_to = "tier patterns of length 4 with two labels, 3 with three" },
+  { date = 2026-12-23, result = "null", tested = "kill_bound.py 1500, seeds 1 and 2: brute force over all output graphs, no engine code. 300622 cuts of optimal graphs from 3000 random grammars. The part before the cut never cost more than 0.30 of B beyond the best. Control: 1, 2, 3, 4 at lengths 3, 5, 7, 9", violation_from = "input length 3, where the control's excess starts to grow", tested_to = "input length 6 (two labels), 5 (with empty slots), 4 (three labels)" },
+]
+outside_test = "The control in both scripts: MODE, one violation per element unlike the first one, is local on no tier and its gap grows with length. correspondence constraints are also outside; see triqui_gap.py"
+unvaried = ["more than one free tier", "weights above 13", "patterns longer than 4", "more than three labels", "correspondence constraints"]
+reviews = []
+notes = "SPEC 5 cannot prune a grammar that uses forbidden, and every fragment grammar does. So a cap hit from closure on a fragment grammar mostly measures the missing pruning. The gaps in kill.py are computed state by state, with q answering p one step at a time, so they can be larger than the true need but not smaller. At most 0.30 of B in the brute-force run means that run would only notice a violation much larger than what it saw."

@@ -11,6 +11,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - run: cargo test --release --manifest-path rust/Cargo.toml
+      - run: cargo build --release --manifest-path rust/Cargo.toml
       - run: python -m unittest discover tests
       - run: python tools/evidence.py
       - run: python tools/cards.py

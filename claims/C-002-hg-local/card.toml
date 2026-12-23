@@ -1,22 +1,26 @@
 id = "C-002"
 title = "HG with strictly local markedness is finite-state"
-kind = "conjecture"
-status = "draft"
-statement = "Take any faithfulness table without cost-free epenthesis cycles, any finite set of strictly local markedness constraints, no forbidden outputs, and positive rational weights. Then the map from an input to its optimal outputs is a rational relation."
+kind = "theorem"
+status = "reviewed"
+statement = "Take any faithfulness table without cost-free epenthesis cycles, any finite set of strictly local markedness constraints, no forbidden outputs, and positive rational weights. Then the map from an input to its optimal outputs is a rational relation. With all weights scaled to integers, faithfulness included, it has a transducer with at most N(B + 2)^N states, each arc reading at most one input symbol, where N is the size of the product and B is the sum of weight * (length - 1) over the banned strings."
 hypotheses = [
-  { text = "strictly local markedness", used_in = "any two states merge after k output symbols, so the cost bound between them is finite" },
+  { text = "faithfulness is a table of pairs, with no context", used_in = "fact 1: the same pairs can be followed from any state at the same faithfulness cost" },
+  { text = "strictly local markedness", used_in = "gap lemma: only occurrences that straddle the join can differ, which gives B" },
   { text = "weights, not strict ranking", used_in = "a bounded relative cost leaves finitely many values; under ranking the lower constraints stay unbounded" },
   { text = "rational weights", used_in = "bounded costs on a common denominator are finite in number" },
-  { text = "no forbidden outputs", used_in = "every state allows every continuation" },
+  { text = "no forbidden outputs", used_in = "claim (b): the cheaper state can copy the optimal path's continuation" },
 ]
-argument = "Sketch, not reviewed. Relative costs that exceed the finite bound of SPEC 5 are pruned, and the rest are multiples of a fixed fraction in a bounded range, so finitely many cost vectors are reachable and SPEC 5 gives a transducer."
+argument = "proof.md. A state that costs more than B above the cheapest one is on no optimal path. What is left is a vector of N entries, each from 0 to B or infinity, and the transducer follows cost-tight arcs between vectors."
 novelty = "high scoop risk: Lamont and Emerson"
 kill_test = "claims/C-002-hg-local/kill.py"
 kill_runs = [
   { date = 2026-12-22, result = "null", tested = "19845 grammars: {a, b}; one markedness constraint banning 1 or 2 strings of length <= 3; every non-empty subset of MAX, DEP, IDENT; weights 1 to 3. All closed; at most 90 vectors", violation_from = "unknown for HG; the same constraints under OT fail from banned length 2", tested_to = "banned length 3" },
   { date = 2026-12-22, result = "null", tested = "kill_random.py 15000 3: 45000 random grammars over {a, b, c}; 2 or 3 markedness constraints, each banning 1 or 2 strings of length <= 3; weights from 1, 2, 3, 5, 8, 13. 12 passed the first cap of 5000; all 12 closed when retried, the largest at 73790 vectors", violation_from = "unknown for HG", tested_to = "banned length 3, three symbols, three markedness constraints" },
+  { date = 2026-12-22, result = "null", tested = "kill_bound.py 400, seeds 1 to 4: the transducer of proof.md, built without engine code, against brute force on 157662 words from 1600 random grammars with unequal costs and missing operations. The gap never passed B and equalled it in 541 grammars. Control: a cut of 0 gave wrong outputs in 838", violation_from = "input length 2, the shortest at which the control failed in 150 grammars", tested_to = "length 6 (two symbols), 4 (three symbols), 3 (with epenthesis); banned length 4" },
 ]
 outside_test = "C-003 drops strict locality and the claim fails"
-unvaried = ["alphabets above 3 symbols", "weights above 13", "unequal costs within one faithfulness constraint", "context-sensitive faithfulness", "banned strings longer than 3"]
-reviews = []
-notes = "The kill runs only test whether the certificate finishes. They do not check the certificate with a second program."
+unvaried = ["alphabets above 3 symbols", "weights above 13", "context-sensitive faithfulness", "banned strings longer than 4"]
+reviews = [
+  { date = 2026-12-23, by = "fresh agent, given only proof.md and SPEC.md until its verdict", result = "Theorem and proof correct as written. One false remark (faithfulness weights do enter B, through the scaling) and three loose ones; fixed. Own script, no project code: the transducer against brute force on 2601 random grammars and 41616 inputs, cost-free epenthesis included" },
+]
+notes = "The first two kill runs only test whether the certificate finishes. They do not check the certificate with a second program: kill_bound.py checks the construction in the proof, which cuts at B and not at the engine's exact gaps. The hypothesis on epenthesis cycles is there for the engine; the proof does not use it."

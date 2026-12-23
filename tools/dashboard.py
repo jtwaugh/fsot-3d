@@ -22,6 +22,16 @@ from fsot.models import models  # noqa: E402
 
 # One line per constraint. A test fails if a constraint has no line here.
 ABOUT = {
+    "itunyoso-triqui": {
+        "realize": "Each input tone is still there, between the start of the input tone before it and its own start.",
+        "no_4_outside_foot": "No 4 on a slot before the final foot.",
+        "spread_1": "The tone before a 1 keeps only one slot.",
+        "no_rise": "No higher tone starting on the second mora of the final syllable.",
+        "few": "One violation per tone element.",
+        "ident": "A slot keeps its input tone label.",
+        "default": "One violation per tone element other than 3.",
+        "no_3": "No 3. One violation per slot.",
+    },
     "western-bade/derived-link": {
         "no_H_on_voiced": "No H on a slot with a voiced onset, unless it was H in the input.",
         "no_L_on_voiceless": "No L on a slot with a voiceless onset, unless it was L in the input.",
@@ -126,8 +136,13 @@ def fragment_constraint(fg, name):
     g = fg.grammar
     if name in g.marked:
         m = g.marked[name]
+
+        def sees(c):
+            sight = fg.sight.get(c, {})
+            return {"input": f"(input {sight[name] or 'none'})"} if name in sight else {}
+
         cases = [
-            (dict(zip(fg.tiers, map(cell_name, fg.decode[c]))) | {"state": s}, (to, v))
+            (dict(zip(fg.tiers, map(cell_name, fg.decode[c]))) | sees(c) | {"state": s}, (to, v))
             for s in reachable(m)
             for c, (to, v) in m.delta[s].items()
             if c != EDGE
@@ -139,7 +154,8 @@ def fragment_constraint(fg, name):
             arcs.setdefault((case["state"], to, v), {})[label] = None
         return {
             "kind": "markedness",
-            "reads": [t for t in tiers if t != "state"],
+            "reads": [t for t in tiers if t in fg.tiers],
+            "seesInput": "input" in tiers,
             "machine": machine(reachable(m), m.start, [(a, b, list(ls), v) for (a, b, v), ls in arcs.items()]),
         }
     coded = [(fg.decode[i], fg.decode[o]) for i, o in g.pairs if i != EDGE]

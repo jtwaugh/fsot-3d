@@ -1,4 +1,8 @@
-# Itunyoso Triqui, from two figures. Inputs are the solid links in each figure's first panel.
+# Itunyoso Triqui. Slots are moras. Only the last syllable of a word has two (slides 2, 11, 36, 40).
+# syllable: s = the final, stressed syllable; w = the syllable before it, in the same foot;
+# x = anything earlier (slides 24-27). This tier is our coding, not a tier in the source.
+# Inputs of 14a-14c, 17 and 14d are the solid links in the first panel of a figure. The others are
+# read off the slide's description or a related form, and the note says so where we inferred them.
 
 [language]
 name = "Itunyoso Triqui"
@@ -6,10 +10,11 @@ family = "Otomanguean"
 slot = "mora"
 surface = "tone"
 source = "DiCanio, Week 3 slides, https://www.acsu.buffalo.edu/~cdicanio/pdfs/Week3_syllables_tone.pdf (page = slide), citing DiCanio 2016 and DiCanio et al. 2020"
-read = "slides 14-23 and 44-46, 2026-12-22"
+read = "slides 10-27, 42, 44-46 and 48, 2026-12-22"
 
 [language.tiers]
 tone = ["1", "2", "3", "4", "5"]  # 1 is lowest
+syllable = ["x", "w", "s"]
 
 [[form]]
 id = "14a"
@@ -17,6 +22,7 @@ page = 14
 gloss = "animal"
 printed = "tʃu³ku:³"
 tone = ". 3 -"
+syllable = "w s -"
 out  = "3 3 3"
 kind = "applies"
 
@@ -26,6 +32,7 @@ page = 14
 gloss = "tadpole"
 printed = "tʃi³ko³yo:³"
 tone = ". . 3 -"
+syllable = "x w s -"
 out  = "3 3 3 3"
 kind = "applies"
 
@@ -35,6 +42,7 @@ page = 14
 gloss = "bean"
 printed = "ɾu³ne:³²"
 tone = ". 3 2"
+syllable = "w s -"
 out  = "3 3 2"
 kind = "applies"
 
@@ -44,6 +52,7 @@ page = 14
 gloss = "avocado"
 printed = "ɾu⁴ne:⁴³"
 tone = ". 4 3"
+syllable = "w s -"
 out  = "4 4 3"
 kind = "applies"
 
@@ -53,6 +62,167 @@ page = 17
 gloss = "to begin"
 printed = "a³tʃi¹ʔi:¹"
 tone = ". . 3 1"
+syllable = "x w s -"
 out  = "3 1 1 1"
 kind = "applies"
 note = "Tone 1 spreads left as far as it can and tone 3 is pushed to the first mora."
+
+[[form]]
+id = "16a"
+page = 16
+gloss = "night"
+printed = "nĩ³¹"
+tone = "3 1"
+syllable = "s -"
+out  = "3 1"
+kind = "control"
+
+[[form]]
+id = "16b"
+page = 16
+gloss = "good night"
+printed = "ki³nĩ¹"
+tone = ". 3 1"
+syllable = "w s -"
+out  = "3 1 1"
+kind = "applies"
+note = "The second word is 16a. With a mora before it, tone 1 spreads and tone 3 moves left."
+
+[[form]]
+id = "10a"
+page = 10
+gloss = "to explode"
+printed = "a³nĩ¹"
+tone = ". 3 1"
+syllable = "w s -"
+out  = "3 1 1"
+kind = "applies"
+note = "Input inferred here, from 16b."
+
+[[form]]
+id = "10b"
+page = 10
+gloss = "four"
+printed = "kə̃¹ʔə̃³"
+tone = ". 1 3"
+syllable = "w s -"
+out  = "1 3 3"
+kind = "applies"
+note = "Input inferred here. A final /13/ is realized over two syllables, as slide 10 describes."
+
+[[form]]
+id = "10c"
+page = 10
+gloss = "when (subordinator)"
+printed = "ᵑɡa¹³"
+tone = "1 3"
+syllable = "s -"
+out  = "1 3"
+kind = "control"
+note = "The same melody in a monosyllable."
+
+[[form]]
+id = "10d"
+page = 10
+gloss = "new"
+printed = "na¹ka¹"
+tone = ". 1 -"
+syllable = "w s -"
+out  = "1 1 1"
+kind = "applies"
+note = "Input inferred here."
+
+[[form]]
+id = "10e"
+page = 10
+gloss = "when"
+printed = "a²mə̃²"
+tone = ". 2 -"
+syllable = "w s -"
+out  = "2 2 2"
+kind = "applies"
+note = "Input inferred here."
+
+[[form]]
+id = "10f"
+page = 10
+gloss = "shirt"
+printed = "ka³to⁴"
+tone = "3 4 -"
+syllable = "w s -"
+out  = "3 4 4"
+kind = "control"
+note = "Input inferred here. The 3 before final 4 is not predictable, so it is taken to be in the input."
+
+[[form]]
+id = "22"
+page = 22
+gloss = "to sneeze"
+printed = "a⁴tʃĩh⁴"
+tone = ". 4 -"
+syllable = "w s -"
+out  = "4 4 4"
+kind = "applies"
+note = "Input inferred here."
+
+[[form]]
+id = "26a"
+page = 26
+gloss = "to get drunk"
+printed = "/atʃini43/ → a³tʃi⁴ni⁴³"
+tone = ". . 4 3"
+syllable = "x w s -"
+out  = "3 4 4 3"
+kind = "applies"
+
+[[form]]
+id = "26b"
+page = 26
+gloss = "basket"
+printed = "/tʃukuti43/ → tʃu³ku⁴ti⁴³"
+tone = ". . 4 3"
+syllable = "x w s -"
+out  = "3 4 4 3"
+kind = "applies"
+
+[[form]]
+id = "26c"
+page = 26
+gloss = "pitchfork"
+printed = "/tukwãʔãh4/ → tu³kwã⁴ʔãh⁴"
+tone = ". . 4 -"
+syllable = "x w s -"
+out  = "3 4 4 4"
+kind = "applies"
+
+[[form]]
+id = "26d"
+page = 26
+gloss = "fern"
+printed = "/tukutah4/ → tu³ku⁴tah⁴"
+tone = ". . 4 -"
+syllable = "x w s -"
+out  = "3 4 4 4"
+kind = "applies"
+
+[[form]]
+id = "42"
+page = 42
+gloss = "illness of"
+printed = "/si³-tʃi³ʔi:¹/ → si³tʃi¹ʔi:¹"
+tone = "3 . 3 1"
+syllable = "x w s -"
+out  = "3 1 1 1"
+kind = "applies"
+note = "The stem is coded with /31/ on its final syllable. The two 3s of the input may end up as one."
+
+[[form]]
+id = "48"
+page = 48
+gloss = "peanut (possessed)"
+printed = "si³-tʃu³tʃu⁴βa:⁴³"
+tone = "3 . . 4 3"
+syllable = "x x w s -"
+out  = "3 3 4 4 3"
+kind = "applies"
+note = "Input inferred here."

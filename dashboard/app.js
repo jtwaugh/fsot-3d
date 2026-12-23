@@ -198,6 +198,7 @@ function constraintDetail(g, c) {
     c.machine ? [
       h("h3", {}, "Automaton"),
       h("p", { class: "muted" }, c.reads ? `Reads the ${c.reads.join(" and ")} tier, slot by slot. -H means the element started on an earlier slot. ` : "",
+        c.seesInput ? "(input H) means an input element H starts on that slot. " : "",
         "Dashed arcs marked ✱ are violations."),
       machineGraph(c.machine), walker(c.machine),
     ] : [

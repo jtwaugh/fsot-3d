@@ -1,38 +1,51 @@
 # Status
 
-Updated 2026-12-22.
+Updated 2026-12-23.
 
 **Question.** Where does strict ranking (OT) stop being finite-state while weighting (HG) does not?
 
 ## Picture so far
 
 - Two simple constraints over two symbols already split them: AGREE and IDENT (C-001 for OT; HG with weights 5 and 1 has a closure certificate).
-- With strictly local markedness, HG looks finite-state in general (C-002). There is a short proof sketch, and every grammar tried has closed: 19,845 small ones exhaustively and 45,000 larger ones at random. The machines can get big (up to 73,790 cost vectors).
+- With strictly local markedness, HG is finite-state (C-002, proof reviewed once by a fresh agent). The proof gives a transducer with at most N(B + 2)^N states: N is the product size and B sums weight * (length - 1) over the banned strings. The transducer it describes matched brute force on 157,662 words from 1,600 random grammars. With C-004, exponential size is sometimes needed, and on that family the two bounds differ only by a log factor in the exponent.
 - Locality matters: one three-state constraint is enough to make HG count (C-003).
 - Finite-state does not mean small (C-004, proof reviewed once by a fresh agent). A family of HG grammars with one strictly local markedness constraint (weight 3) and IDENT (weight 1) has a product of 2p - 1 states, but every transducer for the map (all optima, at most one input symbol per arc) needs at least 2^(p-1). So Siewert's (2026) fast generation for one input does not carry over to compiling the whole map.
+- Constraints that are local on a tier seem to keep HG finite-state too (C-005, draft: a proof sketch that nobody has checked). In 2,400 random fragment grammars the cost gap between states was always finite, and brute force on 3,000 others agreed with the bound. The reason is the one in C-002: only a bounded number of banned patterns can cross any cut.
 - Graph fragments are now the representation for tone and laryngeal data (SPEC 6), run against `evidence/` (SPEC 7). See "Evidence so far".
 
-Only C-004 has been reviewed. C-001 is known. Lamont and Emerson may already have C-002.
+Only C-002 and C-004 have been reviewed. C-001 is known. Lamont and Emerson may already have the finite-state part of C-002.
 
 ## Evidence so far
 
-Three languages are entered: 31 forms, of which 29 can be modelled in version 1. Only Western Bade has models. Both use the same eight constraints, and both agree with an independent enumeration of every output graph, on the data and on 60 random inputs.
+Five languages are entered: 93 forms, of which 86 can be modelled in version 1. Western Bade has two models and Itunyoso Triqui one; San Martín Peras Mixtec, Tsonga and Tlingit have none yet. All three models agree with an independent enumeration of every output graph, on the data and on 60 random inputs each.
 
 | Western Bade analysis | Fit | Finite-state? |
 |---|---|---|
-| `derived-link`: only tones that changed count as badly linked | One ranking fits all 23 forms, and so do weights 128, 64, ..., 1 | Yes with those weights (16,123 cost vectors). Strict ranking not settled at 200,000 |
-| `any-link`: every H on a voiced onset, or L on a voiceless one, counts | No ranking fits. 12b and 26d already conflict | Yes with those weights (16,147), though they miss 26d. Strict ranking not settled at 200,000 |
+| `derived-link`: only tones that changed count as badly linked | One ranking fits all 23 forms, and so do weights 128, 64, ..., 1 | Yes with those weights (3,734 cost vectors). Strict ranking not settled at 200,000 |
+| `any-link`: every H on a voiced onset, or L on a voiceless one, counts | No ranking fits. 12b and 26d already conflict | Yes with those weights (3,750), though they miss 26d. Strict ranking not settled at 200,000 |
 
 - The case against `any-link` depends on our coding. The source does not say how the cluster ɗɡ counts; we code it voiced. Coded as glottalized, `any-link` has a ranking that fits everything.
 - `any-link` is a simplified relative of Lee's (2009) analysis, so this says nothing yet about Lee's own.
 - The constraints were chosen with these forms in view, so a fit is a consistency check, not a prediction.
-- No model uses `banned_on_tier` yet, so the open question in SPEC 6 is untouched by data.
+
+**Entered without a model.**
+
+- Tsonga: 29 forms, 24 of them usable. In those 24, every spreading noun is all L and every blocked noun is LH, so a grammar could fit them without looking at the onset. The five forms that separate the two causes need contours. Lee has no L-toned noun with a depressor onset (p. 113).
+- Tlingit: 18 forms. The suffix takes the opposite tone in 8 and three go the other way (5a, 44a, 46: the stem lowers instead). No `blocked` form was found, and no second tier is known to interact.
+
+**Itunyoso Triqui, `foot`.** Eight constraints. The listed ranking gets all 20 forms, and so do weights 8, 7, ..., 1 and 128, 64, ..., 1. Drop any one constraint and no ranking fits.
+
+- **Finite-state? Not settled**, for the ranking (cap 2,000,000) or either set of weights (cap 3,000,000). Those caps were reached at input length 6, with about ten times more vectors at each length.
+- **Probably finite-state with those weights.** The gap between any two states is at most 20 with weights 8, ..., 1 and at most 170 with 128, ..., 1 (`claims/C-005-tier-local/triqui_gap.py`). A finite gap is enough, by the argument of C-002, but that step is not reviewed for grammars with forbidden outputs and the gap comes from one program. It says nothing about strict ranking.
+- `realize`, which keeps each input tone near where it started, is what makes it large. It is not strictly local, so C-002 does not cover this grammar. Without it, weights 7, ..., 1 close at 213,127 vectors.
+- First test of `banned_on_tier`: add a ban on 1 or 2 next to 4 on the tone tier (slide 19) to that smaller grammar and it still closes, with weight 1, 3 or 8 on the new constraint (at most 250,783 vectors). That is three grammars, not evidence for a general claim. No form needs the ban.
+- This is a consistency check too. The constraints were built with the forms in view, some inputs are inferred (marked in `note`), and no form is `blocked`, which SPEC 7 asks for. Tone 5 is left out because no form has it.
 
 ## Next
 
 1. Decide the angle. The general theorem is the part most likely to be taken. The open ground is the boundary: which finite-state constraints keep HG finite-state, and can that be decided from the grammar?
 2. Read the four items at the end of `lit/novelty.md`.
-3. Model Itunyoso Triqui, then test `banned_on_tier`: vary the pattern and look for weighted grammars whose closure keeps growing. Search the literature for its row in `lit/novelty.md` first.
+3. Write out the proof of C-005 and have a fresh reader check it, after reading Lamont and Hao for it. State it for any grammar with finite gaps, so that it covers Triqui; then the gap can replace the missing pruning in SPEC 5. Also find Triqui forms where spreading fails.
 4. Find Schuh's Bade material to settle how ɗɡ counts.
 5. Second implementation of the closure certificate, then vary the axes listed as `unvaried` in C-002.
 

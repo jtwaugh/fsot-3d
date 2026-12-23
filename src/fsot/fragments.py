@@ -115,6 +115,20 @@ class Machine:
     step: object
 
 
+@dataclass(frozen=True)
+class Correspondence:
+    """step(state, seen, {tier: cell}) -> (state, violations), where seen = sees(input slot)."""
+
+    start: object
+    step: object
+    sees: object
+
+
+def correspondence(start, step, sees):
+    """sees({tier: cell}) must be hashable and small: it multiplies the output alphabet."""
+    return Correspondence(start, step, sees)
+
+
 def per_slot(cost):
     """cost(i, o) -> violations, where i and o are {tier: cell} for one slot."""
     return PerSlot(cost)
@@ -159,7 +173,9 @@ def banned_on_tier(tier, *patterns):
 class FragmentGrammar:
     """labels: {tier: labels}, with None in a list if the tier may be empty on a slot.
     free: {tier: labels} that GEN may put on that tier of any output slot.
-    constraints: {name: per_slot(...), banned_fragments(...) or banned_on_tier(...)}."""
+    constraints: {name: per_slot(...), banned_fragments(...), banned_on_tier(...) or
+    correspondence(...)}. An output symbol is a primitive plus what the correspondences see
+    of the input slot under it; decode drops the second part."""
 
     def __init__(self, labels, free, constraints):
         self.tiers = tuple(labels)
@@ -169,39 +185,51 @@ class FragmentGrammar:
             raise ValueError(f"unknown free tiers: {unknown}")
         inputs = primitives(labels)
         outputs = primitives({t: free.get(t, ls) for t, ls in labels.items()})
-        everything = list(dict.fromkeys(inputs + outputs))
-        self.code = {p: chr(0x4E00 + i) for i, p in enumerate(everything)}
-        self.decode = {c: p for p, c in self.code.items()}
-        view = {p: dict(zip(self.tiers, p)) for p in everything}
+        view = {p: dict(zip(self.tiers, p)) for p in inputs + outputs}
+        watching = [n for n, c in constraints.items() if isinstance(c, Correspondence)]
+        seen = {i: tuple(constraints[n].sees(view[i]) for n in watching) for i in inputs}
+        symbols = list(dict.fromkeys([((), i) for i in inputs] + [(s, o) for s in seen.values() for o in outputs]))
+        char = {x: chr(0x4E00 + k) for k, x in enumerate(symbols)}
+        self.code = {i: char[(), i] for i in inputs}
+        self.decode = {c: p for (_, p), c in char.items()}
+        self.sight = {c: dict(zip(watching, s)) for (s, _), c in char.items() if s}
         fixed = [i for i, t in enumerate(self.tiers) if t not in free]
         pairs = {(EDGE, EDGE): {}}
         for i in inputs:
             for o in outputs:
                 if all(i[k] == o[k] for k in fixed):
                     cost = {n: c.cost(view[i], view[o]) for n, c in constraints.items() if isinstance(c, PerSlot)}
-                    pairs[self.code[i], self.code[o]] = cost
+                    pairs[self.code[i], char[seen[i], o]] = cost
         used = {o for _, o in pairs if o != EDGE}
         alphabet = [EDGE, *sorted(used)]
-        blank = (None,) * len(self.tiers)
-        forbidden = tuple(
-            a + b for a in alphabet for b in alphabet[1:] if not joins(self.decode.get(a, blank), self.decode[b])
-        )
+        forbidden = self._dfa((None,) * len(self.tiers), self._join, alphabet)
         marked = {
-            n: self._dfa(c, alphabet, view) for n, c in constraints.items() if isinstance(c, Machine)
+            n: self._dfa(c.start, self._reader(n, c, view), alphabet)
+            for n, c in constraints.items()
+            if not isinstance(c, PerSlot)
         }
         self.grammar = Grammar(tuple(constraints), pairs, marked, forbidden)
 
-    def _dfa(self, machine, alphabet, view):
-        delta, todo = {}, [machine.start]
+    def _join(self, last, x):
+        """The state is the label that each tier's next slot could continue."""
+        p = self.decode[x]
+        before = tuple(label and (label, True) for label in last)
+        return tuple(cell and cell[0] for cell in p), int(not joins(before, p))
+
+    def _reader(self, name, c, view):
+        if isinstance(c, Correspondence):
+            return lambda s, x: c.step(s, self.sight[x][name], view[self.decode[x]])
+        return lambda s, x: c.step(s, view[self.decode[x]])
+
+    def _dfa(self, start, step, alphabet):
+        delta, todo = {}, [start]
         while todo:
             s = todo.pop()
             if s in delta:
                 continue
-            delta[s] = {
-                c: (machine.start, 0) if c == EDGE else machine.step(s, view[self.decode[c]]) for c in alphabet
-            }
+            delta[s] = {c: (start, 0) if c == EDGE else step(s, c) for c in alphabet}
             todo += [to for to, _ in delta[s].values()]
-        return Markedness(machine.start, delta)
+        return Markedness(start, delta)
 
     def encode(self, fragment):
         if fragment.tiers != self.tiers:
