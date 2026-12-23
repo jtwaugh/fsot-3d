@@ -1,0 +1,304 @@
+# Fuzhou (Northern Min in the source's terms): tone decides the vowel. Finals under the tones MLM and
+# MHM are "loose", those under H, HM and ML "tight". A loose syllable that is not the last of its word
+# takes another tone and its vowel becomes the tight one (houŋ MHM -> huŋ HM). A tight syllable there
+# may change tone but not vowel. A last syllable changes neither.
+#
+# Coding decisions:
+# - A slot is a syllable. "vowel" holds the whole final as printed, glides and coda included, because
+#   the alternations depend on the coda. Onsets are not entered. Onset changes inside compounds are
+#   a separate process, which the source sets aside (fn. 1, p. 164).
+# - "out" is the vowel tier. The tone of the first syllable often changes too, but the format compares
+#   one surface tier, so output tones are only in "printed". A model fitted here explains the vowels
+#   given the citation tones, not the tones.
+# - "word" starts a word with "w" and continues it with "-".
+# - (5) and (6) print tone numbers. 12 = MLM is the source's (fn. 2), 44 = H and 52 = HM follow fn. 3
+#   (which writes 53). 22 = ML is inferred.
+# - (5) and (6) are from Wright 1983 and her transcription differs a little (a for ɑ in 5a, w for u).
+# - The source gives no input for (5), (6) and (30)-(33). In (5) and (6) the second syllable is entered
+#   as it comes out, because last syllables do not change. In (30)-(33), reduplicated adjectives, the
+#   input is two copies of the base.
+# - The PDF has lost its phonetic fonts and shows other symbols in their place. They were read by
+#   matching them across the paper: capital A, E, O stand for lax ɑ, ɛ, ɔ, and capital pi for ø.
+#   Check a clean copy before resting anything on one symbol.
+# Kinds:
+# - "blocked" is a loose vowel kept in last position (2), or a tight syllable whose vowel is of a kind
+#   that does change under a loose tone (3c, 6c). "control" is a tight vowel with no such partner here.
+# Gaps:
+# - (32c) and (33b) are left out: one vowel symbol in each cannot be read.
+# - Reduplicated verbs and "cutting foot" words, (34)-(49) pp. 48-54, are not entered.
+
+[language]
+name = "Fuzhou"
+family = "Sinitic, Min"
+slot = "syllable"
+surface = "vowel"
+source = "Jiang-King 1996, ROA 266, https://roa.rutgers.edu/files/266-0698/266-0698-JIANG-KING-9-0.PDF (printed page), citing Liang 1983, Wright 1983, Zheng 1988, Chen & Zheng 1990"
+read = "pp. 46-47 and 162-168 on the page images, 2026-12-23"
+
+[language.tiers]
+tone = ["H", "HM", "ML", "MLM", "MHM"]
+vowel = ["iɑŋ", "uoŋ", "iaŋ", "ouŋ", "iɛŋ", "uŋ", "i", "ɔy", "ie", "ɔ", "ai", "uɔi", "uo", "a", "uaŋ", "eiŋ", "yŋ", "ei", "au", "ou", "wɔ", "u", "oi", "øy", "un", "øyʔ", "y", "o", "ɑ", "ɔyŋ", "øyŋ", "ɑiŋ"]
+word = ["w"]
+
+[[form]]
+id = "1a"
+page = 162
+gloss = "jewellery box"
+printed = "kiɑŋ MLM 'mirror' + suoŋ H 'box' -> kiaŋ H . nuoŋ H"
+tone = "MLM H"
+vowel = "iɑŋ uoŋ"
+word = "w -"
+out = "iaŋ uoŋ"
+kind = "applies"
+
+[[form]]
+id = "1b"
+page = 162
+gloss = "necklace"
+printed = "houŋ MHM 'neck' + liɛŋ MHM 'chain' -> huŋ HM . liɛŋ MHM"
+tone = "MHM MHM"
+vowel = "ouŋ iɛŋ"
+word = "w -"
+out = "uŋ iɛŋ"
+kind = "applies"
+
+[[form]]
+id = "2a"
+page = 163
+gloss = "rice bag"
+printed = "mi ML 'rice' + tɔy MHM 'bag' -> mi H . lɔy MHM"
+tone = "ML MHM"
+vowel = "i ɔy"
+word = "w -"
+out = "i ɔy"
+kind = "blocked"
+note = "The loose syllable is last."
+
+[[form]]
+id = "2b"
+page = 163
+gloss = "steps"
+printed = "kie H 'platform' + tsɔ MHM 'step' -> kie HM . ʒɔ MHM"
+tone = "H MHM"
+vowel = "ie ɔ"
+word = "w -"
+out = "ie ɔ"
+kind = "blocked"
+note = "The loose syllable is last. Compare 31a, where ɔ changes."
+
+[[form]]
+id = "2c"
+page = 163
+gloss = "lid, cover"
+printed = "tiaŋ ML 'pot' + p'iɛŋ MLM 'thin piece' -> tiaŋ H . miɛŋ MLM"
+tone = "ML MLM"
+vowel = "iaŋ iɛŋ"
+word = "w -"
+out = "iaŋ iɛŋ"
+kind = "blocked"
+note = "The loose syllable is last."
+
+[[form]]
+id = "2d"
+page = 163
+gloss = "servant"
+printed = "sai ML 'be bossy' + ts'uɔi MLM 'beak' -> sai H . ʒuɔi MLM"
+tone = "ML MLM"
+vowel = "ai uɔi"
+word = "w -"
+out = "ai uɔi"
+kind = "blocked"
+note = "The loose syllable is last."
+
+[[form]]
+id = "3a"
+page = 164
+gloss = "earthenware pot"
+printed = "hai HM 'earthenware' + kuo H 'pot' -> hai ML . kuo H"
+tone = "HM H"
+vowel = "ai uo"
+word = "w -"
+out = "ai uo"
+kind = "control"
+
+[[form]]
+id = "3b"
+page = 164
+gloss = "maid"
+printed = "a H 'girl' + k'uaŋ HM 'circle' -> a H . k'uaŋ HM"
+tone = "H HM"
+vowel = "a uaŋ"
+word = "w -"
+out = "a uaŋ"
+kind = "control"
+
+[[form]]
+id = "3c"
+page = 165
+gloss = "cotton flannel"
+printed = "tseiŋ ML 'cut' + yŋ HM 'flannel' -> tseiŋ L . ŋyŋ HM"
+tone = "ML HM"
+vowel = "eiŋ yŋ"
+word = "w -"
+out = "eiŋ yŋ"
+kind = "blocked"
+note = "The first syllable is tight. Compare ei under MLM and MHM, which becomes i (5a, 30a). No loose form with eiŋ itself is entered."
+
+[[form]]
+id = "5a"
+page = 166
+gloss = "mark, sign"
+printed = "kei 12 'record' -> ki 52 . au 12"
+tone = "MLM MLM"
+vowel = "ei au"
+word = "w -"
+out = "i au"
+kind = "applies"
+
+[[form]]
+id = "5b"
+page = 166
+gloss = "rent house"
+printed = "kou 12 'rent' -> ku 52 . tswɔ 12"
+tone = "MLM MLM"
+vowel = "ou wɔ"
+word = "w -"
+out = "u wɔ"
+kind = "applies"
+
+[[form]]
+id = "5c"
+page = 166
+gloss = "to contrast"
+printed = "toi 12 'facing' -> tøy 52 . pi 22"
+tone = "MLM ML"
+vowel = "oi i"
+word = "w -"
+out = "øy i"
+kind = "applies"
+note = "22 is read as ML; the source does not say so."
+
+[[form]]
+id = "6a"
+page = 167
+gloss = "airplane"
+printed = "hi 44 'fly' -> hi 44 . ki 44"
+tone = "H H"
+vowel = "i i"
+word = "w -"
+out = "i i"
+kind = "control"
+
+[[form]]
+id = "6b"
+page = 167
+gloss = "paste paper"
+printed = "ku 52 'paste' -> ku 22 . tsai 22"
+tone = "HM ML"
+vowel = "u ai"
+word = "w -"
+out = "u ai"
+kind = "control"
+note = "22 is read as ML; the source does not say so."
+
+[[form]]
+id = "6c"
+page = 168
+gloss = "tailor"
+printed = "tsøy 52 'to cut' -> tøy 22 . pun 52"
+tone = "HM HM"
+vowel = "øy un"
+word = "w -"
+out = "øy un"
+kind = "blocked"
+note = "The first syllable is tight. Compare øyʔ under MLM, which becomes y (30c). No loose form with plain øy is entered."
+
+[[form]]
+id = "30a"
+page = 46
+gloss = "sharp (reduplicated)"
+printed = "lei MHM -> li HM . lei MHM"
+tone = "MHM MHM"
+vowel = "ei ei"
+word = "w -"
+out = "i ei"
+kind = "applies"
+
+[[form]]
+id = "30b"
+page = 46
+gloss = "colourless (reduplicated)"
+printed = "sou MLM -> su HM . sou MLM"
+tone = "MLM MLM"
+vowel = "ou ou"
+word = "w -"
+out = "u ou"
+kind = "applies"
+
+[[form]]
+id = "30c"
+page = 46
+gloss = "resentful (reduplicated)"
+printed = "tøyʔ MLM -> ty H . tøyʔ MLM"
+tone = "MLM MLM"
+vowel = "øyʔ øyʔ"
+word = "w -"
+out = "y øyʔ"
+kind = "applies"
+note = "The first copy also loses its glottal stop."
+
+[[form]]
+id = "31a"
+page = 46
+gloss = "big-headed (reduplicated)"
+printed = "ŋɔ MLM -> ŋo HM . ŋɔ MLM"
+tone = "MLM MLM"
+vowel = "ɔ ɔ"
+word = "w -"
+out = "o ɔ"
+kind = "applies"
+
+[[form]]
+id = "31b"
+page = 46
+gloss = "quick (reduplicated)"
+printed = "k'ɑ MLM -> k'a HM . k'ɑ MLM"
+tone = "MLM MLM"
+vowel = "ɑ ɑ"
+word = "w -"
+out = "a ɑ"
+kind = "applies"
+
+[[form]]
+id = "32a"
+page = 46
+gloss = "heavy (reduplicated)"
+printed = "tɔyŋ MHM -> tøyŋ HM . tɔyŋ MHM"
+tone = "MHM MHM"
+vowel = "ɔyŋ ɔyŋ"
+word = "w -"
+out = "øyŋ ɔyŋ"
+kind = "applies"
+
+[[form]]
+id = "32b"
+page = 46
+gloss = "stubborn (reduplicated)"
+printed = "pɑiŋ MLM -> peiŋ HM . pɑiŋ MLM"
+tone = "MLM MLM"
+vowel = "ɑiŋ ɑiŋ"
+word = "w -"
+out = "eiŋ ɑiŋ"
+kind = "applies"
+
+[[form]]
+id = "33a"
+page = 47
+gloss = "full (reduplicated)"
+printed = "pa ML -> pa MH . pa ML"
+tone = "ML ML"
+vowel = "a a"
+word = "w -"
+out = "a a"
+kind = "control"
+note = "Tight, so only the tone of the first copy changes."

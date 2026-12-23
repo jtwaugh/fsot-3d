@@ -17,7 +17,7 @@ C-002, C-004, C-005 and C-006 have each been reviewed once, by a fresh agent and
 
 ## Evidence so far
 
-Five languages are entered: 93 forms, of which 92 can be modelled now that a slot can hold a contour (SPEC 6). The other one, Western Bade 26e, also needs slot loss. Western Bade has two models, Itunyoso Triqui and Tsonga one each; San Martín Peras Mixtec and Tlingit have none yet. All four models agree with an independent enumeration of every output graph, on the data and on 60 random inputs each.
+Eight languages are entered: 130 forms, of which 129 can be modelled now that a slot can hold a contour (SPEC 6). The other one, Western Bade 26e, also needs slot loss. Western Bade has two models, Itunyoso Triqui, Tsonga and Fuzhou one each; San Martín Peras Mixtec, Tlingit, Taiwanese and Xiamen have none yet. All five models agree with an independent enumeration of every output graph, on the data and on 60 random inputs each.
 
 | Western Bade analysis | Fit | Finite-state? |
 |---|---|---|
@@ -37,10 +37,19 @@ Five languages are entered: 93 forms, of which 92 can be modelled now that a slo
 - **A prediction not used in building it:** an all-L noun with a depressor onset should block too (`H L -` with a voiced second slot stays `H L L`). Lee predicts the same and has no such noun (p. 113).
 - It is a simplified relative of Lee's (2009) analysis, not a copy: `spread` counts slots without H, where Lee aligns H gradiently. The constraints were chosen with the forms in view, so the fit is a consistency check.
 
+**Fuzhou, `one-step`.** Five constraints, comparing vowels only. Inside a word, a syllable with a loose tone (MLM or MHM) moves its vowel one step towards the tight end of its series. The listed ranking gets all 23 forms (6 `blocked`), and so do weights 5, ..., 1 and 16, 8, ..., 1. Drop any one constraint and no ranking fits.
+
+- **Finite-state** under the listed ranking and with both sets of weights: `closure` closes at 312 cost vectors each time. So Fuzhou does not separate ranking from weighting.
+- **The series do much of the work.** They come from Jiang-King's (1996) table of tight and loose finals (19), pp. 39–40. The constraints are ours. So are two choices the table does not make: the glottal stop is ignored in the series, and `oi` is placed with `ɔy`.
+- **What it forbids:** a move of two steps, a move away from the tight end, and any change in a last syllable or under H, HM or ML. Finals with a glottal stop are the exception to the last two: inside a word they lose it under every tone. Under a tight tone `øyʔ` then ties between `y`, `øy`, `ɔy` and `oi`, and no form tests that.
+- **Some parts rest on very few forms.** The tone condition rests on 6c alone: treat every tone as loose and the other 22 forms still fit. The position condition is better supported (ten forms miss without it). The loss of the glottal stop rests on 30c.
+- Output tones are not modelled. Some inputs are inferred, and phonetic symbols were read through missing fonts, so check a clean copy before resting anything on one symbol. The constraints were chosen with the forms in view, so the fit is a consistency check.
+
 **Entered without a model.**
 
 - San Martín Peras Mixtec: 2 forms. A rise on one mora flattens before H (37); the same tones on two moras do not (40).
 - Tlingit: 18 forms. The suffix takes the opposite tone in 8 and three go the other way (5a, 44a, 46: the stem lowers instead). No `blocked` form was found, and no second tier is known to interact.
+- Min tone circle: Taiwanese (10 forms) and Xiamen (4), kept apart because the numerals differ. Every non-final tone moves one step round 55 → 33 → 21 → 51 → 55, and 24 joins at 33. Mortensen (2006, p. 98), citing Moreton, says OT predicts such circles should not exist. A constraint that lists input and output pairs would fit it and show nothing, so a model must say what it forbids. Neither set has a `blocked` form, and the Xiamen step 22 → 21 is missing because its example looks misprinted.
 
 C-005 does not cover contour tiers, so it says nothing about the Tsonga model. The contour code agrees with an independent enumeration on small cases only (SPEC 6).
 

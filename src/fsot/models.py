@@ -1,8 +1,9 @@
 """Constraint models of the languages in evidence/ (SPEC 7). Data stays out of this file."""
 
 from dataclasses import dataclass
+from functools import cache
 
-from .fragments import Fragment, FragmentGrammar, banned_fragments, banned_on_tier, correspondence, per_slot
+from .fragments import Fragment, FragmentGrammar, Machine, banned_fragments, banned_on_tier, correspondence, per_slot
 
 
 @dataclass(frozen=True)
@@ -124,6 +125,47 @@ def _tsonga(without=()):
 _TSONGA = ("anchor", "no_fusion", "ocp", "no_H_through_depressor", "spread", "no_contour", "ident")
 
 
+# Fuzhou finals, tightest first. Each step right is one "tight ~ loose" pair of Jiang-King's table (19),
+# p. 39-40, so the middle of a series is loose for one pair and tight for the next. Ours: the glottal stop is
+# ignored here, and oi (Wright's transcription) is placed with ɔy. A final that no form has is left out.
+_FINALS = (
+    "i ei", "u ou", "y øy ɔy", "y øyʔ", "øy oi", "uŋ ouŋ", "yŋ øyŋ ɔyŋ", "eiŋ ɑiŋ", "o ɔ", "a ɑ", "uo wɔ", "iaŋ iɑŋ",
+    "ie", "ai", "au", "uɔi", "uoŋ", "uaŋ", "iɛŋ", "un",
+)  # fmt: skip
+
+
+def _fuzhou(without=()):
+    """Slots are syllables. The tone tier holds input tones and is not changed: only vowels are compared."""
+    loose, depth, series = {"MLM", "MHM"}, {}, {}
+    for row in map(str.split, _FINALS):
+        for final in row:
+            before = row[: row.index(final)]
+            depth.setdefault(final, depth[before[-1]] + 1 if before else 0)
+            series.setdefault(final, series[row[0]] if row[0] in series else row[0])
+
+    def before_syllable(count):
+        """count(cells) violations for a slot, charged when the next slot continues its word."""
+        return Machine(0, lambda due, x: (count(x), due * (not x["word"][1])))
+
+    def vowel(cells):
+        return cells["vowel"][0]
+
+    constraints = {
+        "series": per_slot(lambda i, o: int(series[vowel(i)] != series[vowel(o)])),
+        "one_step": per_slot(lambda i, o: int(abs(depth[vowel(i)] - depth[vowel(o)]) > 1)),
+        "no_glottal_inside": before_syllable(lambda x: int(vowel(x).endswith("ʔ"))),
+        "tight_inside": before_syllable(lambda x: depth[vowel(x)] * (x["tone"][0] in loose)),
+        "ident": per_slot(lambda i, o: int(i["vowel"] != o["vowel"])),
+    }
+    constraints = {n: c for n, c in constraints.items() if n not in without}
+    tiers = {"tone": ["H", "HM", "ML", "MLM", "MHM"], "vowel": list(depth), "word": ["w"]}
+    return FragmentGrammar(tiers, {"vowel": list(depth)}, constraints)
+
+
+_FUZHOU = ("series", "one_step", "no_glottal_inside", "tight_inside", "ident")
+
+
+@cache
 def models():
     """{evidence folder: {analysis name: Analysis}}"""
     return {
@@ -153,6 +195,14 @@ def models():
                 "A simplified relative of Lee's (2009) analysis, not a copy of it",
                 _tsonga(),
                 _TSONGA,
+            )
+        },
+        "fuzhou-min": {
+            "one-step": Analysis(
+                "Inside a word, a syllable with a loose tone moves its vowel one step towards the tight end. "
+                "The steps are Jiang-King's (1996) tight and loose pairs; the constraints are ours, not hers",
+                _fuzhou(),
+                _FUZHOU,
             )
         },
     }

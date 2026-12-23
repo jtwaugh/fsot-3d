@@ -29,6 +29,7 @@ from fsot.models import _tsonga, models  # noqa: E402
 BADE = ROOT / "evidence" / "western-bade" / "forms.toml"
 TRIQUI = ROOT / "evidence" / "itunyoso-triqui" / "forms.toml"
 TSONGA = ROOT / "evidence" / "tsonga" / "forms.toml"
+FUZHOU = ROOT / "evidence" / "fuzhou-min" / "forms.toml"
 
 
 def fragments(tiers, labels, n, contours=()):
@@ -403,6 +404,61 @@ class Tsonga(unittest.TestCase):
         tones = [{p: {o.labels("tone") for o in outs} for p, outs in g.contenders(f["fragment"]).items()} for f in (x, y)]
         self.assertEqual(*tones)
         self.assertNotEqual(x["target"], y["target"])
+
+
+class Fuzhou(unittest.TestCase):
+    def setUp(self):
+        lang, self.forms = evidence.load(FUZHOU)
+        self.finals = lang["tiers"]["vowel"]
+        self.analysis = models()["fuzhou-min"]["one-step"]
+
+    def table(self, form):
+        return graphs.fuzhou_table(form, self.finals)
+
+    def compare(self, form):
+        table = self.table(form)
+        mine = self.analysis.grammar.contenders(Fragment.parse({t: form[t] for t in ("tone", "vowel", "word")}))
+        self.assertEqual(set(mine), graphs.winners(table))
+        for p, outs in mine.items():
+            self.assertEqual({y.labels("vowel") for y in outs}, table[p])
+
+    def test_the_model_has_the_finals_of_the_data(self):
+        self.assertEqual(set(self.analysis.grammar.labels["vowel"]), set(self.finals))
+
+    def test_every_form_matches_enumeration(self):
+        for f in self.forms:
+            self.compare(f)
+
+    def test_random_inputs_match_enumeration(self):
+        rng = random.Random(7)
+        for k in range(60):
+            n = 3 if k < 6 else rng.randint(1, 2)  # three slots have 34,848 output graphs
+            rows = {"tone": ["H", "HM", "ML", "MLM", "MHM"], "vowel": self.finals, "word": ["w"]}
+            self.compare(
+                {
+                    t: " ".join(rng.choice([rng.choice(ls)] + ["-"] * bool(i and (t == "word" or rng.random() < 0.2))) for i in range(n))
+                    for t, ls in rows.items()
+                }
+            )
+
+    def test_listed_ranking_wins_by_enumeration(self):
+        self.assertEqual(self.analysis.ranking, self.analysis.grammar.grammar.names)
+        for f in self.forms:
+            table = self.table(f)
+            self.assertEqual(table[min(table)], {tuple(f["out"].split())}, f["id"])
+
+    def test_no_ranking_fits_without_any_one_constraint(self):
+        tables = {f["id"]: self.table(f) for f in self.forms}
+        self.assertIsNotNone(graphs.fitting_ranking(self.forms, lambda f: tables[f["id"]]))
+        for i, name in enumerate(self.analysis.ranking):
+
+            def table(form):
+                out = {}
+                for p, rows in tables[form["id"]].items():
+                    out.setdefault(p[:i] + p[i + 1 :], set()).update(rows)
+                return out
+
+            self.assertIsNone(graphs.fitting_ranking(self.forms, table), name)
 
 
 class RankedCertificate(unittest.TestCase):

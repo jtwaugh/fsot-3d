@@ -27,6 +27,9 @@ Checked 2026-12-22. "Read" means the text was opened here; "snippet" means only 
 | [Mohri, weighted automata](https://cs.nyu.edu/~mohri/pub/hwa.pdf) | Determinization and the twins property, close to the closure certificate | snippet |
 | [Jardine & Heinz 2015](https://aclanthology.org/W15-2312.pdf) | Builds autosegmental graphs by joining primitives that merge at the seam. SPEC 6 follows the idea | read in part |
 | [Yli-Jyrä 2015](https://aclanthology.org/W15-4812.pdf) | String codes for two-tier non-crossing graphs | read in part |
+| [Mortensen 2006](https://escholarship.org/uc/item/0sp1b9w8) | Chain and circle shifts, with the Xiamen tone circle. Says OT predicts circle shifts should not exist, citing Moreton 2004, which we have not read | pp. 98–102 read |
+| [Wee 2020](https://spilplus.journals.ac.za/pub/article/view/755/811) | An account of the Taiwanese tone circle as contrast preservation | pp. 14–16 read |
+| [Jiang-King 1996](https://roa.rutgers.edu/files/266-0698/266-0698-JIANG-KING-9-0.PDF) | An OT account of Fuzhou tone and vowels | data pages and the finals table (pp. 38–42) read |
 | [Lee 2009](https://roa.rutgers.edu/files/1027-0409/1027-LEE-0-0.PDF) | OT analysis of consonant and tone interaction. Source of the Bade forms | read in part |
 
 ## Still to read
