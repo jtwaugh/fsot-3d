@@ -41,6 +41,14 @@ python3 claims/C-002-hg-local/kill.py 3
 python3 claims/C-002-hg-local/kill_random.py
 ```
 
+## Dashboard
+
+Constraints, corpus (with graphs and tableaux) and citations in one page. This writes `build/dashboard.html`; run it again after a change.
+
+```bash
+python3 tools/dashboard.py
+```
+
 ## Where things are
 
 | Path | Contents |
@@ -50,6 +58,7 @@ python3 claims/C-002-hg-local/kill_random.py
 | `evidence/` | Published forms, one folder per language |
 | `claims/` | One folder per claim, with a `card.toml` |
 | `lit/novelty.md` | Each claim against the closest published result |
+| `dashboard/` | The page, style and script that `tools/dashboard.py` fills with data |
 | `src/fsot/` | The engine, `fragments.py` and the language models in `models.py` |
 | `checker/` | Brute force over strings and graphs, sharing no code with the engine |
 
