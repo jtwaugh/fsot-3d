@@ -1,0 +1,20 @@
+id = "C-008"
+title = "OT rankings are the scale-free additive orders"
+kind = "theorem"
+status = "draft"
+statement = "Let <= be a total preorder on violation vectors in Z^n that is preserved by adding the same vector to both sides, and in which no constraint has negative cost (0 <= e_i for each unit vector e_i). Then these are equivalent: (a) <= is a strict ranking of the constraints with positive cost, the others being ignored; (b) for all positive integers k_1, ..., k_n, multiplying the violations of each constraint i by k_i never changes a comparison."
+hypotheses = [
+  { text = "the order is total up to ties and preserved by addition", used_in = "a comparison depends only on the difference of the two vectors, and costs can be added and cancelled" },
+  { text = "no constraint has negative cost", used_in = "every constraint is either ignored or strictly penalized; without it (b) would also allow rankings with some constraints reversed" },
+  { text = "each constraint can be rescaled independently of the others", used_in = "c_i >= c_j gives c_i >= k*c_j; rescaling all constraints together changes no comparison in any additive order" },
+]
+argument = "Write c_i for the cost of one violation of constraint i. (a) to (b): a ranking looks only at the sign of the highest-ranked nonzero difference, and rescaling keeps signs. (b) to (a): take c_i >= c_j > 0. Multiplying constraint j by k gives c_i >= k*c_j for every k. If c_i = c_j, multiplying constraint i by 2 would give 2*c_i = c_j = c_i, so c_i = 0, a contradiction. So the positive costs are strictly ordered and each exceeds every multiple of the next. Then the highest-ranked nonzero difference outweighs all lower ones together, which is a strict ranking. Constraints with c_i = 0 never matter."
+novelty = "known in substance: a one-step corollary of Fishburn 1975, Thm. 1"
+kill_test = "claims/C-008-scale-free/kill.py"
+kill_runs = [
+  { date = 2026-12-23, result = "null", tested = "kill.py: orders that compare M*d lexicographically, M an integer matrix with costs never negative. All 79631 such n-row matrices with entries -1..2 for n = 1, 2, 3 (5271 rankings), and 5000 random ones each for n = 4 and 5 with entries -5..5 (2611 rankings). 'Is a ranking' and 'scale-free' agreed on every one. Counts are matrices, not distinct orders", violation_from = "n = 2, the first size with orders that are not rankings", tested_to = "n = 3 for all matrices with entries -1..2, n = 5 at random" },
+]
+outside_test = "Additivity is needed. 'More constraints favour it' (sign majority) is scale-free but not a ranking, and not additive: (1,1,-5) and (1,-5,1) both come out positive and their sum (2,-4,-4) negative. Printed by kill.py."
+unvaried = ["irrational weights", "more than 5 constraints", "entries above 5"]
+reviews = []
+notes = "Why it follows from Fishburn: every difference vector is a positive rescaling of its sign pattern, so for an additive order (b) says the same as Fishburn's noncompensation axiom (only which coordinates favour each side matters). HG with two or more positive weights fails (b). So does HG with ties broken lexicographically, e.g. costs 1 + eps and 1. Magri (2025, 2026) derives the wider class, lexicographic comparison by ranked weight vectors, from a concatenation axiom, and singles out OT by counting vectors and nonzero weights; (b) is an axiom that does so instead, up to ignored constraints. This is about the order on violation vectors only; it says nothing about finite-stateness, where Tsonga (C-006) and Bemba (C-007) are finite-state both ways."

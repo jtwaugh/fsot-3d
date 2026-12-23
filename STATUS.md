@@ -9,11 +9,13 @@ Updated 2026-12-23.
 - Two simple constraints over two symbols already split them: AGREE and IDENT (C-001 for OT; HG with weights 5 and 1 has a closure certificate).
 - With strictly local markedness, HG is finite-state (C-002, proof reviewed once by a fresh agent). The proof gives a transducer with at most N(B + 2)^N states: N is the product size and B sums weight * (length - 1) over the banned strings. The transducer it describes matched brute force on 157,662 words from 1,600 random grammars. With C-004, exponential size is sometimes needed, and on that family the two bounds differ only by a log factor in the exponent.
 - Locality matters: one three-state constraint is enough to make HG count (C-003).
+- Rational weights are the whole safe zone (C-010, proof reviewed once by a fresh agent). Among additive orders, only HG with rational weights makes every strictly local grammar finite-state. Irrational weight ratios fail as strict ranking does. In logical terms, the costs must satisfy Presburger arithmetic. This is about all grammars over an order, so a particular ranked grammar can still be finite-state.
 - Finite-state does not mean small (C-004, proof reviewed once by a fresh agent). A family of HG grammars with one strictly local markedness constraint (weight 3) and IDENT (weight 1) has a product of 2p - 1 states, but every transducer for the map (all optima, at most one input symbol per arc) needs at least 2^(p-1). So Siewert's (2026) fast generation for one input does not carry over to compiling the whole map.
 - Constraints that are local on a tier keep HG finite-state too (C-005, proof reviewed once by a fresh agent). The proof covers any fragment grammar whose constraints have bounded carry-over: moving a continuation from one output to another output of the same input adds at most a constant number of violations. That can be decided from the grammar and does not depend on the weights. It is sufficient, not shown to be necessary. Strict ranking and contour tiers are not covered.
 - Graph fragments are now the representation for tone and laryngeal data (SPEC 6), run against `evidence/` (SPEC 7). See "Evidence so far".
+- A side question: when no ranking fits, how hard is it to find one believable constraint that repairs it? NP-complete if the constraint bans one natural class and the feature list is part of the input (C-009, proof reviewed once by a fresh agent). Easy for a fixed feature list or a ban on one string of segments. The hardness is known in substance from multiple-instance learning; which constraint classes make repair tractable is open.
 
-C-002, C-004, C-005, C-006 and C-007 have each been reviewed once, by a fresh agent and not by a person. C-001 is known. Lamont and Emerson may already have the finite-state part of C-002.
+C-002, C-004, C-005, C-006, C-007, C-009 and C-010 have each been reviewed once, by a fresh agent and not by a person. C-001 is known. Lamont and Emerson may already have the finite-state part of C-002.
 
 ## Evidence so far
 
@@ -71,7 +73,7 @@ C-005 does not cover contour tiers, so it says nothing about the Tsonga model. T
 ## Next
 
 1. Decide the angle. The general theorem is the part most likely to be taken. The open ground is the boundary: which finite-state constraints keep HG finite-state, and can that be decided from the grammar? C-005 gives a decidable sufficient condition; whether it is close to necessary is open.
-2. Read the four items at the end of `lit/novelty.md`.
+2. Read the items at the end of `lit/novelty.md`.
 3. Use the bounded gap in place of the missing pruning in SPEC 5, so that `closure` can settle fragment grammars like Triqui. Also find Triqui forms where spreading fails.
 4. Find Schuh's Bade material to settle how ɗɡ counts.
 5. Second implementation of the closure certificate, then vary the axes listed as `unvaried` in C-002.

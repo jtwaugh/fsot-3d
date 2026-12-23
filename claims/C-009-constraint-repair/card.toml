@@ -1,0 +1,25 @@
+id = "C-009"
+title = "Repairing a ranking with one natural-class ban is NP-complete"
+kind = "theorem"
+status = "reviewed"
+statement = "Given a finite feature list, finitely many inputs with listed candidates and observed outputs, and the violations of a constraint set C, it is NP-complete to decide whether some feature bundle S exists such that a ranking of C plus *[S] (one violation per segment matching S) makes every observed output beat its rivals. This holds for bundles that only require features to be present and for bundles that may also require them absent, and already when C is one constraint, each input has two candidates and words have at most three segments."
+hypotheses = [
+  { text = "the feature list is part of the input", used_in = "the reduction has two features per variable; with f features fixed there are at most 3^f bundles to try" },
+  { text = "the added constraint bans one bundle", used_in = "a single S has to satisfy every clause word, so S encodes one assignment" },
+  { text = "with C = {MPARSE}, words can have several segments", used_in = "a clause word has one segment per literal, and the data do not say which one is to blame. Two segments are enough by another reduction, and one is enough if C may grow (proof.md, Shorter words)" },
+  { text = "candidates are listed with their violations", used_in = "membership in NP: RCD checks a given S in polynomial time" },
+]
+argument = "proof.md. Reduction from 3-SAT: pronounced one-segment words force S to mention x or not-x for every variable, and if S matches an unpronounced clause word, one of the clause's literals is true. Conversely the set of true literals is a repair. proof.md also gives a criterion for when any new constraint repairs a ranking."
+novelty = "known in substance: the reduction is close to Diochnos, Sloan & Turan 2012, Thm. 5; the OT setting was not found"
+kill_test = "claims/C-009-constraint-repair/kill.py"
+kill_runs = [
+  { date = 2026-12-23, result = "null", tested = "kill.py: the reduction against brute-force satisfiability, trying every bundle and both rankings on violation counts. Every formula whose clauses have distinct variables, with 1 variable (3), with 2 variables (255, of which 161 unsatisfiable) and with 3 variables and 3 literals per clause (255, of which only 1 unsatisfiable), for both kinds of bundle; random 3-CNFs with 4 variables (100 for each kind) and 5 (100, present-only bundles)", violation_from = "n = 1 variable, where x and not-x together are unsatisfiable", tested_to = "every 3-CNF at n = 3; n = 5 at random for present-only bundles, n = 4 for the binary kind" },
+  { date = 2026-12-23, result = "null", tested = "kill.py: the repair criterion against trying every ranking, on 20000 random tables; 15320 had no ranking without the new constraint and 1965 of those were repaired by it", violation_from = "1 old constraint, 2 pairs", tested_to = "4 old constraints, 6 pairs" },
+  { date = 2026-12-23, result = "null", tested = "kill.py: 100 random formulas with 3 variables for each kind of bundle, with repeated and opposite literals allowed; and the two reductions for shorter words on 300 random formulas for each kind", violation_from = "n = 2 variables for the shorter words", tested_to = "n = 3; n = 2 for shorter words with the binary kind" },
+]
+outside_test = "One-segment words with C = {MPARSE} and null rivals: the problem becomes easy, because the most specific bundle shared by all unpronounced segments is the only one worth trying. It agreed with trying every bundle on 1000 random cases with up to 6 features. Printed by kill.py. With a larger C, one-segment words are hard again."
+unvaried = ["fixed realistic feature sets and inventories", "bans on sequences of bundles or on a tier", "more than one added constraint", "candidate sets that are not listed", "C with more than one constraint in the reduction"]
+reviews = [
+  { date = 2026-12-23, by = "fresh agent, given only proof.md until its verdict", result = "Proof correct with small repairs to the wording; made. The card's outside_test was false for general C and three segments were not needed; both fixed, and its two reductions for shorter words added to proof.md. Own script, no project code: the reduction at n = 1 to 5, with repeated and opposite literals and empty clauses, and the lemma on every small table and 60000 random ones. Novelty not checked" },
+]
+notes = "Not to be presented as a new hardness result. The question it opens is which classes of believable constraints make repair tractable, and how to choose among several repairs. Test cases from evidence/: Bemba (19 misses) and Western Bade under any-link. The criterion lemma follows quickly from RCD and may be folklore. Pater's constraint cloning (ROA 906) is the closest repair procedure, but it only copies existing constraints."
