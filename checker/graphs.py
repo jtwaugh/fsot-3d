@@ -1,5 +1,5 @@
 """Independent check of SPEC 6 and the models of Western Bade, Itunyoso Triqui, Tsonga,
-Fuzhou, Copperbelt Bemba, Paraguayan Guarani and Tlingit. Imports nothing from src/fsot.
+Fuzhou, Copperbelt Bemba, Paraguayan Guarani, Tlingit and Kinyarwanda. Imports nothing from src/fsot.
 
 Graphs are lists of elements (label, first slot, last slot), never symbol strings. Every
 output graph is enumerated, and constraints are read off the elements."""
@@ -214,6 +214,52 @@ def tlingit(tone, morph, out):
     return changed["n"], changed["c"], clashes, changed["o"] + changed["c"], sum(changed.values())
 
 
+def owned(tone, morph):
+    """Each input element with the label of the morph element it starts on in place of its own."""
+    return [(carrier(morph, a)[0], a, b) for _, a, b in tone]
+
+
+def kinyarwanda(before, morph, after):
+    """before and after hold (owner, first, last). Violations in the order one_each, not_initial, some_H,
+    stay_in_stem, not_rightward, keep_H, radical_on_feet, suffix_not_on_first_om, suffix_not_early,
+    to_om, reach_radical, short, near."""
+    n = morph[-1][2] + 1
+    home, place = {}, {}
+    for spots, graph in ((home, before), (place, after)):
+        for x, a, _ in graph:
+            spots.setdefault(x, a)
+    lost, new = home.keys() - place.keys(), place.keys() - home.keys()
+    covered = [(x, k) for x, a, b in after for k in range(a, b + 1)]
+    kind = [carrier(morph, k)[0] for k in range(n)]
+    skip = next((k for k in range(n) if kind[k] != "neg"), n)
+    ends = [k for x, a, b in after if x == "root" for k in (a, b)]
+    om = next((e for e in morph if e[0] == "om"), None)
+    lag = 0
+    if om:
+        lag = min([k for x, k in covered if x in ("root", "suf") and k >= om[1]], default=n) - om[1]
+    radical = {k for x, k in covered if x == "root"}
+    gap = set()
+    for j in radical:
+        if kind[j] != "root":
+            goal = next((k for k in range(j, n) if kind[k] == "root"), n - 1)
+            gap |= set(range(j, goal + 1)) - radical
+    return (
+        len(after) - len(place) + len(new),
+        sum(a == 0 for _, a, _ in after),
+        int(bool(home) and not place),
+        sum(x in ("root", "suf") and kind[k] not in ("om", "root", "suf") for x, k in covered),
+        sum(x in home and k > home[x] for x, k in covered),
+        len(lost),
+        sum(k >= skip and (k - skip) % 2 for k in ends),
+        sum(x == "suf" and om is not None and om[1] <= k <= om[2] for x, k in covered),
+        sum(x == "suf" and k < 3 and kind[k] == "root" for x, k in covered),
+        lag,
+        len(gap),
+        len(covered),
+        sum(abs(home.get(x, n) - place.get(x, n)) for x in home.keys() | place.keys()),
+    )
+
+
 def tabulate(n, labels, count):
     """{violations: set of output label rows} over every fully toned output graph."""
     out = {}
@@ -277,6 +323,27 @@ def tlingit_table(form, closed=True):
         return v if closed else v[:1] + v[2:]
 
     return tabulate(len(form["tone"].split()), "HL", count)
+
+
+def kinyarwanda_table(form, single=True):
+    """{violations: set of output graphs}. single: only graphs with no one_each violation, which are
+    those where each input H is one element or none. Otherwise every graph, for short words only."""
+    morph = read(form["morph"])
+    before, n = owned(read(form["tone"]), morph), morph[-1][2] + 1
+    if single:
+        spans = [(a, b) for a in range(n) for b in range(a, n)]
+        graphs = [[]]
+        for x, _, _ in before:
+            graphs += [
+                g + [(x, a, b)] for g in graphs for a, b in spans if all(b < e[1] or e[2] < a for e in g)
+            ]
+        graphs = [sorted(g, key=lambda e: e[1]) for g in graphs]
+    else:
+        graphs = tier_graphs(n, ("neg", "tm", "root", "suf"), empty=True)
+    out = {}
+    for g in graphs:
+        out.setdefault(kinyarwanda(before, morph, g), set()).add(tuple(g))
+    return out
 
 
 def winners(profiles):

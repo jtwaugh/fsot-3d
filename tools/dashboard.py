@@ -17,7 +17,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
 
 import evidence  # noqa: E402
 from fsot import examples, ot  # noqa: E402
-from fsot.fragments import EDGE, marks  # noqa: E402
+from fsot.fragments import EDGE, LINK, PerSlot, marks  # noqa: E402
 from fsot.models import models  # noqa: E402
 
 # One line per constraint. A test fails if a constraint has no line here.
@@ -98,6 +98,22 @@ ABOUT = {
         "max": "No deletion.",
         "no_aa": "No AA in the output.",
         "no_abab": "No ABAB in the output.",
+    },
+    "kinyarwanda/owned": {
+        "one_each": "Each input H is at most one H, and no H is new.",
+        "not_initial": "No H on the first mora of the word.",
+        "some_H": "A word that had an H still has one.",
+        "stay_in_stem": "An H that belongs to the radical or a suffix is only on object markers, radical and suffixes.",
+        "not_rightward": "No H on a mora after the one it came from.",
+        "keep_H": "No H is lost.",
+        "radical_on_feet": "The radical's H begins and ends on the first mora of a foot. Feet are pairs of moras "
+        "from the start of the word, leaving out an initial nti-.",
+        "suffix_not_on_first_om": "A suffix's H is not on the first object marker.",
+        "suffix_not_early": "A suffix's H is not on the radical within the first three moras of the word.",
+        "to_om": "One for each mora from the first object marker up to the start of the first stem H.",
+        "reach_radical": "One for each mora that a radical's H leaves uncovered up to the first mora of the radical.",
+        "short": "One for each mora with an H.",
+        "near": "One for each mora between where an H was and where it begins now.",
     },
     "kinyarwanda": {
         "max": "No deletion.",
@@ -181,7 +197,9 @@ def string_constraint(g, name):
 def fragment_constraint(fg, name):
     """The same, with each code symbol read back as a primitive and split into its tiers."""
     g = fg.grammar
-    if name in g.marked:
+    if not fg.whole and not isinstance(fg.constraints[name], PerSlot):
+        return {"kind": "markedness", "unbuilt": True}
+    if fg.whole and name in g.marked:
         m = g.marked[name]
 
         def sees(c):
@@ -246,7 +264,12 @@ def string_grammars():
 
 
 def graph(fragment):
-    return {"slots": len(fragment), "tiers": {t: fragment.elements(t) for t in fragment.tiers}}
+    """Elements are [label, first, last, open], and then the owner if the element is linked to one."""
+    tiers = {
+        t: [[label.split(LINK)[0], *rest, *label.split(LINK)[1:]] for label, *rest in fragment.elements(t)]
+        for t in fragment.tiers
+    }
+    return {"slots": len(fragment), "tiers": tiers}
 
 
 def tableau(analysis, form, surface):

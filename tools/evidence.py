@@ -22,7 +22,10 @@ KINDS = {"applies", "blocked", "control"}
 
 
 def load(path):
-    """(language table, forms). Each usable form gains "fragment" and "target". Raises ValueError."""
+    """(language table, forms). Each usable form gains "fragment" and "target". Raises ValueError.
+
+    A form with "linked" also gains "graph", the surface tier the source draws.
+    """
     data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
     lang, forms = data.get("language", {}), data.get("form", [])
     if set(lang) - {"contours"} != LANGUAGE:
@@ -40,7 +43,7 @@ def load(path):
         rows = set() if f.get("needs") else set(tiers) | {"out"}
         if missing := (ALWAYS | rows) - set(f):
             raise ValueError(f"{where}: missing {sorted(missing)}")
-        if extra := set(f) - ALWAYS - rows - {"needs", "note"}:
+        if extra := set(f) - ALWAYS - rows - {"needs", "note"} - (set() if f.get("needs") else {"linked"}):
             raise ValueError(f"{where}: unknown or unused fields {sorted(extra)}")
         if f["id"] in seen:
             raise ValueError(f"{where}: duplicate id")
@@ -51,7 +54,9 @@ def load(path):
             continue
         try:
             x = Fragment.parse({t: f[t] for t in tiers}, contours)
-            Fragment.parse({surface: f["out"]}, [t for t in contours if t == surface])
+            on_surface = [t for t in contours if t == surface]
+            Fragment.parse({surface: f["out"]}, on_surface)
+            graph = Fragment.parse({surface: f["linked"]}, on_surface) if "linked" in f else None
         except ValueError as e:
             raise ValueError(f"{where}: {e}") from None
         target = tuple(None if c == "." else c for c in f["out"].split())
@@ -65,13 +70,17 @@ def load(path):
             raise ValueError(f"{where}: an input cannot start with an open element")
         if (target != x.labels(surface)) != (f["kind"] == "applies"):
             raise ValueError(f"{where}: kind is '{f['kind']}' but the surface tier says otherwise")
+        if graph is not None:
+            if graph.labels(surface) != target:
+                raise ValueError(f"{where}: 'linked' and 'out' have different labels")
+            f["graph"] = graph
         f["fragment"], f["target"] = x, target
     return lang, forms
 
 
 def attested(fragments, form, surface):
     """True if there is an output and every tied output has the attested labels."""
-    return bool(fragments) and all(y.labels(surface) == form["target"] for y in fragments)
+    return bool(fragments) and all(y.heard(surface) == form["target"] for y in fragments)
 
 
 def misses(analysis, forms, surface):

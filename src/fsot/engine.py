@@ -28,8 +28,14 @@ def _rankable(ercs):
 
 
 def _erc(a, b):
-    w = sum(1 << i for i, (x, y) in enumerate(zip(a, b)) if x < y)
-    l = sum(1 << i for i, (x, y) in enumerate(zip(a, b)) if x > y)
+    w = l = 0
+    bit = 1
+    for x, y in zip(a, b):
+        if x < y:
+            w |= bit
+        elif x > y:
+            l |= bit
+        bit <<= 1
     return w, l
 
 

@@ -47,7 +47,7 @@ The number of vectors can be exponential in the size of the product, and for som
 
 This module makes the multipartite graph fragment the object that constraints, inputs and outputs are written in. Strings appear only as a code for fragments, so sections 1 to 5 apply unchanged.
 
-**Fragment.** A fragment has a timeline of `n` slots and a fixed set of tiers (tone, laryngeal, phrase, and so on). Each language says what a slot is: a mora, a syllable. A tier is an ordered list of labelled elements, and each element is linked to one or more slots. Tiers link to the timeline only, never to each other.
+**Fragment.** A fragment has a timeline of `n` slots and a fixed set of tiers (tone, laryngeal, phrase, and so on). Each language says what a slot is: a mora, a syllable. A tier is an ordered list of labelled elements, and each element is linked to one or more slots. Tiers link to the timeline only, except that an element may also carry a link to its owner (see Owner links).
 
 Version 1 is well formed when:
 
@@ -67,16 +67,32 @@ So links on a tier cannot cross. A single shared timeline is needed because chec
 
 **Compiling to the engine.** Each primitive becomes one output symbol. Illegal neighbours go in `forbidden`, as a machine that remembers only the last label on each tier. A left-edge symbol `#` stops a word from starting with an open element. Version 1 keeps the timeline: GEN may change the tiers named as `free`, but never adds or removes slots.
 
+**Large grammars.** With many constraints the product of section 2 can be too large to build, although one word uses little of it. `whole=False` leaves it out. `contenders` and `optimum` then compute arcs only when a word reaches them, and `optimum` does no pruning. The results are the same. `closure`, and anything else that needs every state, is not available for such a grammar, so nothing is known about its whole map.
+
 **Constraints.**
 
 - `per_slot(f)`: violations from one input primitive and one output primitive. This covers faithfulness and links between tiers, such as H on a voiced onset.
 - `banned_fragments(*F)`: one violation per occurrence of a fragment in the output. Tiers a fragment does not mention can hold anything.
 - `banned_on_tier(tier, *patterns)`: one violation per run of labels that are consecutive on the tier, however many slots lie between or beneath them. This is local on the tier but not in the string code.
-- `correspondence(start, step, sees)`: a finite-state machine that reads the output together with a summary `sees(i)` of the input slot. It is needed when an output is judged against input material that may have moved, as in "each input tone must still be present somewhere". The summary becomes part of the output symbol. This is exact because every output slot stands on exactly one input slot, but it multiplies the alphabet by the number of summaries, so `sees` should keep as little as possible.
+- `correspondence(start, step, sees, end=None)`: a finite-state machine that reads the output together with a summary `sees(i)` of the input slot. It is needed when an output is judged against input material that may have moved, as in "each input tone must still be present somewhere". The summary becomes part of the output symbol. This is exact because every output slot stands on exactly one input slot, but it multiplies the alphabet by the number of summaries, so `sees` should keep as little as possible.
 
-**Not modelled yet:** floating elements, more than two elements of one tier on one slot, slot insertion and loss, links between tiers.
+**Not modelled yet:** floating elements, more than two elements of one tier on one slot, slot insertion and loss, links between tiers other than owner links (below).
 
 **What is and is not new.** Fragments that merge when joined, and string codes for non-crossing graphs, are published (`lit/novelty.md`). With only `per_slot` and `banned_fragments` this is the string engine with a better alphabet. What may be new is `banned_on_tier`: C-005 (reviewed) says that HG stays finite-state with it. Section 5 does not prune fragment grammars, so `closure` often hits its cap on them even when the map is finite-state.
+
+### Owner links
+
+Two elements that share a slot are related through that slot. When a tone moves, the relation to its morpheme is lost, and some constraints need it: a radical's H and a suffix's H may land in different places. A grammar may therefore name owner tiers, as in `owners = {"tone": "morph"}`. Each element on the first tier then has one extra link, to an element of the second tier, that does not go through the timeline and does not change when the element moves.
+
+**Input.** The evidence does not change. An input element belongs to the element of the owner tier on the slot where it starts. There must be one.
+
+**Notation.** The link is written on the label: `H@root` is an H that belongs to a root. In `H@root - -` over `om om root`, the H covers three slots and its owner is the third. The label names the owner's label only. If a word has two elements with that label, the link does not say which one is meant, so a grammar should give owner links only to labels that carry at most one tone per word.
+
+**Compiling.** Linked labels are ordinary labels of the tier, so sections 1 to 5 apply unchanged. This is bookkeeping over a finite set, and adds no power to `correspondence`. What it adds is that a constraint can be stated on the link.
+
+**Comparison.** `heard(tier)` gives the labels without their links. The evidence runner compares that with `out`.
+
+**End of word.** `correspondence(start, step, sees, end)` may charge `end(state)` violations when the word ends. It is needed for "this tone was lost": until the word ends, the tone may still turn up. When a grammar has such a constraint, an input is coded with `#` at both ends.
 
 ### Contours
 
@@ -112,11 +128,12 @@ A grammar may name some tiers as contour tiers. On every other tier nothing chan
 | `printed` | Input and output as the source prints them |
 | one row per tier | The input fragment, in the notation above |
 | `out` | The attested label of each slot on the surface tier |
+| `linked` | Optional. The surface tier of the output as a graph, in the notation above. Given only where the source prints the association lines. Its labels must equal `out` |
 | `kind` | `applies` (the surface tier changes), `blocked` (a process could apply and does not) or `control` |
 | `needs` | Anything section 6 cannot represent, such as `["slot loss"]`. The rows are then left out |
 | `note` | Coding choices that the source does not settle |
 
-`out` records labels only. Whether two adjacent H slots share one element is analysis, so any graph with the right labels counts as a match. If a ranking leaves several outputs tied, all of them must match.
+`out` records labels only. Whether two adjacent H slots share one element is analysis, so any graph with the right labels counts as a match. `linked` keeps the source's own graph where it prints one, but the runner does not compare models with it. If a ranking leaves several outputs tied, all of them must match.
 
 **Runner.** For each form and analysis it reports pass, fail, or not modelled. For each analysis it also asks whether any ranking of the constraints fits every modelled form, and if none does, prints a conflicting set of forms from which none can be dropped. A model lists the forms it is known to miss. The runner exits with an error on malformed data, or when the misses differ from that list, so a new form that breaks a model shows up at once.
 
@@ -136,8 +153,9 @@ A grammar may name some tiers as contour tiers. On every other tier nothing chan
 | 10 | Taiwanese and Xiamen Southern Min (Sinitic) | tone, phrase | The Min tone circle: before another syllable 55 → 33 → 21 → 51 → 55 and 24 → 33. The standard hard case for OT, because each output is itself an input that changes. The second tier is only phrase position, and no `blocked` form is entered | [Wee 2020](https://spilplus.journals.ac.za/pub/article/view/755/811); [Mortensen 2006](https://escholarship.org/uc/item/0sp1b9w8) for Xiamen. Data pages read. **Entered, no model** |
 | 11 | Fuzhou (Sinitic, Min) | tone, vowel, word | Tone conditions the vowel: a non-final syllable with a rising-falling or falling-rising tone changes its vowel, others do not. Output tones are not compared, since a set has one surface tier | [Jiang-King 1996, ROA 266](https://roa.rutgers.edu/files/266-0698/266-0698-JIANG-KING-9-0.PDF). Data pages read, with phonetic symbols lost in the PDF. **Entered** |
 | 12 | Paraguayan Guarani (Tupian) | nasal, onset, stress, domain | Nasality spreads left from a nasal vowel and from a nasal consonant. A stressed oral syllable stops it, and it does not leave or enter a suffix. First set with no tone | [Estigarribia 2020](https://discovery.ucl.ac.uk/10107709/1/A-Grammar-of-Paraguayan-Guarani.pdf); [Cabrera Sanchez 2023](https://escholarship.org/uc/item/75s541nd). Data pages read. **Entered** |
+| 13 | Kinyarwanda verbs (Bantu) | tone, syllable, morph (kind of morpheme) | A radical or suffixal H moves left on to an object marker, by a count of moras and markers, and may cover three moras. The language of the 2018 thesis grammar, and the first set with the source's own graphs (`linked`). The third tier holds morpheme classes, as in Tlingit. The inputs are constructed from the source's tables | [Goldsmith & Mpiranya](https://people.cs.uchicago.edu/~jagoldsm/Papers/kinyarwanda.pdf). Read. **Entered, one model, with owner links** |
 | Control | Jalapa Mazatec (Otomanguean, Mexico) | none expected | Tone and phonation combine freely | [Garellek & Keating](https://pages.ucsd.edu/~mgarellek/files/Garellek_Keating_WPP_108.pdf). Snippet |
-| Control | Kinyarwanda (Bantu) | none found | Has tone and a voicing process (Dahl's law), but no published interaction found | [Bennett](https://assets.cambridge.org/97811070/73630/excerpt/9781107073630_excerpt.pdf), excerpt read |
+| Control | Kinyarwanda consonants (Bantu) | none found | Has tone and a voicing process (Dahl's law), but no published interaction found | [Bennett](https://assets.cambridge.org/97811070/73630/excerpt/9781107073630_excerpt.pdf), excerpt read |
 
 ### Choosing more languages
 
