@@ -1,0 +1,17 @@
+id = "C-003"
+title = "HG with one three-state constraint is not finite-state"
+kind = "theorem"
+status = "draft"
+statement = "Over {a, b} with substitution only, let MODE give one violation to each output segment that differs from the first one. HG with weights MODE = 2, IDENT = 1 gives a map that is not a rational relation."
+hypotheses = [
+  { text = "MODE compares with the first segment, at any distance", used_in = "keeping j minority segments costs 2j however far away they are" },
+  { text = "MODE outweighs IDENT", used_in = "keeping j minority segments saves at most j on IDENT, less than the 2j it costs" },
+]
+argument = "An output starting with a that keeps j b's costs at least 2j + (#b - j) >= #b, with equality only for the all-a output. The same holds for b. So the winner is a^n iff at least half the input is a, and C-001's argument applies."
+novelty = "unclear, possibly folklore"
+kill_test = "tests/test_engine.py, test_hg_majority_with_a_nonlocal_constraint"
+kill_runs = [
+  { date = 2026-12-22, result = "null", tested = "all inputs over {a, b} of length 1 to 7", violation_from = "length 2", tested_to = "length 7" },
+]
+reviews = []
+notes = "Shows that a general 'HG is finite-state' theorem must restrict the constraints, not only require them to be finite-state."

@@ -1,0 +1,280 @@
+# Western Bade, transcribed from the source. No analysis here; see SPEC.md section 7.
+# Tone and gloss follow the source. The laryngeal and phrase rows are our coding of its
+# onsets and of the phrasing it describes.
+
+[language]
+name = "Western Bade"
+family = "Chadic"
+slot = "syllable"
+surface = "tone"
+source = "Lee 2009, ROA 1027, https://roa.rutgers.edu/files/1027-0409/1027-LEE-0-0.PDF (page = printed page), citing Schuh 2002, handout 4"
+read = "pp. 26-34 and 113-125, 2026-12-22"
+
+[language.tiers]
+tone = ["H", "L"]
+laryngeal = ["D", "T", "G"]  # onset: voiced obstruent, voiceless obstruent, glottalized; sonorants are empty
+phrase = ["p"]               # the subject clitic, the verb and the noun are one phrase each
+
+[[form]]
+id = "12a"
+page = 27
+gloss = "I pressed"
+printed = "/nə́ tə̀nkə̀kú/ -> [nə́ tə́nkə́kú]"
+tone      = "H L - H"
+laryngeal = ". T T T"
+phrase    = "p p - -"
+out       = "H H H H"
+kind = "applies"
+
+[[form]]
+id = "12b"
+page = 27
+gloss = "I got tired"
+printed = "/nə́ ɗùwàtlú/ -> [nə́ ɗúwátlú]"
+tone      = "H L - H"
+laryngeal = ". G . ."
+phrase    = "p p - -"
+out       = "H H H H"
+kind = "applies"
+
+[[form]]
+id = "12c"
+page = 27
+gloss = "I turned"
+printed = "/nə́ mə̀skə̀tú/ -> [nə́ mə́skə́tú]"
+tone      = "H L - H"
+laryngeal = ". . T T"
+phrase    = "p p - -"
+out       = "H H H H"
+kind = "applies"
+
+[[form]]
+id = "12d"
+page = 27
+gloss = "I pushed"
+printed = "/nə́ tə̀mbə̀lú/ -> [nə́ tə́mbə̀lú]"
+tone      = "H L - H"
+laryngeal = ". T D ."
+phrase    = "p p - -"
+out       = "H H L H"
+kind = "applies"
+note = "Spreading applies once and stops at mb."
+
+[[form]]
+id = "12e"
+page = 27
+gloss = "I shamed"
+printed = "/nə́ bàzàrtú/ -> [nə́ bàzàrtú]"
+tone      = "H L - H"
+laryngeal = ". D D T"
+phrase    = "p p - -"
+out       = "H L L H"
+kind = "blocked"
+
+[[form]]
+id = "13a"
+page = 28
+gloss = "we pressed"
+printed = "/jə̀ tə̀nkə̀kú/ -> [jə̀ tə̀nkə̀kú]"
+tone      = "L L - H"
+laryngeal = ". T T T"
+phrase    = "p p - -"
+out       = "L L L H"
+kind = "control"
+
+[[form]]
+id = "13b"
+page = 28
+gloss = "we got tired"
+printed = "/jə̀ ɗùwàtlú/ -> [jə̀ ɗùwàtlú]"
+tone      = "L L - H"
+laryngeal = ". G . ."
+phrase    = "p p - -"
+out       = "L L L H"
+kind = "control"
+
+[[form]]
+id = "13c"
+page = 28
+gloss = "we turned"
+printed = "/jə̀ mə̀skə̀tú/ -> [jə̀ mə̀skə̀tú]"
+tone      = "L L - H"
+laryngeal = ". . T T"
+phrase    = "p p - -"
+out       = "L L L H"
+kind = "control"
+
+[[form]]
+id = "13d"
+page = 28
+gloss = "we pushed"
+printed = "/jə̀ tə̀mbə̀lú/ -> [jə̀ tə̀mbə̀lú]"
+tone      = "L L - H"
+laryngeal = ". T D ."
+phrase    = "p p - -"
+out       = "L L L H"
+kind = "control"
+
+[[form]]
+id = "13e"
+page = 28
+gloss = "we shamed"
+printed = "/jə̀ bàzàrtú/ -> [jə̀ bàzàrtú]"
+tone      = "L L - H"
+laryngeal = ". D D T"
+phrase    = "p p - -"
+out       = "L L L H"
+kind = "control"
+
+[[form]]
+id = "25a"
+page = 33
+gloss = "we stole a donkey"
+printed = "/jə̀ kə̀rə́ kórón/ -> [jə̀ kə̀rə̀ kórón]"
+tone      = "L L H H -"
+laryngeal = ". T . T ."
+phrase    = "p p - p -"
+out       = "L L L H H"
+kind = "applies"
+
+[[form]]
+id = "25b"
+page = 33
+gloss = "we released a donkey"
+printed = "/jə̀ tàɗə́ kórón/ -> [jə̀ tàɗə̀ kórón]"
+tone      = "L L H H -"
+laryngeal = ". T G T ."
+phrase    = "p p - p -"
+out       = "L L L H H"
+kind = "applies"
+
+[[form]]
+id = "25c"
+page = 33
+gloss = "we watered a donkey"
+printed = "/jə̀ də̀ɓə́ kórón/ -> [jə̀ də̀ɓə̀ kórón]"
+tone      = "L L H H -"
+laryngeal = ". D G T ."
+phrase    = "p p - p -"
+out       = "L L L H H"
+kind = "applies"
+
+[[form]]
+id = "25d"
+page = 33
+gloss = "we followed a donkey"
+printed = "/jə̀-ɗɡə́ kórón/ -> [jə̀-ɗɡə̀ kórón]"
+tone      = "L H H -"
+laryngeal = ". D T ."
+phrase    = "p p p -"
+out       = "L L H H"
+kind = "applies"
+note = "The source does not say how the cluster ɗɡ counts. Coded D (voiced) because of ɡ."
+
+[[form]]
+id = "25e"
+page = 33
+gloss = "we sent a girl"
+printed = "/jə̀ wànə́ kázàmə́n/ -> [jə̀ wànə̀ kázàmə́n]"
+tone      = "L L H H L H"
+laryngeal = ". . . T D ."
+phrase    = "p p - p - -"
+out       = "L L L H L H"
+kind = "applies"
+
+[[form]]
+id = "25f"
+page = 33
+gloss = "we hid a donkey"
+printed = "/jə̀ də̀psə́ kórón/ -> [jə̀ də̀psə́ kórón]"
+tone      = "L L H H -"
+laryngeal = ". D T T ."
+phrase    = "p p - p -"
+out       = "L L H H H"
+kind = "blocked"
+
+[[form]]
+id = "25g"
+page = 33
+gloss = "we caught a donkey"
+printed = "/jə̀ ɡàfá kórón/ -> [jə̀ ɡàfá kórón]"
+tone      = "L L H H -"
+laryngeal = ". D T T ."
+phrase    = "p p - p -"
+out       = "L L H H H"
+kind = "blocked"
+
+[[form]]
+id = "26a"
+page = 34
+gloss = "we stole a horse"
+printed = "/jə̀ kə̀rə́ dùwún/ -> [jə̀ kə̀rə́ dùwún]"
+tone      = "L L H L H"
+laryngeal = ". T . D ."
+phrase    = "p p - p -"
+out       = "L L H L H"
+kind = "blocked"
+
+[[form]]
+id = "26b"
+page = 34
+gloss = "we released a horse"
+printed = "/jə̀ tàɗə́ dùwún/ -> [jə̀ tàɗə́ dùwún]"
+tone      = "L L H L H"
+laryngeal = ". T G D ."
+phrase    = "p p - p -"
+out       = "L L H L H"
+kind = "blocked"
+
+[[form]]
+id = "26c"
+page = 34
+gloss = "we watered a horse"
+printed = "/jə̀ də̀ɓə́ dùwún/ -> [jə̀ də̀ɓə́ dùwún]"
+tone      = "L L H L H"
+laryngeal = ". D G D ."
+phrase    = "p p - p -"
+out       = "L L H L H"
+kind = "blocked"
+
+[[form]]
+id = "26d"
+page = 34
+gloss = "we followed a horse"
+printed = "/jə̀-ɗɡə́ dùwún/ -> [jə̀-ɗɡə́ dùwún]"
+tone      = "L H L H"
+laryngeal = ". D D ."
+phrase    = "p p p -"
+out       = "L H L H"
+kind = "blocked"
+note = "The source does not say how the cluster ɗɡ counts. Coded D (voiced) because of ɡ."
+
+[[form]]
+id = "26e"
+page = 34
+gloss = "we sent a person"
+printed = "/jə̀ wànə́ m̀də́n/ -> [jə̀ wànə̂mdə́n]"
+needs = ["contour", "slot loss"]
+kind = "applies"
+
+[[form]]
+id = "26f"
+page = 34
+gloss = "we hid a horse"
+printed = "/jə̀ də̀psə́ dùwún/ -> [jə̀ də̀psə́ dùwún]"
+tone      = "L L H L H"
+laryngeal = ". D T D ."
+phrase    = "p p - p -"
+out       = "L L H L H"
+kind = "blocked"
+
+[[form]]
+id = "26g"
+page = 34
+gloss = "we caught a horse"
+printed = "/jə̀ ɡàfá dùwún/ -> [jə̀ ɡàfá dùwún]"
+tone      = "L L H L H"
+laryngeal = ". D T D ."
+phrase    = "p p - p -"
+out       = "L L H L H"
+kind = "blocked"

@@ -1,0 +1,22 @@
+id = "C-002"
+title = "HG with strictly local markedness is finite-state"
+kind = "conjecture"
+status = "draft"
+statement = "Take any faithfulness table without cost-free epenthesis cycles, any finite set of strictly local markedness constraints, no forbidden outputs, and positive rational weights. Then the map from an input to its optimal outputs is a rational relation."
+hypotheses = [
+  { text = "strictly local markedness", used_in = "any two states merge after k output symbols, so the cost bound between them is finite" },
+  { text = "weights, not strict ranking", used_in = "a bounded relative cost leaves finitely many values; under ranking the lower constraints stay unbounded" },
+  { text = "rational weights", used_in = "bounded costs on a common denominator are finite in number" },
+  { text = "no forbidden outputs", used_in = "every state allows every continuation" },
+]
+argument = "Sketch, not reviewed. Relative costs that exceed the finite bound of SPEC 5 are pruned, and the rest are multiples of a fixed fraction in a bounded range, so finitely many cost vectors are reachable and SPEC 5 gives a transducer."
+novelty = "high scoop risk: Lamont and Emerson"
+kill_test = "claims/C-002-hg-local/kill.py"
+kill_runs = [
+  { date = 2026-12-22, result = "null", tested = "19845 grammars: {a, b}; one markedness constraint banning 1 or 2 strings of length <= 3; every non-empty subset of MAX, DEP, IDENT; weights 1 to 3. All closed; at most 90 vectors", violation_from = "unknown for HG; the same constraints under OT fail from banned length 2", tested_to = "banned length 3" },
+  { date = 2026-12-22, result = "null", tested = "kill_random.py 15000 3: 45000 random grammars over {a, b, c}; 2 or 3 markedness constraints, each banning 1 or 2 strings of length <= 3; weights from 1, 2, 3, 5, 8, 13. 12 passed the first cap of 5000; all 12 closed when retried, the largest at 73790 vectors", violation_from = "unknown for HG", tested_to = "banned length 3, three symbols, three markedness constraints" },
+]
+outside_test = "C-003 drops strict locality and the claim fails"
+unvaried = ["alphabets above 3 symbols", "weights above 13", "unequal costs within one faithfulness constraint", "context-sensitive faithfulness", "banned strings longer than 3"]
+reviews = []
+notes = "The kill runs only test whether the certificate finishes. They do not check the certificate with a second program."

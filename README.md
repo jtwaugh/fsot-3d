@@ -1,0 +1,56 @@
+# fsot
+
+Finite-state tools for Optimality Theory (OT) and Harmonic Grammar (HG), and a small research project on where the two differ in computational power.
+
+It continues [jtwaugh/fsot](https://github.com/jtwaugh/fsot) (2018, Python 2), rewritten for Python 3 with no dependencies.
+
+## Try it
+
+```python
+from fsot import contenders, hg, optimum, ot
+from fsot.examples import ot_majority, thesis_ab
+
+contenders(thesis_ab(), "AAA")           # every profile some ranking selects, with its outputs
+
+g = ot_majority()
+optimum(g, "aabbb", ot(g, "agree", "id"))    # strict ranking: the majority value wins
+optimum(g, "aabbb", hg(g, agree=1, id=1))    # weights: keep both runs
+```
+
+Run it with `PYTHONPATH=src python3`. Python 3.11 or later.
+
+## Checks
+
+```bash
+python3 -m unittest discover tests
+```
+
+```bash
+python3 tools/evidence.py
+```
+
+```bash
+python3 tools/cards.py
+```
+
+```bash
+python3 claims/C-002-hg-local/kill.py 3
+```
+
+```bash
+python3 claims/C-002-hg-local/kill_random.py
+```
+
+## Where things are
+
+| Path | Contents |
+|---|---|
+| `STATUS.md` | What is known, what is open, what to do next |
+| `SPEC.md` | What the engine computes, graph fragments, the evidence format, and candidate languages |
+| `evidence/` | Published forms, one folder per language |
+| `claims/` | One folder per claim, with a `card.toml` |
+| `lit/novelty.md` | Each claim against the closest published result |
+| `src/fsot/` | The engine, `fragments.py` and the language models in `models.py` |
+| `checker/` | Brute force over strings and graphs, sharing no code with the engine |
+
+MIT licence, copyright James Waugh.

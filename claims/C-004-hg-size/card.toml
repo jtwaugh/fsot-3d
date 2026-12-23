@@ -1,0 +1,24 @@
+id = "C-004"
+title = "A transducer for an HG map can need exponentially many states"
+kind = "theorem"
+status = "reviewed"
+statement = "For every p >= 2 there is an HG grammar over {a, b} with substitution only, IDENT at weight 1 and one strictly local constraint at weight 3, whose product has 2p - 1 states, such that every finite-state transducer whose arcs each read at most one input symbol, and whose relation pairs each input with all its optimal outputs, has at least 2^(p-1) states."
+hypotheses = [
+  { text = "substitution only", used_in = "lemma: outputs have the input's length, which gives the IDENT formula; theorem: lengths force the spliced output to line up" },
+  { text = "RHYTHM weighs 3 to IDENT's 1", used_in = "lemma: each extra run can match one more block, saving 2, and a dropped b saves 1 more" },
+  { text = "the transducer gives all optimal outputs", used_in = "theorem: the output for a spliced input must be optimal, and an optimal one must be accepted" },
+  { text = "each arc reads at most one input symbol", used_in = "theorem: every run has a state exactly after the prefix 0Z" },
+]
+argument = "proof.md. Inputs spell words over p letters, and one output is optimal iff no letter repeats. A transducer must therefore remember which letters it has seen."
+novelty = "blow-up remarked in print; no lower bound found"
+kill_test = "claims/C-004-hg-size/kill.py"
+kill_runs = [
+  { date = 2026-12-22, result = "null", tested = "kill.py 6 7: the lemma by brute force with no engine code, on every word 0x for p = 2, 3 up to length 14 and 15", violation_from = "p = 2, length 4", tested_to = "p = 3, length 15" },
+  { date = 2026-12-22, result = "null", tested = "kill.py 6 7: the engine on 0 Z Y^c for all pairs of subsets; the 2^(p-1) prefixes are pairwise distinguished", violation_from = "p = 2", tested_to = "p = 6, 32 prefixes" },
+]
+outside_test = "RHYTHM at weight 1: the lemma fails at p = 2, input 01. At weights 2 and 4 it held for p = 2, 3 up to length 12, so 3 is enough for the proof but not shown to be needed"
+unvaried = ["banned strings of bounded length with a growing alphabet", "transducers that pick one optimum", "deletion and epenthesis"]
+reviews = [
+  { date = 2026-12-22, by = "fresh agent, given only proof.md and SPEC.md until its verdict", result = "Proof correct as written. The card statement lacked the one-symbol-per-arc condition; fixed. Own script, no project code: every inequality over all outputs for p = 2 to 5 at small lengths, and the splice condition for p = 2 to 7" },
+]
+notes = "closure certifies that the map is finite-state for p = 2 to 7, with 10, 64, 376, 2116, 11560 and 61804 cost vectors. Those counts measure our construction, not the smallest transducer."

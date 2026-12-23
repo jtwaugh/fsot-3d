@@ -1,0 +1,31 @@
+# San Martin Peras Mixtec. A start only: rises on one mora need contours, which version 1 lacks.
+
+[language]
+name = "San Martín Peras Mixtec"
+family = "Otomanguean"
+slot = "mora"
+surface = "tone"
+source = "Eischens, Phonological Data & Analysis (manuscript), https://beneischens.humspace.ucla.edu/PDFs/EischensPDA.pdf"
+read = "pp. 30-35, 2026-12-22"
+
+[language.tiers]
+tone = ["H", "M", "L"]
+
+[[form]]
+id = "37"
+page = 32
+gloss = "a rotten banana"
+printed = "/ntsîhkǎ/ + /tsjá'jì/ -> [ntsîhkà tsjá'jì]"
+needs = ["contour"]
+kind = "applies"
+note = "The rise on the last mora of 'banana' becomes L before H. Diacritics simplified; check against the page before modelling."
+
+[[form]]
+id = "40"
+page = 32
+gloss = "rat, man (from 'The rat bit the man')"
+printed = "[tsĩ̀ĩ́ táhtè], verb omitted"
+tone = "L H H L"
+out  = "L H H L"
+kind = "blocked"
+note = "L and H sit on separate moras, so the rise does not flatten before H. The verb is left out."

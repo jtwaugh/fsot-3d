@@ -1,0 +1,58 @@
+# Itunyoso Triqui, from two figures. Inputs are the solid links in each figure's first panel.
+
+[language]
+name = "Itunyoso Triqui"
+family = "Otomanguean"
+slot = "mora"
+surface = "tone"
+source = "DiCanio, Week 3 slides, https://www.acsu.buffalo.edu/~cdicanio/pdfs/Week3_syllables_tone.pdf (page = slide), citing DiCanio 2016 and DiCanio et al. 2020"
+read = "slides 14-23 and 44-46, 2026-12-22"
+
+[language.tiers]
+tone = ["1", "2", "3", "4", "5"]  # 1 is lowest
+
+[[form]]
+id = "14a"
+page = 14
+gloss = "animal"
+printed = "tʃu³ku:³"
+tone = ". 3 -"
+out  = "3 3 3"
+kind = "applies"
+
+[[form]]
+id = "14b"
+page = 14
+gloss = "tadpole"
+printed = "tʃi³ko³yo:³"
+tone = ". . 3 -"
+out  = "3 3 3 3"
+kind = "applies"
+
+[[form]]
+id = "14c"
+page = 14
+gloss = "bean"
+printed = "ɾu³ne:³²"
+tone = ". 3 2"
+out  = "3 3 2"
+kind = "applies"
+
+[[form]]
+id = "14d"
+page = 14
+gloss = "avocado"
+printed = "ɾu⁴ne:⁴³"
+tone = ". 4 3"
+out  = "4 4 3"
+kind = "applies"
+
+[[form]]
+id = "17"
+page = 17
+gloss = "to begin"
+printed = "a³tʃi¹ʔi:¹"
+tone = ". . 3 1"
+out  = "3 1 1 1"
+kind = "applies"
+note = "Tone 1 spreads left as far as it can and tone 3 is pushed to the first mora."

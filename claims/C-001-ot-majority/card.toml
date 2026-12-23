@@ -1,0 +1,17 @@
+id = "C-001"
+title = "OT with AGREE over IDENT is not finite-state"
+kind = "theorem"
+status = "draft"
+statement = "Over {a, b} with substitution only, ranking AGREE (no ab, no ba) above IDENT gives a map that is not a rational relation."
+hypotheses = [
+  { text = "substitution only", used_in = "the only AGREE-free outputs of a length-n input are a^n and b^n" },
+  { text = "AGREE outranks IDENT", used_in = "every winner is AGREE-free, whatever it costs" },
+]
+argument = "The winner is a^n iff at least half the input is a. Restrict inputs to a^m b^n and outputs to a*: both restrictions are regular, but the inputs left are {a^m b^n : m >= n}, which is not regular."
+novelty = "known"
+kill_test = "tests/test_engine.py, test_ot_majority_control"
+kill_runs = [
+  { date = 2026-12-22, result = "null", tested = "a^m b^n for m, n in 1..5", violation_from = "m = n = 1", tested_to = "length 10" },
+]
+reviews = []
+notes = "Also holds with AGREE split into *ab >> *ba >> IDENT, one banned string each: on a^m b^n, *ab leaves only b^i a^j, *ba then leaves a^n and b^n, and IDENT picks the majority. So the failure does not need one constraint that bans two strings. Checked for m, n in 1..5 by test_ot_majority_with_agree_split. Positive control for the closure certificate. Two constraints is the minimum for a split: with one constraint OT and HG agree."
