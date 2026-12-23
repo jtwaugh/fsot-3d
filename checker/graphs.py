@@ -1,5 +1,5 @@
-"""Independent check of SPEC 6 and the models of Western Bade, Itunyoso Triqui, Tsonga and
-Fuzhou. Imports nothing from src/fsot.
+"""Independent check of SPEC 6 and the models of Western Bade, Itunyoso Triqui, Tsonga,
+Fuzhou and Copperbelt Bemba. Imports nothing from src/fsot.
 
 Graphs are lists of elements (label, first slot, last slot), never symbol strings. Every
 output graph is enumerated, and constraints are read off the elements."""
@@ -154,6 +154,38 @@ def fuzhou(tone, vowel, word, out):
     )
 
 
+def bemba(tone, syllable, word, phrase, out):
+    """Violations: keep, bounded, cross_word, double, ocp, nonfinal, spread."""
+    n = word[-1][2] + 1
+    was = {k for _, a, b in tone for k in range(a, b + 1)}
+    now = {k for _, a, b in out for k in range(a, b + 1)}
+    begins, began = {e[1] for e in out}, {e[1] for e in tone}
+    syllables, words, phrases = ({e[1] for e in t} for t in (syllable, word, phrase))
+    doubled, reach = set(), set(words)
+    for k in was:
+        end = next(b for _, a, b in word if a <= k <= b)
+        if k + 1 not in was and k < end:
+            doubled.add(k + 1)
+            stop = min([s for s in syllables if s > k + 1] + [end])
+            reach |= set(range(k + 1, min(stop, end) + 1))
+    far = 0
+    for _, a, b in word:
+        # Stretches of the word between its input Hs. The last one is free if the phrase ends there.
+        stops = [k for k in range(a, b + 1) if k in was]
+        for first, stop in zip([a] + [k + 1 for k in stops], stops + [b + 1]):
+            free = stop == b + 1 and (stop == n or stop in phrases)
+            far += not free and any(k in now and k not in reach for k in range(first, stop))
+    return (
+        sum((k in begins) != (k in began) or (k in was and k not in now) for k in range(n)),
+        far,
+        sum(k - 1 in now and k not in now for k in words),
+        len(doubled - now),
+        sum(k in begins and k - 1 in now and k not in words for k in range(n)),
+        sum(k - 1 in now - begins and k not in phrases for k in words),
+        n - len(now),
+    )
+
+
 def tabulate(n, labels, count):
     """{violations: set of output label rows} over every fully toned output graph."""
     out = {}
@@ -183,6 +215,21 @@ def tsonga_table(form):
 def fuzhou_table(form, finals):
     tone, vowel, word = (read(form[t]) for t in ("tone", "vowel", "word"))
     return tabulate(len(form["tone"].split()), finals, lambda g: fuzhou(tone, vowel, word, g))
+
+
+def bemba_table(form, kept=False):
+    """With empty slots there are about 2.6^n graphs. kept: only the graphs in which every element
+    starts where it does in the input and covers it, which are exactly those with no keep violation."""
+    tone, *rest = (read(form[t]) for t in ("tone", "syllable", "word", "phrase"))
+    n = len(form["tone"].split())
+    graphs = tier_graphs(n, "H", empty=True) if not kept else [[]]
+    if kept:
+        for (l, a, b), limit in zip(tone, [e[1] for e in tone[1:]] + [n]):
+            graphs = [g + [(l, a, last)] for g in graphs for last in range(b, limit)]
+    out = {}
+    for g in graphs:
+        out.setdefault(bemba(tone, *rest, g), set()).add(heard(g, n))
+    return out
 
 
 def winners(profiles):

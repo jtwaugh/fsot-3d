@@ -13,11 +13,11 @@ Updated 2026-12-23.
 - Constraints that are local on a tier keep HG finite-state too (C-005, proof reviewed once by a fresh agent). The proof covers any fragment grammar whose constraints have bounded carry-over: moving a continuation from one output to another output of the same input adds at most a constant number of violations. That can be decided from the grammar and does not depend on the weights. It is sufficient, not shown to be necessary. Strict ranking and contour tiers are not covered.
 - Graph fragments are now the representation for tone and laryngeal data (SPEC 6), run against `evidence/` (SPEC 7). See "Evidence so far".
 
-C-002, C-004, C-005 and C-006 have each been reviewed once, by a fresh agent and not by a person. C-001 is known. Lamont and Emerson may already have the finite-state part of C-002.
+C-002, C-004, C-005, C-006 and C-007 have each been reviewed once, by a fresh agent and not by a person. C-001 is known. Lamont and Emerson may already have the finite-state part of C-002.
 
 ## Evidence so far
 
-Eight languages are entered: 130 forms, of which 129 can be modelled now that a slot can hold a contour (SPEC 6). The other one, Western Bade 26e, also needs slot loss. Western Bade has two models, Itunyoso Triqui, Tsonga and Fuzhou one each; San Martín Peras Mixtec, Tlingit, Taiwanese and Xiamen have none yet. All five models agree with an independent enumeration of every output graph, on the data and on 60 random inputs each.
+Nine languages are entered: 227 forms, of which 225 can be modelled now that a slot can hold a contour (SPEC 6). The other two, Western Bade 26e and Copperbelt Bemba BK13-25d, need slot loss. Western Bade has two models, Itunyoso Triqui, Tsonga, Fuzhou and Copperbelt Bemba one each; San Martín Peras Mixtec, Tlingit, Taiwanese and Xiamen have none yet. All six models agree with an independent enumeration, on the data and on 60 random inputs each. It covers every output graph, except that Bemba forms over 8 moras are checked only against graphs that satisfy `keep`.
 
 | Western Bade analysis | Fit | Finite-state? |
 |---|---|---|
@@ -44,6 +44,13 @@ Eight languages are entered: 130 forms, of which 129 can be modelled now that a 
 - **What it forbids:** a move of two steps, a move away from the tight end, and any change in a last syllable or under H, HM or ML. Finals with a glottal stop are the exception to the last two: inside a word they lose it under every tone. Under a tight tone `øyʔ` then ties between `y`, `øy`, `ɔy` and `oi`, and no form tests that.
 - **Some parts rest on very few forms.** The tone condition rests on 6c alone: treat every tone as loose and the other 22 forms still fit. The position condition is better supported (ten forms miss without it). The loss of the glottal stop rests on 30c.
 - Output tones are not modelled. Some inputs are inferred, and phonetic symbols were read through missing fonts, so check a clean copy before resting anything on one symbol. The constraints were chosen with the forms in view, so the fit is a consistency check.
+
+**Copperbelt Bemba, `bounded`.** Seven constraints over moras, with syllable, word and phrase tiers. The listed ranking gets 77 of the 96 usable forms. The other 19 are listed as known misses, and no ranking gets all 96. Drop any one constraint and no ranking fits the 77.
+
+- **The misses are of two kinds.** In 8 forms the H of a word-initial vowel is lost. Our rows do not record vowels: KB15-3c and KB15-20a have the same input rows and different outputs, so no grammar over these tiers can get both. In 11 forms a noun or adverb keeps a toneless mora where the sources' own rules predict H.
+- **No fixed weights copy the ranking at every length** (a short argument, not reviewed). After `H . . .` in one word, the ranking stops H at the second mora. Spreading on to the end of a phrase-final word that follows costs one `nonfinal` and saves one `spread` per mora, so a long enough second word tips any weights. With `nonfinal` 10 and 100 against `spread` 1, the outputs first differ when the second word has 9 and 99 moras. Weights 200, 100, 60, 40, 20, 10, 1 do get the 77 forms; 64, 32, ..., 1 miss three of them. This separates the two maps. Both are finite-state (next point).
+- **Finite-state on legal inputs, ranked or with weights 200, ..., 1** (C-007, reviewed once by a fresh agent). The ranked map has a transducer with 150 states. C-006's method had failed at caps 2 and above only because it also covered strings that encode no graph, where H continues from a toneless mora. So Bemba does not separate ranking from weighting either. What `closure` could not settle for the weights (cap 300,000 reached) the certificate settles.
+- The constraints are ours, built from Bickmore and Kula's rules with the forms in view, so the fit is a consistency check. `keep` and `bounded` each bundle several conditions. No form is `blocked`, because the first step of spreading almost always applies.
 
 **Entered without a model.**
 
