@@ -124,6 +124,72 @@ def _tsonga(without=()):
 _TSONGA = ("anchor", "no_fusion", "ocp", "no_H_through_depressor", "spread", "no_contour", "ident")
 
 
+def _bemba(without=()):
+    """Slots are moras. Hs spread rightward only, and "." is toneless."""
+
+    def begins(x, tier):
+        return x[tier][1]
+
+    def toned(x):
+        return x["tone"] is not None
+
+    # How far a bounded H reaches past its input slots, within its word. The stage is 1 on the H and 2 on the
+    # next mora, and stays 2 up to the first mora of the next syllable, where it drops to 0.
+    def advance(stage, was_H, o):
+        if was_H:
+            return 1
+        if begins(o, "word") or not stage or (stage == 2 and begins(o, "syllable")):
+            return 0
+        return 2
+
+    def double(stage, was_H, o):
+        due = stage == 1 and not was_H and not begins(o, "word") and not toned(o)
+        return advance(stage, was_H, o), int(due)
+
+    def bounded(state, was_H, o):
+        """far: this word has an H past that reach. Only the last H of a word that ends
+        its phrase may do that, so it is charged when an H or a word of the same phrase follows."""
+        stage, far = state
+        word = begins(o, "word")
+        cost = int(far and (was_H if not word else not begins(o, "phrase")))
+        past = toned(o) and not (was_H or word or stage)
+        return (advance(stage, was_H, o), past or (far and not word and not was_H)), cost
+
+    def keep(i, o):
+        starts = [toned(x) and begins(x, "tone") for x in (i, o)]
+        return int(starts[0] != starts[1] or (toned(i) and not toned(o)))
+
+    def seams(first, then, phrase):
+        """The last mora of a word and the first of the next. phrase "-": both in one phrase."""
+        return [
+            {"tone": f"{a} {b}", "word": f"{w} w", **({"phrase": f"{p} -"} if phrase else {})}
+            for a in first for b in then for w in ("w", "-w") for p in (("p", "-p") if phrase else ("",))
+        ]
+
+    constraints = {
+        # Every input H keeps its slots and its left edge, and no other H appears: no loss, no fusion.
+        "keep": per_slot(keep),
+        "bounded": correspondence((0, False), bounded, toned),
+        # H on the last mora of a word goes on to the first mora of the next (IWD).
+        "cross_word": banned_fragments(*map(Fragment.parse, seams(("H", "-H"), (".",), False))),
+        # An input H goes on to the next mora of its word (HD).
+        "double": correspondence(0, double, toned),
+        # No two H elements on neighbouring moras of one word.
+        "ocp": banned_fragments(
+            *(Fragment.parse({"tone": f"{a} H", "word": f"{w} -"}) for a in ("H", "-H") for w in ("w", "-w"))
+        ),
+        # No H spread onto the last mora of a word that does not end its phrase.
+        "nonfinal": banned_fragments(*map(Fragment.parse, seams(("-H",), (".", "H", "-"), True))),
+        "spread": per_slot(lambda i, o: int(not toned(o))),
+    }
+    constraints = {n: c for n, c in constraints.items() if n not in without}
+    tiers = {"tone": [None, "H"], "syllable": ["s"], "word": ["w"], "phrase": ["p"]}
+    return FragmentGrammar(tiers, {"tone": [None, "H"]}, constraints)
+
+
+_BEMBA = ("keep", "bounded", "cross_word", "double", "ocp", "nonfinal", "spread")
+
+
 def models():
     """{evidence folder: {analysis name: Analysis}}"""
     return {
@@ -153,6 +219,20 @@ def models():
                 "A simplified relative of Lee's (2009) analysis, not a copy of it",
                 _tsonga(),
                 _TSONGA,
+            )
+        },
+        "copperbelt-bemba": {
+            "bounded": Analysis(
+                "H spreads as far right as it can. Unless it is the last H of a word that ends its phrase, "
+                "it stops at the first mora of the syllable after the next mora. Built here from Bickmore and "
+                "Kula's rules, not a published ranking",
+                _bemba(),
+                _BEMBA,
+                # The H of a word-initial vowel is lost, which the rows do not predict.
+                frozenset("BK13-30e BK13-30f KB15-3c KB15-19b KB15-22a KB15-23b KB15-28a KB15-28b".split())
+                # Nouns and adverbs that keep a toneless mora.
+                | frozenset("BK13-24a BK13-24b BK13-30c BK13-30d BK13-31a BK13-31b BK13-31c BK13-33b".split())
+                | frozenset("KB15-20b KB15-29b KB15-29c".split()),
             )
         },
     }

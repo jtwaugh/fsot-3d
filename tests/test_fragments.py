@@ -24,10 +24,11 @@ from fsot.fragments import (  # noqa: E402
     per_slot,
     primitives,
 )
-from fsot.models import _tsonga, models  # noqa: E402
+from fsot.models import Analysis, _bemba, _tsonga, models  # noqa: E402
 
 BADE = ROOT / "evidence" / "western-bade" / "forms.toml"
 TRIQUI = ROOT / "evidence" / "itunyoso-triqui" / "forms.toml"
+BEMBA = ROOT / "evidence" / "copperbelt-bemba" / "forms.toml"
 TSONGA = ROOT / "evidence" / "tsonga" / "forms.toml"
 
 
@@ -405,6 +406,71 @@ class Tsonga(unittest.TestCase):
         self.assertNotEqual(x["target"], y["target"])
 
 
+class Bemba(unittest.TestCase):
+    TIERS = ("tone", "syllable", "word", "phrase")
+    FULL = 8  # longest form for which every output graph is listed
+
+    def setUp(self):
+        _, forms = evidence.load(BEMBA)
+        self.forms = [f for f in forms if "fragment" in f]
+        self.analysis = models()["copperbelt-bemba"]["bounded"]
+        self.fitted = [f for f in self.forms if f["id"] not in self.analysis.misses]
+
+    def compare(self, form):
+        kept = len(form["tone"].split()) > self.FULL
+        table = graphs.bemba_table(form, kept)
+        mine = self.analysis.grammar.contenders(Fragment.parse({t: form[t] for t in self.TIERS}))
+        if kept:  # keep can be ranked first, so the contenders that satisfy it are those among these graphs
+            mine = {p: outs for p, outs in mine.items() if p[0] == 0}
+        self.assertEqual(set(mine), graphs.winners(table))
+        for p, outs in mine.items():
+            self.assertEqual({tuple(c or "." for c in y.labels("tone")) for y in outs}, table[p])
+
+    def test_every_form_matches_enumeration(self):
+        for f in self.forms:
+            with self.subTest(f["id"]):
+                self.compare(f)
+
+    def test_random_inputs_match_enumeration(self):
+        rng = random.Random(7)
+        for _ in range(60):
+            rows = {t: [] for t in self.TIERS}
+            for k in range(rng.randint(1, 7)):
+                phrase = k == 0 or rng.random() < 0.15
+                word = phrase or rng.random() < 0.25
+                syllable = word or rng.random() < 0.7
+                for tier, starts in (("phrase", phrase), ("word", word), ("syllable", syllable)):
+                    rows[tier].append(tier[0] if starts else "-")
+                held = k and rows["tone"][-1] != "."
+                rows["tone"].append(rng.choice([".", ".", "H"] + ["-"] * bool(held)))
+            self.compare({t: " ".join(row) for t, row in rows.items()})
+
+    def test_listed_ranking_wins_by_enumeration(self):
+        self.assertEqual(self.analysis.ranking, self.analysis.grammar.grammar.names)
+        right = set()
+        for f in self.forms:
+            table = graphs.bemba_table(f, kept=len(f["tone"].split()) > self.FULL)
+            if table[min(table)] == {tuple(f["out"].split())}:
+                right.add(f["id"])
+        self.assertEqual({f["id"] for f in self.forms} - right, self.analysis.misses)
+
+    def test_no_ranking_fits_without_any_one_constraint(self):
+        def fits(grammar):
+            names = grammar.grammar.names
+            table = evidence.comparisons(Analysis("", grammar, names), self.fitted, "tone")
+            return evidence.rankable(list(table.values()))
+
+        self.assertTrue(fits(self.analysis.grammar))
+        for name in self.analysis.ranking:
+            self.assertFalse(fits(_bemba(without=(name,))), name)
+
+    def test_one_input_with_two_outputs(self):
+        # The rows do not say which words begin with a vowel, so no ranking can get both of these.
+        x, y = (next(f for f in self.forms if f["id"] == i) for i in ("KB15-3c", "KB15-20a"))
+        self.assertEqual([x[t] for t in self.TIERS], [y[t] for t in self.TIERS])
+        self.assertNotEqual(x["out"], y["out"])
+
+
 class RankedCertificate(unittest.TestCase):
     """C-006. The cap-1 machine and majority rule are controls that must be rejected."""
 
@@ -421,6 +487,22 @@ class RankedCertificate(unittest.TestCase):
             self.assertEqual(not failures, exact)
             if exact:
                 self.assertEqual((len(maps), size), (515, 915))
+
+    def test_bemba_passes_on_legal_inputs_only(self):
+        """C-007."""
+        sys.path.insert(0, str(ROOT / "claims/C-007-bemba-ranked"))
+        self.addCleanup(sys.path.remove, str(ROOT / "claims/C-007-bemba-ranked"))
+        import certificate
+
+        g = _bemba().grammar
+        self.assertEqual(g.names, models()["copperbelt-bemba"]["bounded"].ranking)
+        legal = certificate.legal(_bemba())
+        for grammar, cap, exact in ((legal, 1, False), (legal, 2, True), (g, 2, False)):
+            maps, delta = certificate.build(grammar, cap)
+            size, _, _, failures = certificate.check(grammar, maps, delta)
+            self.assertEqual(not failures, exact)
+            if exact:
+                self.assertEqual((len(maps), size), (131, 150))
 
 
 class Runner(unittest.TestCase):

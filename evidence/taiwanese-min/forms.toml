@@ -1,0 +1,135 @@
+# Taiwanese Southern Min tone circle. Before another syllable of its phrase, each long tone is
+# replaced by the next one: 55 -> 33 -> 21 -> 51 -> 55, and 24 -> 33. In isolation and at the end of
+# the phrase the citation tone stays. Wee (p. 15) calls the pattern "robust and without exception" and
+# points to work on its limited productivity with new words.
+#
+# Coding decisions:
+# - A slot is a syllable. A tone label is Wee's numeral for the whole syllable, contours included, so
+#   no [language.contours] table is needed. Wee's features are 55 = Hr,h; 24 = Lr,lh; 51 = Hr,hl;
+#   33 = Lr,h; 21 = Lr,hl.
+# - Wee prints the disyllables with those features. The numerals here are converted from them.
+# - "phrase" starts a tone group with "p" and continues it with "-".
+# - The input is the citation tone, which Wee takes as underlying (p. 14).
+# Gaps:
+# - No form is marked "blocked". The only place the change fails is the end of the phrase, which the
+#   second syllable of every (1b) form shows.
+# - Checked syllables (final p, t, k, glottal stop) have a sandhi of their own and are not in (1).
+# - One form per tone, so this is the full map but not a test of it.
+# - Xiamen has the same circle with other numerals. It is in evidence/xiamen-min, not pooled here.
+
+[language]
+name = "Taiwanese Southern Min"
+family = "Sinitic, Min"
+slot = "syllable"
+surface = "tone"
+source = "Wee 2020, SPiL Plus 60:13-29, https://spilplus.journals.ac.za/pub/article/view/755/811 (printed page), citing Peng 1997 and Myers & Tsay 2008"
+read = "(1) p. 14 on the page image; pp. 14-16 as text, 2026-12-23"
+
+[language.tiers]
+tone = ["55", "24", "51", "33", "21"]
+phrase = ["p"]
+
+[[form]]
+id = "1a-55"
+page = 14
+gloss = "poetry"
+printed = "si 55"
+tone = "55"
+phrase = "p"
+out = "55"
+kind = "control"
+note = "Isolation."
+
+[[form]]
+id = "1a-24"
+page = 14
+gloss = "time"
+printed = "si 24"
+tone = "24"
+phrase = "p"
+out = "24"
+kind = "control"
+note = "Isolation."
+
+[[form]]
+id = "1a-33"
+page = 14
+gloss = "temple"
+printed = "si 33"
+tone = "33"
+phrase = "p"
+out = "33"
+kind = "control"
+note = "Isolation. The source's table swaps the example words of the 51 and 33 rows. This follows their tone marks, which agree with (1b)."
+
+[[form]]
+id = "1a-51"
+page = 14
+gloss = "die"
+printed = "si 51"
+tone = "51"
+phrase = "p"
+out = "51"
+kind = "control"
+note = "Isolation. The source's table swaps the example words of the 51 and 33 rows. This follows their tone marks, which agree with (1b)."
+
+[[form]]
+id = "1a-21"
+page = 14
+gloss = "four"
+printed = "si 21"
+tone = "21"
+phrase = "p"
+out = "21"
+kind = "control"
+note = "Isolation."
+
+[[form]]
+id = "1b-55"
+page = 14
+gloss = "poetry and prose"
+printed = "si bun 55.24 -> 33.24"
+tone = "55 24"
+phrase = "p -"
+out = "33 24"
+kind = "applies"
+
+[[form]]
+id = "1b-24"
+page = 14
+gloss = "time span; time"
+printed = "si kan 24.55 -> 33.55"
+tone = "24 55"
+phrase = "p -"
+out = "33 55"
+kind = "applies"
+
+[[form]]
+id = "1b-33"
+page = 14
+gloss = "temple monk"
+printed = "si tsiŋ 33.55 -> 21.55"
+tone = "33 55"
+phrase = "p -"
+out = "21 55"
+kind = "applies"
+
+[[form]]
+id = "1b-51"
+page = 14
+gloss = "dead people"
+printed = "si laŋ 51.24 -> 55.24"
+tone = "51 24"
+phrase = "p -"
+out = "55 24"
+kind = "applies"
+
+[[form]]
+id = "1b-21"
+page = 14
+gloss = "four o'clock"
+printed = "si tiam 21.51 -> 51.51"
+tone = "21 51"
+phrase = "p -"
+out = "51 51"
+kind = "applies"

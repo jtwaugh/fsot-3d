@@ -13,11 +13,11 @@ Updated 2026-12-23.
 - Constraints that are local on a tier seem to keep HG finite-state too (C-005, draft: a proof sketch that nobody has checked). In 2,400 random fragment grammars the cost gap between states was always finite, and brute force on 3,000 others agreed with the bound. The reason is the one in C-002: only a bounded number of banned patterns can cross any cut.
 - Graph fragments are now the representation for tone and laryngeal data (SPEC 6), run against `evidence/` (SPEC 7). See "Evidence so far".
 
-Only C-002, C-004 and C-006 have been reviewed. C-001 is known. Lamont and Emerson may already have the finite-state part of C-002.
+Only C-002, C-004, C-006 and C-007 have been reviewed. C-001 is known. Lamont and Emerson may already have the finite-state part of C-002.
 
 ## Evidence so far
 
-Five languages are entered: 93 forms, of which 92 can be modelled now that a slot can hold a contour (SPEC 6). The other one, Western Bade 26e, also needs slot loss. Western Bade has two models, Itunyoso Triqui and Tsonga one each; San Martín Peras Mixtec and Tlingit have none yet. All four models agree with an independent enumeration of every output graph, on the data and on 60 random inputs each.
+Nine languages are entered: 227 forms, of which 225 can be modelled now that a slot can hold a contour (SPEC 6). The other two, Western Bade 26e and Copperbelt Bemba BK13-25d, need slot loss. Western Bade has two models, Itunyoso Triqui, Tsonga and Copperbelt Bemba one each; San Martín Peras Mixtec, Tlingit and the three Min sets have none yet. All five models agree with an independent enumeration, on the data and on 60 random inputs each. It covers every output graph, except that Bemba forms over 8 moras are checked only against graphs that satisfy `keep`.
 
 | Western Bade analysis | Fit | Finite-state? |
 |---|---|---|
@@ -37,10 +37,19 @@ Five languages are entered: 93 forms, of which 92 can be modelled now that a slo
 - **A prediction not used in building it:** an all-L noun with a depressor onset should block too (`H L -` with a voiced second slot stays `H L L`). Lee predicts the same and has no such noun (p. 113).
 - It is a simplified relative of Lee's (2009) analysis, not a copy: `spread` counts slots without H, where Lee aligns H gradiently. The constraints were chosen with the forms in view, so the fit is a consistency check.
 
+**Copperbelt Bemba, `bounded`.** Seven constraints over moras, with syllable, word and phrase tiers. The listed ranking gets 77 of the 96 usable forms. The other 19 are listed as known misses, and no ranking gets all 96. Drop any one constraint and no ranking fits the 77.
+
+- **The misses are of two kinds.** In 8 forms the H of a word-initial vowel is lost. Our rows do not record vowels: KB15-3c and KB15-20a have the same input rows and different outputs, so no grammar over these tiers can get both. In 11 forms a noun or adverb keeps a toneless mora where the sources' own rules predict H.
+- **No fixed weights copy the ranking at every length** (a short argument, not reviewed). After `H . . .` in one word, the ranking stops H at the second mora. Spreading on to the end of a phrase-final word that follows costs one `nonfinal` and saves one `spread` per mora, so a long enough second word tips any weights. With `nonfinal` 10 and 100 against `spread` 1, the outputs first differ when the second word has 9 and 99 moras. Weights 200, 100, 60, 40, 20, 10, 1 do get the 77 forms; 64, 32, ..., 1 miss three of them. This separates the two maps. Both are finite-state (next point).
+- **Finite-state on legal inputs, ranked or with weights 200, ..., 1** (C-007, reviewed once by a fresh agent). The ranked map has a transducer with 150 states. C-006's method had failed at caps 2 and above only because it also covered strings that encode no graph, where H continues from a toneless mora. So Bemba does not separate ranking from weighting either. What `closure` could not settle for the weights (cap 300,000 reached) the certificate settles.
+- The constraints are ours, built from Bickmore and Kula's rules with the forms in view, so the fit is a consistency check. `keep` and `bounded` each bundle several conditions. No form is `blocked`, because the first step of spreading almost always applies.
+
 **Entered without a model.**
 
 - San Martín Peras Mixtec: 2 forms. A rise on one mora flattens before H (37); the same tones on two moras do not (40).
 - Tlingit: 18 forms. The suffix takes the opposite tone in 8 and three go the other way (5a, 44a, 46: the stem lowers instead). No `blocked` form was found, and no second tier is known to interact.
+- Min tone circle: Taiwanese (10 forms) and Xiamen (4), kept apart because the numerals differ. Every non-final tone moves one step round 55 → 33 → 21 → 51 → 55, and 24 joins at 33. Mortensen (2006, p. 98), citing Moreton, says OT predicts such circles should not exist. A constraint that lists input and output pairs would fit it and show nothing, so a model must say what it forbids. Neither set has a `blocked` form, and the Xiamen step 22 → 21 is missing because its example looks misprinted.
+- Fuzhou: 23 forms, 6 `blocked`. A non-final syllable under MLM or MHM changes its vowel; the same tones in last position do not. Only vowels are compared, not output tones. Some inputs are inferred, and phonetic symbols were read through missing fonts, so check a clean copy before resting anything on one symbol.
 
 C-005 does not cover contour tiers, so it says nothing about the Tsonga model. The contour code agrees with an independent enumeration on small cases only (SPEC 6).
 

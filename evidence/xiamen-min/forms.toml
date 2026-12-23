@@ -1,0 +1,66 @@
+# Xiamen Southern Min tone circle. Before another syllable each long tone is replaced by the next one:
+# 44 -> 22 -> 21 -> 53 -> 44, and 24 -> 22. The last syllable keeps its tone.
+#
+# Coding decisions:
+# - A slot is a syllable. A tone label is the source's numeral for the whole syllable, so no
+#   [language.contours] table is needed.
+# - "phrase" starts a tone group with "p" and continues it with "-".
+# - The source gives the citation tone of the first word only. The input tone of the second is its
+#   output tone, because last syllables do not change. This holds for every form.
+# Gaps:
+# - (4c), 'sick' 22 + 'person' -> 'patient', is left out. It is printed 22.24, with no change, but the
+#   source's own rule (3b) predicts 21.24. It is probably a misprint, so the step 22 -> 21 has no form.
+# - No form is marked "blocked" and there are no isolation forms.
+# - The numerals differ from those in evidence/taiwanese-min, so the two sets are kept apart.
+
+[language]
+name = "Xiamen Southern Min"
+family = "Sinitic, Min"
+slot = "syllable"
+surface = "tone"
+source = "Mortensen 2006, UC Berkeley dissertation, https://escholarship.org/uc/item/0sp1b9w8 (printed page), citing Chen 2000"
+read = "(4) p. 102 on the page image; pp. 98-102 as text, 2026-12-23"
+
+[language.tiers]
+tone = ["44", "24", "53", "22", "21"]
+phrase = ["p"]
+
+[[form]]
+id = "4a"
+page = 102
+gloss = "perfume"
+printed = "p'ang 44 'fragrant' + tsui 'water' -> p'ang tsui 22.53"
+tone = "44 53"
+phrase = "p -"
+out = "22 53"
+kind = "applies"
+
+[[form]]
+id = "4b"
+page = 102
+gloss = "shoelaces"
+printed = "we 24 'shoes' -> we tua 22.21"
+tone = "24 21"
+phrase = "p -"
+out = "22 21"
+kind = "applies"
+
+[[form]]
+id = "4d"
+page = 102
+gloss = "roof"
+printed = "ts'u 21 'house' + ting 'top' -> ts'u ting 53.53"
+tone = "21 53"
+phrase = "p -"
+out = "53 53"
+kind = "applies"
+
+[[form]]
+id = "4e"
+page = 102
+gloss = "ocean front"
+printed = "hai 53 'ocean' -> hai kĩ 44.24"
+tone = "53 24"
+phrase = "p -"
+out = "44 24"
+kind = "applies"

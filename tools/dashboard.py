@@ -41,6 +41,16 @@ ABOUT = {
         "no_contour": "No slot with two tones.",
         "ident": "A slot keeps its input tone label. A contour that includes it is fine.",
     },
+    "copperbelt-bemba": {
+        "keep": "Every input H keeps its slots and its left edge, and no other H appears.",
+        "bounded": "In a word, H goes no further than the first mora of the syllable after the next mora, "
+        "unless it is the last H of a word that ends its phrase.",
+        "cross_word": "No H on the last mora of a word before a toneless first mora of the next word.",
+        "double": "An input H also covers the next mora of its word.",
+        "ocp": "No two H elements on neighbouring moras of one word.",
+        "nonfinal": "No H spread onto the last mora of a word that does not end its phrase.",
+        "spread": "An H on every mora. One violation per toneless mora.",
+    },
     "western-bade/derived-link": {
         "no_H_on_voiced": "No H on a slot with a voiced onset, unless it was H in the input.",
         "no_L_on_voiceless": "No L on a slot with a voiceless onset, unless it was L in the input.",
