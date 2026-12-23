@@ -109,8 +109,16 @@ def _reaching(bad, edges):
 class Scored:
     """A grammar under one score, with the safe pruning bound of SPEC 5."""
 
-    def __init__(self, g, score):
-        self.arcs = [{i: [(to, o, score(c)) for to, o, c in arcs] for i, arcs in row.items()} for row in g.arcs]
+    def __init__(self, g, score, inputs=None):
+        """inputs: the only input symbols that will be read, to save work. None means all."""
+        self.arcs = [
+            {
+                i: [(to, o, score(c)) for to, o, c in arcs]
+                for i, arcs in row.items()
+                if inputs is None or i == "" or i in inputs
+            }
+            for row in g.arcs
+        ]
         self.zero = score((0,) * len(g.names))
         bounds = self._integer_bounds if len(self.zero) == 1 else self._bounds
         self.bound = {} if g.forbidden else bounds(g, score)
@@ -193,7 +201,7 @@ class Scored:
 
 def optimum(g, word, score):
     """(score, set of all optimal outputs), or (None, set()) if GEN is empty."""
-    m = Scored(g, score)
+    m = Scored(g, score, set(word))
     costs = [m.close({0: m.zero})]
     for a in word:
         costs.append(m.advance(costs[-1], a))

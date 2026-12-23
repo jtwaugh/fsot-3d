@@ -41,6 +41,14 @@ ABOUT = {
         "no_contour": "No slot with two tones.",
         "ident": "A slot keeps its input tone label. A contour that includes it is fine.",
     },
+    "fuzhou-min": {
+        "series": "A final stays in its own series of tight and loose finals.",
+        "one_step": "A final moves at most one step along its series.",
+        "no_glottal_inside": "No final ending in a glottal stop, except in the last syllable of a word.",
+        "tight_inside": "Before another syllable of the word, a loose tone (MLM, MHM) wants the tightest final. "
+        "One violation per step away from it.",
+        "ident": "A slot keeps its input final.",
+    },
     "western-bade/derived-link": {
         "no_H_on_voiced": "No H on a slot with a voiced onset, unless it was H in the input.",
         "no_L_on_voiceless": "No L on a slot with a voiceless onset, unless it was L in the input.",

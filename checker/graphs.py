@@ -1,4 +1,5 @@
-"""Independent check of SPEC 6 and the models of Western Bade, Itunyoso Triqui and Tsonga. Imports nothing from src/fsot.
+"""Independent check of SPEC 6 and the models of Western Bade, Itunyoso Triqui, Tsonga and
+Fuzhou. Imports nothing from src/fsot.
 
 Graphs are lists of elements (label, first slot, last slot), never symbol strings. Every
 output graph is enumerated, and constraints are read off the elements."""
@@ -124,6 +125,35 @@ def tsonga(tone, laryngeal, out, n):
     )
 
 
+def tight_loose(final):
+    """(series, steps from its tight end) of a Fuzhou final, worked out from its letters. The glottal stop is ignored."""
+    if final in ("i", "ei"):
+        return "i", "i ei".split().index(final)
+    if final.strip("ŋ") in ("u", "ou"):
+        return "u" + final[len(final.strip("ŋ")) :], int("o" in final)
+    if final in ("uo", "wɔ"):
+        return "uo", int(final == "wɔ")
+    if final[0] in "yø" or final[:2] in ("ɔy", "oi"):
+        return "yŋ" if "ŋ" in final else "y", {"y": 0, "ø": 1}.get(final[0], 2)
+    lax = {"ɔ": "o", "ɑ": "a", "iɑŋ": "iaŋ", "ɑiŋ": "eiŋ"}
+    return lax.get(final, final), int(final in lax)
+
+
+def fuzhou(tone, vowel, word, out):
+    """Violations: series, one_step, no_glottal_inside, tight_inside, ident."""
+    n = max(e[2] for e in out) + 1
+    was, now = ([carrier(g, k) for k in range(n)] for g in (vowel, out))
+    inside = [k for k in range(n - 1) if not any(e[1] == k + 1 for e in word)]
+    old, new = ([tight_loose(e[0]) for e in row] for row in (was, now))
+    return (
+        sum(a[0] != b[0] for a, b in zip(old, new)),
+        sum(abs(a[1] - b[1]) == 2 for a, b in zip(old, new)),
+        sum("ʔ" in now[k][0] for k in inside),
+        sum(new[k][1] for k in inside if len(carrier(tone, k)[0]) == 3),
+        sum(a[0] != b[0] or (a[1] == k) != (b[1] == k) for k, (a, b) in enumerate(zip(was, now))),
+    )
+
+
 def tabulate(n, labels, count):
     """{violations: set of output label rows} over every fully toned output graph."""
     out = {}
@@ -148,6 +178,11 @@ def tsonga_table(form):
     for g in contour_graphs(n, "HL"):
         out.setdefault(tsonga(tone, laryngeal, g, n), set()).add(heard(g, n))
     return out
+
+
+def fuzhou_table(form, finals):
+    tone, vowel, word = (read(form[t]) for t in ("tone", "vowel", "word"))
+    return tabulate(len(form["tone"].split()), finals, lambda g: fuzhou(tone, vowel, word, g))
 
 
 def winners(profiles):
