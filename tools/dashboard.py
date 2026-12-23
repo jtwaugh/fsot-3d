@@ -17,7 +17,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
 
 import evidence  # noqa: E402
 from fsot import examples, ot  # noqa: E402
-from fsot.fragments import EDGE  # noqa: E402
+from fsot.fragments import EDGE, marks  # noqa: E402
 from fsot.models import models  # noqa: E402
 
 # One line per constraint. A test fails if a constraint has no line here.
@@ -31,6 +31,15 @@ ABOUT = {
         "ident": "A slot keeps its input tone label.",
         "default": "One violation per tone element other than 3.",
         "no_3": "No 3. One violation per slot.",
+    },
+    "tsonga": {
+        "anchor": "A tone element may start only on a slot that had the same label in the input.",
+        "no_fusion": "Two input tone elements must not be fused into one.",
+        "ocp": "No two H elements next to each other on the tone tier.",
+        "no_H_through_depressor": "No H continuing from the left onto a slot with a depressor onset.",
+        "spread": "An H on every slot but the last. One violation per slot without one.",
+        "no_contour": "No slot with two tones.",
+        "ident": "A slot keeps its input tone label. A contour that includes it is fine.",
     },
     "western-bade/derived-link": {
         "no_H_on_voiced": "No H on a slot with a voiced onset, unless it was H in the input.",
@@ -72,7 +81,7 @@ ABOUT = {
 
 
 def cell_name(cell):
-    return "empty" if cell is None else ("" if cell[1] else "-") + cell[0]
+    return "/".join(("" if starts else "-") + label for label, starts in marks(cell)) or "empty"
 
 
 def factor(cases):

@@ -1,4 +1,4 @@
-"""Independent check of SPEC 6 and the models of Western Bade and Itunyoso Triqui. Imports nothing from src/fsot.
+"""Independent check of SPEC 6 and the models of Western Bade, Itunyoso Triqui and Tsonga. Imports nothing from src/fsot.
 
 Graphs are lists of elements (label, first slot, last slot), never symbol strings. Every
 output graph is enumerated, and constraints are read off the elements."""
@@ -17,14 +17,38 @@ def tier_graphs(n, labels, empty=False):
     return out
 
 
+def contour_graphs(n, labels, empty=False):
+    """The same, but a slot may carry two elements if their labels differ. Built by laying down
+    one element at a time and counting how many each slot carries."""
+    out, todo = [], [[]]
+    while todo:
+        g = todo.pop()
+        load = [sum(a <= k <= b for _, a, b in g) for k in range(n)]
+        if empty or all(load):
+            out.append(g)
+        for first in range(g[-1][2] if g else 0, n):
+            if load[first] == 2 or not (empty or all(load[:first])):
+                continue
+            for l in labels:
+                if load[first] == 0 or g[-1][0] != l:
+                    todo += [g + [(l, first, last)] for last in range(first, n)]
+    return out
+
+
+def heard(graph, n):
+    """What each slot carries, in the notation of 'out'."""
+    return tuple("/".join(l for l, a, b in graph if a <= k <= b) or "." for k in range(n))
+
+
 def read(row):
     """Elements of a row in the evidence notation."""
     out = []
-    for k, c in enumerate(row.split()):
-        if c == "-":
-            out[-1] = (out[-1][0], out[-1][1], k)
-        elif c != ".":
-            out.append((c, k, k))
+    for k, cell in enumerate(row.split()):
+        for c in cell.split("/"):
+            if c == "-":
+                out[-1] = (out[-1][0], out[-1][1], k)
+            elif c != ".":
+                out.append((c, k, k))
     return out
 
 
@@ -81,6 +105,25 @@ def triqui(tone, syllable, out):
     )
 
 
+def tsonga(tone, laryngeal, out, n):
+    """Violations: anchor, no_fusion, ocp, no_H_through_depressor, spread, no_contour, ident."""
+
+    def on(graph, k):
+        return [l for l, a, b in graph if a <= k <= b]
+
+    depressors = {k for _, a, b in laryngeal for k in range(a, b + 1)}
+    begins = {(l, a) for l, a, _ in out}
+    return (
+        sum(l not in on(tone, a) for l, a, _ in out),
+        sum(l in on(out, a) and (l, a) not in begins for l, a, _ in tone),
+        tier_runs(out, "HH"),
+        sum(l == "H" and a < k <= b for l, a, b in out for k in depressors),
+        sum("H" not in on(out, k) for k in range(n - 1)),
+        sum(len(on(out, k)) == 2 for k in range(n)),
+        sum(l not in on(out, k) for k in range(n) for l in on(tone, k)),
+    )
+
+
 def tabulate(n, labels, count):
     """{violations: set of output label rows} over every fully toned output graph."""
     out = {}
@@ -97,6 +140,14 @@ def bade_table(form, derived_only):
 def triqui_table(form):
     tone, syllable = read(form["tone"]), read(form["syllable"])
     return tabulate(len(form["tone"].split()), "1234", lambda g: triqui(tone, syllable, g))
+
+
+def tsonga_table(form):
+    tone, laryngeal, n = read(form["tone"]), read(form["laryngeal"]), len(form["tone"].split())
+    out = {}
+    for g in contour_graphs(n, "HL"):
+        out.setdefault(tsonga(tone, laryngeal, g, n), set()).add(heard(g, n))
+    return out
 
 
 def winners(profiles):

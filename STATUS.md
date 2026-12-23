@@ -13,25 +13,36 @@ Updated 2026-12-23.
 - Constraints that are local on a tier seem to keep HG finite-state too (C-005, draft: a proof sketch that nobody has checked). In 2,400 random fragment grammars the cost gap between states was always finite, and brute force on 3,000 others agreed with the bound. The reason is the one in C-002: only a bounded number of banned patterns can cross any cut.
 - Graph fragments are now the representation for tone and laryngeal data (SPEC 6), run against `evidence/` (SPEC 7). See "Evidence so far".
 
-Only C-002 and C-004 have been reviewed. C-001 is known. Lamont and Emerson may already have the finite-state part of C-002.
+Only C-002, C-004 and C-006 have been reviewed. C-001 is known. Lamont and Emerson may already have the finite-state part of C-002.
 
 ## Evidence so far
 
-Five languages are entered: 93 forms, of which 86 can be modelled in version 1. Western Bade has two models and Itunyoso Triqui one; San Martín Peras Mixtec, Tsonga and Tlingit have none yet. All three models agree with an independent enumeration of every output graph, on the data and on 60 random inputs each.
+Five languages are entered: 93 forms, of which 92 can be modelled now that a slot can hold a contour (SPEC 6). The other one, Western Bade 26e, also needs slot loss. Western Bade has two models, Itunyoso Triqui and Tsonga one each; San Martín Peras Mixtec and Tlingit have none yet. All four models agree with an independent enumeration of every output graph, on the data and on 60 random inputs each.
 
 | Western Bade analysis | Fit | Finite-state? |
 |---|---|---|
-| `derived-link`: only tones that changed count as badly linked | One ranking fits all 23 forms, and so do weights 128, 64, ..., 1 | Yes with those weights (3,734 cost vectors). Strict ranking not settled at 200,000 |
-| `any-link`: every H on a voiced onset, or L on a voiceless one, counts | No ranking fits. 12b and 26d already conflict | Yes with those weights (3,750), though they miss 26d. Strict ranking not settled at 200,000 |
+| `derived-link`: only tones that changed count as badly linked | One ranking fits all 23 forms, and so do weights 128, 64, ..., 1 | Yes with those weights (3,734 cost vectors). Under strict ranking too, with 483 states (method of C-006) |
+| `any-link`: every H on a voiced onset, or L on a voiceless one, counts | No ranking fits. 12b and 26d already conflict | Yes with those weights (3,750), though they miss 26d. Under strict ranking too, with 1,057 states (method of C-006) |
 
+- The two strict-ranking results come from one program (C-006's `certify.py`, cap 1) and are not part of C-006, so nobody else has checked them. Its transducers matched the engine on about 22,000 random words each, up to length 14.
 - The case against `any-link` depends on our coding. The source does not say how the cluster ɗɡ counts; we code it voiced. Coded as glottalized, `any-link` has a ranking that fits everything.
 - `any-link` is a simplified relative of Lee's (2009) analysis, so this says nothing yet about Lee's own.
 - The constraints were chosen with these forms in view, so a fit is a consistency check, not a prediction.
 
+**Tsonga, `depressor`.** Seven constraints, and the first model with a contour tier. The listed ranking gets all 29 forms, and so do weights 7, ..., 1 and 64, 32, ..., 1. Drop any one constraint and no ranking fits.
+
+- **The onset is needed.** 9b spreads and 16a is blocked, with the same tones. Without the constraint against H running on through a depressor onset, the two must come out alike. In 24 of the forms every spreading noun is all L and every blocked noun is LH, so the case rests on the five LH or LHL nouns that do spread (4b, 9a–d).
+- **Finite-state with those weights**: 254 and 2,038 cost vectors.
+- **Finite-state under strict ranking too** (C-006, proof reviewed once by a fresh agent): a transducer with 915 states. `closure` cannot show this. It hits its cap because relative costs grow without bound, but only their signs matter. Capping them at 2 gives a transducer, and a separate check shows it is exact for every input length. So Tsonga does not separate ranking from weighting.
+- **A prediction not used in building it:** an all-L noun with a depressor onset should block too (`H L -` with a voiced second slot stays `H L L`). Lee predicts the same and has no such noun (p. 113).
+- It is a simplified relative of Lee's (2009) analysis, not a copy: `spread` counts slots without H, where Lee aligns H gradiently. The constraints were chosen with the forms in view, so the fit is a consistency check.
+
 **Entered without a model.**
 
-- Tsonga: 29 forms, 24 of them usable. In those 24, every spreading noun is all L and every blocked noun is LH, so a grammar could fit them without looking at the onset. The five forms that separate the two causes need contours. Lee has no L-toned noun with a depressor onset (p. 113).
+- San Martín Peras Mixtec: 2 forms. A rise on one mora flattens before H (37); the same tones on two moras do not (40).
 - Tlingit: 18 forms. The suffix takes the opposite tone in 8 and three go the other way (5a, 44a, 46: the stem lowers instead). No `blocked` form was found, and no second tier is known to interact.
+
+C-005 does not cover contour tiers, so it says nothing about the Tsonga model. The contour code agrees with an independent enumeration on small cases only (SPEC 6).
 
 **Itunyoso Triqui, `foot`.** Eight constraints. The listed ranking gets all 20 forms, and so do weights 8, 7, ..., 1 and 128, 64, ..., 1. Drop any one constraint and no ranking fits.
 

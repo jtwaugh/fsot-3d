@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from fsot import ot  # noqa: E402
 from fsot.engine import _erc, _rankable  # noqa: E402
-from fsot.fragments import Fragment  # noqa: E402
+from fsot.fragments import Fragment, marks  # noqa: E402
 from fsot.models import models  # noqa: E402
 
 LANGUAGE = {"name", "family", "slot", "surface", "source", "read", "tiers"}
@@ -25,9 +25,11 @@ def load(path):
     """(language table, forms). Each usable form gains "fragment" and "target". Raises ValueError."""
     data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
     lang, forms = data.get("language", {}), data.get("form", [])
-    if set(lang) != LANGUAGE:
-        raise ValueError(f"[language] fields missing or unknown: {sorted(set(lang) ^ LANGUAGE)}")
-    tiers, surface = lang["tiers"], lang["surface"]
+    if set(lang) - {"contours"} != LANGUAGE:
+        raise ValueError(f"[language] fields missing or unknown: {sorted((set(lang) - {'contours'}) ^ LANGUAGE)}")
+    tiers, surface, contours = lang["tiers"], lang["surface"], lang.get("contours", [])
+    if unknown := set(contours) - set(tiers):
+        raise ValueError(f"contour tiers {sorted(unknown)} are not in [language.tiers]")
     if surface not in tiers:
         raise ValueError(f"surface tier '{surface}' is not in [language.tiers]")
     if not forms:
@@ -48,17 +50,18 @@ def load(path):
         if f.get("needs"):
             continue
         try:
-            x = Fragment.parse({t: f[t] for t in tiers})
+            x = Fragment.parse({t: f[t] for t in tiers}, contours)
+            Fragment.parse({surface: f["out"]}, [t for t in contours if t == surface])
         except ValueError as e:
             raise ValueError(f"{where}: {e}") from None
         target = tuple(None if c == "." else c for c in f["out"].split())
         if len(target) != len(x):
             raise ValueError(f"{where}: 'out' has {len(target)} slots, the input has {len(x)}")
         for t, allowed in tiers.items():
-            used = set(x.labels(t)) | (set(target) if t == surface else set())
-            if bad := used - set(allowed) - {None}:
+            used = x.labels(t) + (target if t == surface else ())
+            if bad := {part for c in used if c for part in c.split("/")} - set(allowed):
                 raise ValueError(f"{where}: labels {sorted(bad)} are not declared for {t}")
-        if any(not cell[1] for cell in x.slots[0] if cell):
+        if any(m and not m[0][1] for m in map(marks, x.slots[0])):
             raise ValueError(f"{where}: an input cannot start with an open element")
         if (target != x.labels(surface)) != (f["kind"] == "applies"):
             raise ValueError(f"{where}: kind is '{f['kind']}' but the surface tier says otherwise")
@@ -125,6 +128,10 @@ def report(folder, analyses, verbose=False):
     for name, a in analyses.items():
         if a.grammar.tiers != tuple(lang["tiers"]):
             print(f"  {name}: MODEL ERROR: tiers {a.grammar.tiers} differ from the data's")
+            ok = False
+            continue
+        if set(a.grammar.contours) != set(lang.get("contours", [])):
+            print(f"  {name}: MODEL ERROR: contour tiers {a.grammar.contours} differ from the data's")
             ok = False
             continue
         missed = misses(a, usable, lang["surface"])

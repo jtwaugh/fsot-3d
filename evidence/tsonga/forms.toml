@@ -1,15 +1,16 @@
 # Tsonga (South Africa). The first slot is the H prefix, the rest is the noun.
 # Glosses are of the prefixed form. Adjacent L syllables share one L, as in Lee's tableau (6).
 # Depressor onsets follow the inventory in (19), p. 107. Plain prenasalized stops are not depressors.
-# Gap: Lee has no L-toned noun with a depressor onset (p. 113). So in the forms version 1 can hold,
-# spreading nouns are all L and blocked ones all LH. Only (4b) and (9), which need contours, show
-# that the onset matters and not the noun's tone.
+# The prefix is í or ɦí. Only the noun's onset is described as blocking; the prefix's ɦ is still coded A.
+# Gap: Lee has no L-toned noun with a depressor onset (p. 113). So only (4b) and (9), LH(L) nouns that
+# do spread, show that the onset matters and not the noun's tone.
 
 [language]
 name = "Tsonga"
 family = "Bantu"
 slot = "syllable"
 surface = "tone"
+contours = ["tone"]
 source = "Lee 2009, ROA 1027, https://roa.rutgers.edu/files/1027-0409/1027-LEE-0-0.PDF (page = printed page), citing Baumbach 1987"
 read = "pp. 93-100 and 105-113, 2026-12-23"
 
@@ -22,7 +23,9 @@ id = "4b"
 page = 94
 gloss = "it is a boy"
 printed = "/í + mùfánà/ -> [í mûfánà]"
-needs = ["contour"]
+tone = "H L H L"
+laryngeal = ". . . ."
+out = "H H/L H L"
 kind = "applies"
 note = "Also (3b), p. 93."
 
@@ -71,7 +74,9 @@ id = "9a"
 page = 100
 gloss = "it is they"
 printed = "βòná -> ɦí βôná"
-needs = ["contour"]
+tone = "H L H"
+laryngeal = "A . ."
+out = "H H/L H"
 kind = "applies"
 
 [[form]]
@@ -79,7 +84,9 @@ id = "9b"
 page = 100
 gloss = "it is an ousted impala"
 printed = "kòmbé -> í kômbé"
-needs = ["contour"]
+tone = "H L H"
+laryngeal = ". . ."
+out = "H H/L H"
 kind = "applies"
 
 [[form]]
@@ -87,7 +94,9 @@ id = "9c"
 page = 100
 gloss = "it is me"
 printed = "mìná -> ɦí mîná"
-needs = ["contour"]
+tone = "H L H"
+laryngeal = "A . ."
+out = "H H/L H"
 kind = "applies"
 
 [[form]]
@@ -95,7 +104,9 @@ id = "9d"
 page = 100
 gloss = "with a pot"
 printed = "mbìtá -> ɦí ᵐbîtá"
-needs = ["contour"]
+tone = "H L H"
+laryngeal = "A . ."
+out = "H H/L H"
 kind = "applies"
 note = "The prefix is an instrumental marker."
 
