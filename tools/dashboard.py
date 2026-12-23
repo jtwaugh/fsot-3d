@@ -1,0 +1,354 @@
+"""Build the dashboard: one self-contained page from the models, evidence/, claims/ and lit/.
+
+usage: dashboard.py [output file]     (default: build/dashboard.html)
+Everything shown is computed or read here at build time, so rebuild after a change.
+"""
+
+import importlib.util
+import json
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
+
+import evidence  # noqa: E402
+from fsot import examples, ot  # noqa: E402
+from fsot.fragments import EDGE  # noqa: E402
+from fsot.models import models  # noqa: E402
+
+# One line per constraint. A test fails if a constraint has no line here.
+ABOUT = {
+    "itunyoso-triqui": {
+        "realize": "Each input tone is still there, between the start of the input tone before it and its own start.",
+        "no_4_outside_foot": "No 4 on a slot before the final foot.",
+        "spread_1": "The tone before a 1 keeps only one slot.",
+        "no_rise": "No higher tone starting on the second mora of the final syllable.",
+        "few": "One violation per tone element.",
+        "ident": "A slot keeps its input tone label.",
+        "default": "One violation per tone element other than 3.",
+        "no_3": "No 3. One violation per slot.",
+    },
+    "western-bade/derived-link": {
+        "no_H_on_voiced": "No H on a slot with a voiced onset, unless it was H in the input.",
+        "no_L_on_voiceless": "No L on a slot with a voiceless onset, unless it was L in the input.",
+    },
+    "western-bade": {
+        "anchor": "A tone element may start only on a slot that had the same label in the input.",
+        "edge": "Two input tone elements must not be fused across the start of a phrase.",
+        "no_H_on_voiced": "No H on a slot with a voiced onset.",
+        "no_L_on_voiceless": "No L on a slot with a voiceless onset.",
+        "ocp": "No two separate H elements on neighbouring slots.",
+        "no_L": "No L. One violation per slot.",
+        "ident": "A slot keeps its input tone label.",
+        "relink": "A slot that keeps its label also keeps whether it starts an element.",
+    },
+    "thesis_ab": {
+        "dep": "No insertion.",
+        "max": "No deletion.",
+        "no_aa": "No AA in the output.",
+        "no_abab": "No ABAB in the output.",
+    },
+    "kinyarwanda": {
+        "max": "No deletion.",
+        "dep": "No inserted tone.",
+        "tf": "Keep the input tone. H to L (or back) costs 2, H or L to M costs 1.",
+        "pfl": "No H or M right before <.",
+        "ar": "No L then H, whether adjacent or across one . or #.",
+    },
+    "ot_majority": {"agree": "Neighbouring segments agree: no ab, no ba.", "id": "Keep each input segment."},
+    "mode_majority": {
+        "mode": "Every segment matches the first one, at any distance.",
+        "id": "Keep each input segment.",
+    },
+    "rhythm": {
+        "rhythm": "A b at exactly every p-th position. Bans a^p and b a^m b for m < p - 1. Shown for p = 3.",
+        "id": "Keep each input segment.",
+    },
+}
+
+
+def cell_name(cell):
+    return "empty" if cell is None else ("" if cell[1] else "-") + cell[0]
+
+
+def factor(cases):
+    """cases: [({coordinate: value}, outcome)] over a full product of values.
+    Returns (coordinates that matter, {outcome: [one list of values per such coordinate]}).
+    Values of a coordinate are lumped together when swapping them never changes the outcome."""
+    lumps = {}
+    for c in cases[0][0]:
+        effect = {}
+        for case, outcome in cases:
+            rest = tuple(v for k, v in case.items() if k != c)
+            effect.setdefault(case[c], set()).add((rest, outcome))
+        groups = {}
+        for v, e in effect.items():
+            groups.setdefault(frozenset(e), []).append(v)
+        if len(groups) > 1:
+            lumps[c] = {v: tuple(vs) for vs in groups.values() for v in vs}
+    rows = {}
+    for case, outcome in cases:
+        rows.setdefault(outcome, {})[tuple(lumps[c][case[c]] for c in lumps)] = None
+    return list(lumps), {o: [list(map(list, r)) for r in rs] for o, rs in rows.items()}
+
+
+def machine(states, start, arcs):
+    """arcs: [(state, next, labels, violations)], already grouped. States become 0, 1, ..."""
+    ids = {s: i for i, s in enumerate(states)}
+    return {
+        "states": [s if isinstance(s, str) else f"q{i}" for s, i in ids.items()],
+        "start": ids[start],
+        "arcs": [{"from": ids[a], "to": ids[b], "labels": ls, "cost": v} for a, b, ls, v in arcs],
+    }
+
+
+def reachable(m):
+    order, seen = [m.start], {m.start}
+    for s in order:
+        for to, _ in m.delta[s].values():
+            if to not in seen:
+                seen.add(to)
+                order.append(to)
+    return order
+
+
+def string_constraint(g, name):
+    if name in g.marked:
+        m = g.marked[name]
+        arcs = {}
+        for s in reachable(m):
+            for c, (to, v) in sorted(m.delta[s].items()):
+                arcs.setdefault((s, to, v), []).append(c)
+        return {
+            "kind": "markedness",
+            "machine": machine(reachable(m), m.start, [(a, b, ls, v) for (a, b, v), ls in arcs.items()]),
+        }
+    rows = [[[i or "nothing"], [o or "nothing"], cost[name]] for (i, o), cost in g.pairs.items() if cost.get(name)]
+    return {"kind": "faithfulness", "columns": ["input", "output"], "rows": rows}
+
+
+def fragment_constraint(fg, name):
+    """The same, with each code symbol read back as a primitive and split into its tiers."""
+    g = fg.grammar
+    if name in g.marked:
+        m = g.marked[name]
+
+        def sees(c):
+            sight = fg.sight.get(c, {})
+            return {"input": f"(input {sight[name] or 'none'})"} if name in sight else {}
+
+        cases = [
+            (dict(zip(fg.tiers, map(cell_name, fg.decode[c]))) | sees(c) | {"state": s}, (to, v))
+            for s in reachable(m)
+            for c, (to, v) in m.delta[s].items()
+            if c != EDGE
+        ]
+        tiers, _ = factor(cases)
+        arcs = {}
+        for case, (to, v) in cases:
+            label = " ".join(case[t] for t in tiers if t != "state")
+            arcs.setdefault((case["state"], to, v), {})[label] = None
+        return {
+            "kind": "markedness",
+            "reads": [t for t in tiers if t in fg.tiers],
+            "seesInput": "input" in tiers,
+            "machine": machine(reachable(m), m.start, [(a, b, list(ls), v) for (a, b, v), ls in arcs.items()]),
+        }
+    coded = [(fg.decode[i], fg.decode[o]) for i, o in g.pairs if i != EDGE]
+    fixed = {t for k, t in enumerate(fg.tiers) if all(x[k] == y[k] for x, y in coded)}
+    cases = []
+    for (i, o), cost in g.pairs.items():
+        if i == EDGE:
+            continue
+        case = {}
+        for t, x, y in zip(fg.tiers, fg.decode[i], fg.decode[o]):
+            if t in fixed:
+                case[t] = cell_name(x)
+            else:
+                case[f"input {t}"], case[f"output {t}"] = cell_name(x), cell_name(y)
+        cases.append((case, cost.get(name, 0)))
+    columns, by_cost = factor(cases)
+    return {
+        "kind": "per slot",
+        "columns": columns,
+        "rows": [[*r, v] for v, rs in sorted(by_cost.items()) if v for r in rs],
+    }
+
+
+def rhythm():
+    path = ROOT / "claims/C-004-hg-size/kill.py"
+    spec = importlib.util.spec_from_file_location("c004_kill", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.grammar(3)[0]
+
+
+def string_grammars():
+    """(id, title, about, claim or None, grammar)"""
+    return [
+        ("ot_majority", "AGREE over IDENT", "Majority rule. A ranking makes it count.", "C-001", examples.ot_majority()),
+        ("mode_majority", "MODE over IDENT", "Not strictly local, so weights count too.", "C-003", examples.mode_majority()),
+        ("rhythm", "RHYTHM and IDENT", "The family behind the size lower bound.", "C-004", rhythm()),
+        ("thesis_ab", "2018 thesis, {A, B}", "Insertion and deletion over two symbols.", None, examples.thesis_ab()),
+        ("kinyarwanda", "2018 thesis, Kinyarwanda", "The thesis tone grammar.", None, examples.kinyarwanda()),
+    ]
+
+
+def graph(fragment):
+    return {"slots": len(fragment), "tiers": {t: fragment.elements(t) for t in fragment.tiers}}
+
+
+def tableau(analysis, form, surface):
+    """Every contender, best first under the listed ranking. Profiles are in ranking order."""
+    g = analysis.grammar.grammar
+    score = ot(g, *analysis.ranking)
+    table = analysis.grammar.contenders(form["fragment"])
+    return [
+        {
+            "profile": score(p),
+            "attested": evidence.attested(table[p], form, surface),
+            "outputs": [graph(y) for y in sorted(table[p], key=str)],
+        }
+        for p in sorted(table, key=score)
+    ]
+
+
+def language(folder, analyses):
+    lang, forms = evidence.load(folder / "forms.toml")
+    usable = [f for f in forms if "fragment" in f]
+    unit = re.search(r"\(page = ([^)]+)\)", lang["source"])
+    out = {
+        "id": folder.name,
+        **{k: lang[k] for k in ("name", "family", "slot", "surface", "source", "read", "tiers")},
+        "pageUnit": unit[1] if unit else "page",
+        "analyses": [],
+        "forms": [],
+    }
+    for name, a in analyses.items():
+        out["analyses"].append(
+            {
+                "id": name,
+                "about": a.about,
+                "ranking": a.ranking,
+                "misses": evidence.misses(a, usable, lang["surface"]),
+                "conflict": evidence.conflict(evidence.comparisons(a, usable, lang["surface"])),
+            }
+        )
+    for f in forms:
+        row = {k: f.get(k) for k in ("id", "page", "gloss", "printed", "kind", "needs", "note")}
+        if "fragment" in f:
+            row["input"], row["target"] = graph(f["fragment"]), f["target"]
+            row["tableaux"] = {n: tableau(a, f, lang["surface"]) for n, a in analyses.items()}
+        out["forms"].append(row)
+    return out
+
+
+def grammars():
+    out = []
+    for folder, analyses in models().items():
+        for name, a in analyses.items():
+            notes = ABOUT[folder] | ABOUT.get(f"{folder}/{name}", {})
+            out.append(
+                {
+                    "id": f"{folder}/{name}",
+                    "title": f"{folder.replace('-', ' ').title()}, {name}",
+                    "about": a.about + ".",
+                    "claim": None,
+                    "language": folder,
+                    "analysis": name,
+                    "constraints": [
+                        {"name": n, "about": notes[n], **fragment_constraint(a.grammar, n)} for n in a.ranking
+                    ],
+                }
+            )
+    for id_, title, about, claim, g in string_grammars():
+        out.append(
+            {
+                "id": id_,
+                "title": title,
+                "about": about,
+                "claim": claim,
+                "forbidden": g.forbidden,
+                "constraints": [{"name": n, "about": ABOUT[id_][n], **string_constraint(g, n)} for n in g.names],
+            }
+        )
+    return out
+
+
+def markdown_tables(text):
+    """[(heading above the table, header, rows)]. Cells are split on ' | '."""
+    out, heading, block = [], "", []
+    for line in [*text.splitlines(), ""]:
+        if line.startswith("|"):
+            block.append([c.strip() for c in line.strip().strip("|").split(" | ")])
+            continue
+        if block:
+            out.append((heading, block[0], block[2:]))
+            block = []
+        if line.startswith("#"):
+            heading = line.lstrip("# ")
+    for heading, header, rows in out:
+        for r in rows:
+            if len(r) != len(header):
+                raise ValueError(f"{heading}: a row has {len(r)} cells, the header has {len(header)}")
+    return out
+
+
+def table(path, heading):
+    found = [t for t in markdown_tables((ROOT / path).read_text(encoding="utf-8")) if t[0] == heading]
+    if len(found) != 1:
+        raise ValueError(f"{path}: expected one table under '{heading}', found {len(found)}")
+    return {"header": found[0][1], "rows": found[0][2]}
+
+
+def revision():
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+
+    try:
+        return git("rev-parse", "--short", "HEAD") + (" + uncommitted changes" if git("status", "--porcelain") else "")
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown revision"
+
+
+def collect():
+    known = models()
+    folders = sorted(p for p in (ROOT / "evidence").iterdir() if p.is_dir())
+    languages = [language(p, known.get(p.name, {})) for p in folders]
+    languages.sort(key=lambda l: -len(l["forms"]))
+    cards = [tomllib.loads(p.read_text(encoding="utf-8")) for p in sorted(ROOT.glob("claims/*/card.toml"))]
+    return {
+        "revision": revision(),
+        "grammars": grammars(),
+        "languages": languages,
+        "claims": {c["id"]: {k: c[k] for k in ("title", "kind", "status")} for c in cards},
+        "novelty": table("lit/novelty.md", "Novelty table"),
+        "background": table("lit/novelty.md", "Background"),
+        "candidates": table("SPEC.md", "Candidate languages"),
+    }
+
+
+def page(data):
+    parts = {p: (ROOT / "dashboard" / p).read_text(encoding="utf-8") for p in ("index.html", "style.css", "app.js")}
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    html = parts["index.html"]
+    for mark, value in (("/*STYLE*/", parts["style.css"]), ("/*DATA*/", text), ("/*APP*/", parts["app.js"])):
+        before, after = html.split(mark)
+        html = before + value + after
+    return html
+
+
+def main(args):
+    out = Path(args[0]) if args else ROOT / "build" / "dashboard.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page(collect()), encoding="utf-8")
+    print(f"{out} ({out.stat().st_size // 1024} KB)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

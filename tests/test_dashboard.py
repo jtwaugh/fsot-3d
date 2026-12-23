@@ -1,0 +1,54 @@
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools"), str(ROOT)]
+
+import dashboard  # noqa: E402
+
+
+class Dashboard(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = dashboard.collect()
+
+    def test_page_holds_the_data(self):
+        page = dashboard.page(self.data)
+        for mark in ("/*STYLE*/", "/*DATA*/", "/*APP*/"):
+            self.assertNotIn(mark, page)
+        start = page.index('type="application/json">') + len('type="application/json">')
+        inline = json.loads(page[start : page.index("</script>", start)])
+        self.assertEqual(inline, json.loads(json.dumps(self.data)))
+
+    def test_first_candidate_is_right_exactly_when_the_checker_says_so(self):
+        for lang in self.data["languages"]:
+            for analysis in lang["analyses"]:
+                wrong = [
+                    f["id"] for f in lang["forms"] if "tableaux" in f and not f["tableaux"][analysis["id"]][0]["attested"]
+                ]
+                self.assertEqual(wrong, analysis["misses"])
+
+    def test_machines_count_violations(self):
+        cases = {
+            ("ot_majority", "agree"): {"aabba": 2, "aaa": 0},
+            ("mode_majority", "mode"): {"abab": 2, "baa": 2},
+            ("rhythm", "rhythm"): {"abaab": 0, "bb": 1, "aaa": 1},
+            ("thesis_ab", "no_aa"): {"AAA": 2, "ABA": 0},
+            ("thesis_ab", "no_abab"): {"ABABAB": 2, "ABBA": 0},
+            ("kinyarwanda", "ar"): {"LH": 1, "L.H": 1, "L#H": 1, "LMH": 0},
+        }
+        machines = {(g["id"], c["name"]): c.get("machine") for g in self.data["grammars"] for c in g["constraints"]}
+        for key, strings in cases.items():
+            for string, expected in strings.items():
+                machine = machines[key]
+                state, total = machine["start"], 0
+                for symbol in string:
+                    arc = next(a for a in machine["arcs"] if a["from"] == state and symbol in a["labels"])
+                    state, total = arc["to"], total + arc["cost"]
+                self.assertEqual(total, expected, (key, string))
+
+
+if __name__ == "__main__":
+    unittest.main()

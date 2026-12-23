@@ -28,5 +28,5 @@ Suppose q(Z) = q(Y). Following the run for Z up to that state and then the run f
 
 - Ties matter: other R(j) are also optimal for 0 Z Z^c. The theorem is about the relation with all optima, not about a transducer that picks one optimum per input.
 - The total length of the banned strings is about p^2/2, so in that measure of grammar size s the bound is 2^(about sqrt(2s)). It is 2^(p-1) against the 2p - 1 states of the product, so it is the larger from p = 4 on.
-- It gives no upper bound. That G(p) is finite-state at all is certified by `closure` only for the p listed in the card, and in general it is an instance of C-002, which is unproved. For other p the bound holds but could be vacuous.
+- It gives no upper bound, and does not show that G(p) is finite-state. `closure` certifies that for the p listed in the card. For all p it follows from C-002, whose proof has been reviewed once and also gives an upper bound of 2^(O(p log p)).
 - It is about HG. Ranking RHYTHM over IDENT gives an unbounded count.

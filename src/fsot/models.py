@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .fragments import Fragment, FragmentGrammar, banned_fragments, per_slot
+from .fragments import Fragment, FragmentGrammar, banned_fragments, correspondence, per_slot
 
 
 @dataclass(frozen=True)
@@ -51,6 +51,47 @@ def _bade(derived_only):
 _BADE = ("anchor", "edge", "no_H_on_voiced", "no_L_on_voiceless", "ocp", "no_L", "ident", "relink")
 
 
+def _triqui(without=()):
+    """One word at a time: slots are moras, and the last syllable is the only one with two.
+    syllable: x outside the final foot, w its weak syllable, s the final one."""
+    tones = ["1", "2", "3", "4"]  # 5 is left out: no form has it
+
+    def starts(i, o):
+        return o["tone"][1]
+
+    def new_tone(i):
+        return i["tone"][0] if i["tone"] and i["tone"][1] else None
+
+    def heard(state, want, o):
+        here = frozenset({o["tone"][0]})
+        return (here, int(want not in state | here)) if want else (state | here, 0)
+
+    rises = [
+        {"syllable": "s -", "tone": f"{first}{low} {high}"}
+        for first in ("", "-") for low in tones for high in tones if low < high
+    ]
+    crowded = [{"tone": f"-{t} 1"} for t in tones]
+    constraints = {
+        # Each input tone is still there, on some slot from where the input tone before it
+        # started up to where it started itself. So tones move left only, and stay in order.
+        "realize": correspondence(frozenset(), heard, new_tone),
+        "no_4_outside_foot": per_slot(lambda i, o: int(o["syllable"][0] == "x" and o["tone"][0] == "4")),
+        # Tone 1 takes every mora it can: the tone before it keeps only one.
+        "spread_1": banned_fragments(*map(Fragment.parse, crowded)),
+        "no_rise": banned_fragments(*map(Fragment.parse, rises)),
+        "few": per_slot(lambda i, o: int(starts(i, o))),
+        "ident": per_slot(lambda i, o: int(i["tone"] is not None and i["tone"][0] != o["tone"][0])),
+        # A tone other than the default 3 begins here.
+        "default": per_slot(lambda i, o: int(starts(i, o) and o["tone"][0] != "3")),
+        "no_3": per_slot(lambda i, o: int(o["tone"][0] == "3")),
+    }
+    constraints = {n: c for n, c in constraints.items() if n not in without}
+    return FragmentGrammar({"tone": [None, *tones], "syllable": ["x", "w", "s"]}, {"tone": tones}, constraints)
+
+
+_TRIQUI = ("realize", "no_4_outside_foot", "spread_1", "no_rise", "few", "ident", "default", "no_3")
+
+
 def models():
     """{evidence folder: {analysis name: Analysis}}"""
     return {
@@ -65,5 +106,13 @@ def models():
             "derived-link": Analysis(
                 "The same, but only tones that changed count", _bade(derived_only=True), _BADE
             ),
-        }
+        },
+        "itunyoso-triqui": {
+            "foot": Analysis(
+                "Tone 1 spreads as far as it can, 4 only within the final foot, and 3 fills the rest. "
+                "Built here from DiCanio's description, not a published ranking",
+                _triqui(),
+                _TRIQUI,
+            )
+        },
     }

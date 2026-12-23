@@ -1,0 +1,205 @@
+# Tlingit, Northern dialect: H or L on each syllable, and an inflectional suffix takes the tone
+# opposite to the last stem vowel (p. 61). Only the suffixed word is entered, not its possessor.
+# Inputs are the source's own morpheme line, where these suffixes are H. Unmarked vowels are L.
+# Each syllable gets its own tone: the source shows no linking.
+# Gaps: one tone conditions another here, so no second tier is known to interact. The source names
+# two exceptions, adessive -ḡaa (always low) and some perlatives -náx̱ (p. 61), but no example of a
+# suffix staying put after a like tone was found in it. No form is therefore marked "blocked".
+# The source is a draft marked not for distribution. Cite it, and do not copy it into this repository.
+
+[language]
+name = "Tlingit"
+family = "Na-Dene"
+slot = "syllable"
+surface = "tone"
+source = "Crippen, A Grammar of the Tlingit Language, 2010 draft, https://tlingitlanguage.com/wp-content/uploads/2015/01/Grammar-of-Tlingit-Language.pdf (page = printed page, PDF page less 29), citing Leer, Dauenhauer and Story"
+read = "pp. 48, 61-62, 64, 68, 145-146, 151, 162-165, 172 and 195, 2026-12-23"
+
+[language.tiers]
+tone = ["H", "L"]
+morph = ["r", "s"]  # stem, inflectional suffix
+
+[[form]]
+id = "5a"
+page = 48
+gloss = "my insides"
+printed = "tú-ÿí -> tuːwú"
+tone = "H H"
+morph = "r s"
+out = "L H"
+kind = "applies"
+note = "The stem is lowered and the suffix stays high, against the rule on p. 61. Surface form printed in phonemic transcription."
+
+[[form]]
+id = "5b"
+page = 48
+gloss = "its base"
+printed = "kʼi-ÿí -> kʼiːjí"
+tone = "L H"
+morph = "r s"
+out = "L H"
+kind = "control"
+note = "Surface form printed in phonemic transcription."
+
+[[form]]
+id = "13a"
+page = 61
+gloss = "her spruce roots"
+printed = "x̱aat-ÿí -> x̱aadí"
+tone = "L H"
+morph = "r s"
+out = "L H"
+kind = "control"
+
+[[form]]
+id = "13b"
+page = 61
+gloss = "to the water"
+printed = "héen-déi -> héendei"
+tone = "H H"
+morph = "r s"
+out = "H L"
+kind = "applies"
+
+[[form]]
+id = "14a"
+page = 62
+gloss = "my house"
+printed = "hít-ÿí -> hídi"
+tone = "H H"
+morph = "r s"
+out = "H L"
+kind = "applies"
+
+[[form]]
+id = "44a"
+page = 145
+gloss = "to there"
+printed = "á-déi -> aadéi"
+tone = "H H"
+morph = "r s"
+out = "L H"
+kind = "applies"
+note = "The stem is lowered and the suffix stays high, against the rule on p. 61."
+
+[[form]]
+id = "46"
+page = 146
+gloss = "down (the mountain)"
+printed = "ká-dáx̱ -> kaadáx̱"
+tone = "H H"
+morph = "r s"
+out = "L H"
+kind = "applies"
+note = "The stem is lowered and the suffix stays high, against the rule on p. 61."
+
+[[form]]
+id = "51a"
+page = 151
+gloss = "from inside"
+printed = "tú-dáx̱ -> tóodax̱"
+tone = "H H"
+morph = "r s"
+out = "H L"
+kind = "applies"
+note = "Same stem as (5a), which goes the other way."
+
+[[form]]
+id = "51b"
+page = 151
+gloss = "my bucket"
+printed = "xʼeeshá-ÿí -> xʼeesháyi"
+tone = "L H H"
+morph = "r - s"
+out = "L H L"
+kind = "applies"
+
+[[form]]
+id = "51c"
+page = 151
+gloss = "his boat"
+printed = "yaakw-ÿí -> yaagú"
+tone = "L H"
+morph = "r s"
+out = "L H"
+kind = "control"
+
+[[form]]
+id = "51d"
+page = 151
+gloss = "her ribbon"
+printed = "chʼéen-ÿí -> chʼéeni"
+tone = "H H"
+morph = "r s"
+out = "H L"
+kind = "applies"
+
+[[form]]
+id = "62b"
+page = 162
+gloss = "my brother-in-law"
+printed = "káan-ÿí -> káani"
+tone = "H H"
+morph = "r s"
+out = "H L"
+kind = "applies"
+
+[[form]]
+id = "65a"
+page = 163
+gloss = "his life"
+printed = "ḵustee-ÿí -> ḵusteeyí"
+tone = "L L H"
+morph = "r - s"
+out = "L L H"
+kind = "control"
+
+[[form]]
+id = "67b"
+page = 164
+gloss = "his story"
+printed = "shkalneek-ÿí -> shkalneegí"
+tone = "L L H"
+morph = "r - s"
+out = "L L H"
+kind = "control"
+
+[[form]]
+id = "70a"
+page = 164
+gloss = "your shirt"
+printed = "kʼoodás-ÿí -> kʼoodásʼi"
+tone = "L H H"
+morph = "r - s"
+out = "L H L"
+kind = "applies"
+
+[[form]]
+id = "73a"
+page = 165
+gloss = "too (slow); perlative of yáa"
+printed = "yáa-náx̱ -> yáanax̱"
+tone = "H H"
+morph = "r s"
+out = "H L"
+kind = "applies"
+
+[[form]]
+id = "88a"
+page = 172
+gloss = "to here"
+printed = "haa-déi -> haadéi"
+tone = "L H"
+morph = "r s"
+out = "L H"
+kind = "control"
+
+[[form]]
+id = "102c"
+page = 195
+gloss = "from the first"
+printed = "shóogu-náx̱ -> shóogunáx̱"
+tone = "H L H"
+morph = "r - s"
+out = "H L H"
+kind = "control"

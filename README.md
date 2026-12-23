@@ -19,6 +19,16 @@ optimum(g, "aabbb", hg(g, agree=1, id=1))    # weights: keep both runs
 
 Run it with `PYTHONPATH=src python3`. Python 3.11 or later.
 
+## Faster: the Rust engine
+
+`fsot.native` has the same `closure`, `optimum` and `contenders`, run by the Rust port in `rust/` (SPEC 8). Build it once, and again after changing `rust/`:
+
+```bash
+cargo build --release --manifest-path rust/Cargo.toml
+```
+
+The Python engine stays the reference. `tests/test_native.py` compares the two, and is skipped if the library is not built.
+
 ## Checks
 
 ```bash
@@ -38,7 +48,19 @@ python3 claims/C-002-hg-local/kill.py 3
 ```
 
 ```bash
+python3 claims/C-002-hg-local/kill_bound.py
+```
+
+```bash
 python3 claims/C-002-hg-local/kill_random.py
+```
+
+## Dashboard
+
+Constraints, corpus (with graphs and tableaux) and citations in one page. This writes `build/dashboard.html`; run it again after a change.
+
+```bash
+python3 tools/dashboard.py
 ```
 
 ## Where things are
@@ -50,7 +72,9 @@ python3 claims/C-002-hg-local/kill_random.py
 | `evidence/` | Published forms, one folder per language |
 | `claims/` | One folder per claim, with a `card.toml` |
 | `lit/novelty.md` | Each claim against the closest published result |
+| `dashboard/` | The page, style and script that `tools/dashboard.py` fills with data |
 | `src/fsot/` | The engine, `fragments.py` and the language models in `models.py` |
+| `rust/` | The Rust port of the engine, called through `src/fsot/native.py` |
 | `checker/` | Brute force over strings and graphs, sharing no code with the engine |
 
 MIT licence, copyright James Waugh.

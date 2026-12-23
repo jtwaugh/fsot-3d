@@ -1,0 +1,304 @@
+# Tsonga (South Africa). The first slot is the H prefix, the rest is the noun.
+# Glosses are of the prefixed form. Adjacent L syllables share one L, as in Lee's tableau (6).
+# Depressor onsets follow the inventory in (19), p. 107. Plain prenasalized stops are not depressors.
+# Gap: Lee has no L-toned noun with a depressor onset (p. 113). So in the forms version 1 can hold,
+# spreading nouns are all L and blocked ones all LH. Only (4b) and (9), which need contours, show
+# that the onset matters and not the noun's tone.
+
+[language]
+name = "Tsonga"
+family = "Bantu"
+slot = "syllable"
+surface = "tone"
+source = "Lee 2009, ROA 1027, https://roa.rutgers.edu/files/1027-0409/1027-LEE-0-0.PDF (page = printed page), citing Baumbach 1987"
+read = "pp. 93-100 and 105-113, 2026-12-23"
+
+[language.tiers]
+tone = ["H", "L"]
+laryngeal = ["V", "B", "A"]  # depressor onsets: voiced stop, breathy, aspirated (with ɦ); others are empty
+
+[[form]]
+id = "4b"
+page = 94
+gloss = "it is a boy"
+printed = "/í + mùfánà/ -> [í mûfánà]"
+needs = ["contour"]
+kind = "applies"
+note = "Also (3b), p. 93."
+
+[[form]]
+id = "5a"
+page = 96
+gloss = "it is a stone"
+printed = "rìbjè -> í ríbjè"
+tone = "H L -"
+laryngeal = ". . V"
+out = "H H L"
+kind = "applies"
+
+[[form]]
+id = "5b"
+page = 96
+gloss = "it is a xylophone"
+printed = "ᵐbìlà -> í ᵐbílà"
+tone = "H L -"
+laryngeal = ". . ."
+out = "H H L"
+kind = "applies"
+
+[[form]]
+id = "5c"
+page = 96
+gloss = "it is an old woman"
+printed = "ʃìkòsà -> í ʃíkósà"
+tone = "H L - -"
+laryngeal = ". . . ."
+out = "H H H L"
+kind = "applies"
+
+[[form]]
+id = "5d"
+page = 96
+gloss = "it is naughtiness"
+printed = "mìlètì -> í mílétì"
+tone = "H L - -"
+laryngeal = ". . . ."
+out = "H H H L"
+kind = "applies"
+
+[[form]]
+id = "9a"
+page = 100
+gloss = "it is they"
+printed = "βòná -> ɦí βôná"
+needs = ["contour"]
+kind = "applies"
+
+[[form]]
+id = "9b"
+page = 100
+gloss = "it is an ousted impala"
+printed = "kòmbé -> í kômbé"
+needs = ["contour"]
+kind = "applies"
+
+[[form]]
+id = "9c"
+page = 100
+gloss = "it is me"
+printed = "mìná -> ɦí mîná"
+needs = ["contour"]
+kind = "applies"
+
+[[form]]
+id = "9d"
+page = 100
+gloss = "with a pot"
+printed = "mbìtá -> ɦí ᵐbîtá"
+needs = ["contour"]
+kind = "applies"
+note = "The prefix is an instrumental marker."
+
+[[form]]
+id = "16a"
+page = 105
+gloss = "it is a hut for unmarried girls"
+printed = "n̤àŋɡá -> í n̤àŋɡá"
+tone = "H L H"
+laryngeal = ". B ."
+out = "H L H"
+kind = "blocked"
+
+[[form]]
+id = "16b"
+page = 106
+gloss = "it is a flat cake"
+printed = "r̤òβá -> í r̤òβá"
+tone = "H L H"
+laryngeal = ". B ."
+out = "H L H"
+kind = "blocked"
+note = "The source repeats this form as (16j)."
+
+[[form]]
+id = "16c"
+page = 106
+gloss = "it is an impala"
+printed = "m̤àlá -> í m̤àlá"
+tone = "H L H"
+laryngeal = ". B ."
+out = "H L H"
+kind = "blocked"
+note = "Also (4a), p. 94."
+
+[[form]]
+id = "16d"
+page = 106
+gloss = "it is a partridge"
+printed = "ŋ̈wàrí -> í ŋ̈wàrí"
+tone = "H L H"
+laryngeal = ". B ."
+out = "H L H"
+kind = "blocked"
+
+[[form]]
+id = "16e"
+page = 106
+gloss = "it is a mangosteen tree"
+printed = "ᵐb̤ìmbí -> í ᵐb̤ìmbí"
+tone = "H L H"
+laryngeal = ". B ."
+out = "H L H"
+kind = "blocked"
+
+[[form]]
+id = "16f"
+page = 106
+gloss = "it is a cooking pot"
+printed = "ⁿd̤ʱàmbá -> í ⁿd̤àmbá"
+tone = "H L H"
+laryngeal = ". B ."
+out = "H L H"
+kind = "blocked"
+note = "The output is printed without the superscript ɦ."
+
+[[form]]
+id = "16g"
+page = 106
+gloss = "it is afternoon"
+printed = "ⁿʣ̤èŋɡá -> í ⁿʣ̤èŋɡá"
+tone = "H L H"
+laryngeal = ". B ."
+out = "H L H"
+kind = "blocked"
+
+[[form]]
+id = "16h"
+page = 106
+gloss = "it is an old ousted vervet monkey"
+printed = "ⁿɡ̈òŋɡ̈wé -> í ⁿɡ̈òŋɡ̈wé"
+tone = "H L H"
+laryngeal = ". B B"
+out = "H L H"
+kind = "blocked"
+
+[[form]]
+id = "16i"
+page = 106
+gloss = "it is a mousebird"
+printed = "ⁿdl̤àzí -> í ⁿdl̤àzí"
+tone = "H L H"
+laryngeal = ". B ."
+out = "H L H"
+kind = "blocked"
+
+[[form]]
+id = "17a"
+page = 106
+gloss = "it is a hen which eats its own eggs"
+printed = "bùʃá -> í bùʃá"
+tone = "H L H"
+laryngeal = ". V ."
+out = "H L H"
+kind = "blocked"
+note = "Printed bùxá in (3a), p. 93."
+
+[[form]]
+id = "17b"
+page = 106
+gloss = "it is an undersized peanut"
+printed = "dòɦé -> í dòɦé"
+tone = "H L H"
+laryngeal = ". V A"
+out = "H L H"
+kind = "blocked"
+
+[[form]]
+id = "17c"
+page = 106
+gloss = "it is a small verandah"
+printed = "ɡùdá -> í ɡùdá"
+tone = "H L H"
+laryngeal = ". V V"
+out = "H L H"
+kind = "blocked"
+
+[[form]]
+id = "17d"
+page = 106
+gloss = "it is a beer"
+printed = "bjàŋɡá -> í bjàŋɡá"
+tone = "H L H"
+laryngeal = ". V ."
+out = "H L H"
+kind = "blocked"
+
+[[form]]
+id = "17e"
+page = 106
+gloss = "it is it"
+printed = "djòná -> í djòná"
+tone = "H L H"
+laryngeal = ". V ."
+out = "H L H"
+kind = "blocked"
+
+[[form]]
+id = "18a"
+page = 106
+gloss = "it is a mortar"
+printed = "ʦʰùrí -> í ʦʰùrí"
+tone = "H L H"
+laryngeal = ". A ."
+out = "H L H"
+kind = "blocked"
+
+[[form]]
+id = "18b"
+page = 106
+gloss = "it is a half portion"
+printed = "kʰòswá -> í kʰòswá"
+tone = "H L H"
+laryngeal = ". A ."
+out = "H L H"
+kind = "blocked"
+
+[[form]]
+id = "18c"
+page = 106
+gloss = "it is a trap"
+printed = "ⁿtlʰàmú -> í ⁿtlʰàmú"
+tone = "H L H"
+laryngeal = ". A ."
+out = "H L H"
+kind = "blocked"
+
+[[form]]
+id = "18d"
+page = 106
+gloss = "it is a pensioner"
+printed = "ʧʰìpá -> í ʧʰìpá"
+tone = "H L H"
+laryngeal = ". A ."
+out = "H L H"
+kind = "blocked"
+
+[[form]]
+id = "18e"
+page = 106
+gloss = "it is a drop"
+printed = "tʰònsí -> í tʰònsí"
+tone = "H L H"
+laryngeal = ". A ."
+out = "H L H"
+kind = "blocked"
+
+[[form]]
+id = "18f"
+page = 106
+gloss = "it is a beast"
+printed = "ɦòmú -> í ɦòmú"
+tone = "H L H"
+laryngeal = ". A ."
+out = "H L H"
+kind = "blocked"
