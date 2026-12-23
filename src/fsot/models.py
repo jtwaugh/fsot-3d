@@ -190,6 +190,39 @@ def _bemba(without=()):
 _BEMBA = ("keep", "bounded", "cross_word", "double", "ocp", "nonfinal", "spread")
 
 
+def _guarani(unstressed_only, without=()):
+    """Slots are syllables, and "." is oral. The spread constraints ban an oral slot before a trigger,
+    and none bans one after it, so nasality goes left only.
+    unstressed_only: a stressed oral slot may stand before a trigger. If it may not, a spread that meets
+    one gains nothing by starting, and the model wrongly leaves the slots after it oral too."""
+
+    def changed(i, o):
+        return (i["nasal"] is None) != (o["nasal"] is None)
+
+    def oral_before(*triggers):
+        """An oral slot before one of these, with no start of a domain between them."""
+        stresses = [{"stress": f". {then}"} for then in (".", "S")] if unstressed_only else [{}]
+        return banned_fragments(
+            *(Fragment.parse({**t, **s, "domain": f"{d} -"}) for t in triggers for s in stresses for d in ("d", "-d"))
+        )
+
+    constraints = {
+        # A syllable with lexical stress is as nasal or as oral as it was in the input.
+        "keep_stressed": per_slot(lambda i, o: int(o["stress"] is not None and changed(i, o))),
+        "spread_from_vowel": oral_before({"nasal": ". N"}),
+        "spread_from_onset": oral_before(
+            *({"nasal": f". {then}", "onset": f"{first} M"} for then in (".", "N") for first in (".", "M"))
+        ),
+        "ident": per_slot(lambda i, o: int(changed(i, o))),
+    }
+    constraints = {n: c for n, c in constraints.items() if n not in without}
+    tiers = {"nasal": [None, "N"], "onset": [None, "M"], "stress": [None, "S"], "domain": ["d"]}
+    return FragmentGrammar(tiers, {"nasal": [None, "N"]}, constraints)
+
+
+_GUARANI = ("keep_stressed", "spread_from_vowel", "spread_from_onset", "ident")
+
+
 def models():
     """{evidence folder: {analysis name: Analysis}}"""
     return {
@@ -234,5 +267,20 @@ def models():
                 | frozenset("BK13-24a BK13-24b BK13-30c BK13-30d BK13-31a BK13-31b BK13-31c BK13-33b".split())
                 | frozenset("KB15-20b KB15-29b KB15-29c".split()),
             )
+        },
+        "paraguayan-guarani": {
+            "any-target": Analysis(
+                "Any oral syllable before a trigger counts, stressed or not. Fails where a stressed oral "
+                "syllable stops the spread part of the way. Built here, not a published ranking",
+                _guarani(unstressed_only=False),
+                _GUARANI,
+                frozenset({"CS23-26a", "E20-44d"}),
+            ),
+            "unstressed-target": Analysis(
+                "The same, but only unstressed oral syllables count. Built here from Cabrera Sanchez's and "
+                "Estigarribia's descriptions, not a published ranking",
+                _guarani(unstressed_only=True),
+                _GUARANI,
+            ),
         },
     }

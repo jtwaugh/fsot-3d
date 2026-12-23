@@ -32,6 +32,10 @@ Checked 2026-12-22. "Read" means the text was opened here; "snippet" means only 
 | [Wee 2020](https://spilplus.journals.ac.za/pub/article/view/755/811) | An account of the Taiwanese tone circle as contrast preservation | pp. 14–16 read |
 | [Jiang-King 1996](https://roa.rutgers.edu/files/266-0698/266-0698-JIANG-KING-9-0.PDF) | An OT account of Fuzhou tone and vowels | data pages read |
 | [Lee 2009](https://roa.rutgers.edu/files/1027-0409/1027-LEE-0-0.PDF) | OT analysis of consonant and tone interaction. Source of the Bade forms | read in part |
+| [Cabrera Sanchez 2023](https://escholarship.org/uc/item/75s541nd) | Paraguayan Guarani nasal spread. Source of the `CS23` forms | read in part |
+| [Estigarribia 2020](https://discovery.ucl.ac.uk/10107709/1/A-Grammar-of-Paraguayan-Guarani.pdf) | Grammar of Paraguayan Guarani. Source of the `E20` forms | read in part |
+| [Russell 2025](https://doi.org/10.1017/S095267572510016X) | Guarani nasality: variation, and suffix alternations as allomorphy | read in part |
+| [McCarthy 2009](https://roa.rutgers.edu/files/1009-0109/1009-MCCARTHY-0-0.PDF) | On the "sour grapes" problem: AGREE gives no credit for spread that is stopped part of the way. Our Guarani `any-target` model fails for this reason | snippet |
 
 ## Still to read
 
