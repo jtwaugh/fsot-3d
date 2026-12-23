@@ -19,7 +19,7 @@ C-002, C-004, C-005, C-006, C-007, C-009 and C-010 have each been reviewed once,
 
 ## Evidence so far
 
-Nine languages are entered: 227 forms, of which 225 can be modelled now that a slot can hold a contour (SPEC 6). The other two, Western Bade 26e and Copperbelt Bemba BK13-25d, need slot loss. Western Bade has two models, Itunyoso Triqui, Tsonga, Fuzhou and Copperbelt Bemba one each; San Martín Peras Mixtec, Tlingit, Taiwanese and Xiamen have none yet. All six models agree with an independent enumeration, on the data and on 60 random inputs each. It covers every output graph, except that Bemba forms over 8 moras are checked only against graphs that satisfy `keep`.
+Ten languages are entered: 288 forms, of which 284 can be modelled now that a slot can hold a contour (SPEC 6). Western Bade 26e and Copperbelt Bemba BK13-25d need slot loss, and Paraguayan Guarani E20-41l and E20-42c need suffix-specific allomorphy. Western Bade and Paraguayan Guarani have two models each, Itunyoso Triqui, Tsonga, Fuzhou and Copperbelt Bemba one each; San Martín Peras Mixtec, Tlingit, Taiwanese and Xiamen have none yet. All eight models agree with an independent enumeration, on the data and on 60 random inputs each. It covers every output graph, except that Bemba forms over 8 moras are checked only against graphs that satisfy `keep`.
 
 | Western Bade analysis | Fit | Finite-state? |
 |---|---|---|
@@ -53,6 +53,19 @@ Nine languages are entered: 227 forms, of which 225 can be modelled now that a s
 - **No fixed weights copy the ranking at every length** (a short argument, not reviewed). After `H . . .` in one word, the ranking stops H at the second mora. Spreading on to the end of a phrase-final word that follows costs one `nonfinal` and saves one `spread` per mora, so a long enough second word tips any weights. With `nonfinal` 10 and 100 against `spread` 1, the outputs first differ when the second word has 9 and 99 moras. Weights 200, 100, 60, 40, 20, 10, 1 do get the 77 forms; 64, 32, ..., 1 miss three of them. This separates the two maps. Both are finite-state (next point).
 - **Finite-state on legal inputs, ranked or with weights 200, ..., 1** (C-007, reviewed once by a fresh agent). The ranked map has a transducer with 150 states. C-006's method had failed at caps 2 and above only because it also covered strings that encode no graph, where H continues from a toneless mora. So Bemba does not separate ranking from weighting either. What `closure` could not settle for the weights (cap 300,000 reached) the certificate settles.
 - The constraints are ours, built from Bickmore and Kula's rules with the forms in view, so the fit is a consistency check. `keep` and `bounded` each bundle several conditions. No form is `blocked`, because the first step of spreading almost always applies.
+
+**Paraguayan Guarani, two models.** Four constraints over syllables, with onset, stress and domain tiers. Nasality spreads left from a stressed nasal vowel or a nasal onset, and a stressed oral syllable stops it.
+
+| Model | Fit |
+|---|---|
+| `any-target`: every oral syllable before a trigger counts | 57 of 59. No ranking or weights get E20-44d, because another output is at least as good on every constraint. This is the known "sour grapes" problem: when spread is stopped part of the way, starting it gains nothing |
+| `unstressed-target`: only unstressed oral syllables count | One ranking fits all 59, and so do weights 27, 9, 3, 1. Drop any one constraint and no ranking fits |
+
+- **On all inputs, `unstressed-target` separates ranking from weighting.** Take b oral syllables and then n nasal ones, in one domain, with no stress and no nasal onset. The ranking changes whichever are fewer, which is majority rule, so by the argument of C-001 the ranked map is not finite-state. With weights 27, 9, 3, 1 it is finite-state (`closure`, 84 vectors). Both implementations gave majority rule on all 21 such words of 2 to 7 syllables. The argument is short and not reviewed, and majority rule itself is long known. No fixed weights copy the ranking: with these, the two first part when b and n both reach 10.
+- **On inputs like the ones we have, it does not.** If an input nasal must be stressed or start a domain, as in all 59 forms, C-006's method (cap 2) certifies the ranked map as finite-state. So the split rests on inputs that Guarani is not known to have. The certificate comes from one program.
+- `unstressed-target` was made after `any-target` missed two forms, so its fit is a consistency check, not a prediction.
+- Input nasality is inferred. That suffixes are domains of their own is our coding of the sources' statement that they neither send nor receive nasality.
+- Only 5 forms are `blocked`. The sources report variation, and Estigarribia (p. 42) says that nasality is not heard more than three syllables from its trigger. The model has no such limit.
 
 **Entered without a model.**
 

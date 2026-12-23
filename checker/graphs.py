@@ -1,5 +1,5 @@
 """Independent check of SPEC 6 and the models of Western Bade, Itunyoso Triqui, Tsonga,
-Fuzhou and Copperbelt Bemba. Imports nothing from src/fsot.
+Fuzhou, Copperbelt Bemba and Paraguayan Guarani. Imports nothing from src/fsot.
 
 Graphs are lists of elements (label, first slot, last slot), never symbol strings. Every
 output graph is enumerated, and constraints are read off the elements."""
@@ -186,6 +186,22 @@ def bemba(tone, syllable, word, phrase, out):
     )
 
 
+def guarani(nasal, onset, stress, domain, out, unstressed_only):
+    """Violations: keep_stressed, spread_from_vowel, spread_from_onset, ident."""
+    was, now = ({k for _, a, b in g for k in range(a, b + 1)} for g in (nasal, out))
+    changed = was ^ now
+    stressed = {e[1] for e in stress}
+    exempt = now | stressed if unstressed_only else now
+    # The oral slots that count and have a next slot in their own domain, each given by that next slot.
+    after_oral = {k for _, a, b in domain for k in range(a + 1, b + 1) if k - 1 not in exempt}
+    return (
+        len(changed & stressed),
+        len(after_oral & now),
+        len(after_oral & {e[1] for e in onset}),
+        len(changed),
+    )
+
+
 def tabulate(n, labels, count):
     """{violations: set of output label rows} over every fully toned output graph."""
     out = {}
@@ -229,6 +245,14 @@ def bemba_table(form, kept=False):
     out = {}
     for g in graphs:
         out.setdefault(bemba(tone, *rest, g), set()).add(heard(g, n))
+    return out
+
+
+def guarani_table(form, unstressed_only):
+    tiers, n = [read(form[t]) for t in ("nasal", "onset", "stress", "domain")], len(form["nasal"].split())
+    out = {}
+    for g in tier_graphs(n, "N", empty=True):
+        out.setdefault(guarani(*tiers, g, unstressed_only), set()).add(heard(g, n))
     return out
 
 

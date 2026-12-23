@@ -1,0 +1,786 @@
+# Paraguayan Guarani: nasality spreads left, to the start of the word, from a stressed nasal vowel and
+# from a nasal consonant. The consonant works whether its own vowel is nasal or oral (mb, nd, ng are
+# m, n, ŋ before an oral vowel). Voiceless consonants do not stop it. A stressed oral syllable does, as
+# in the first root of a compound. Suffixes neither send nasality out nor take it in.
+#
+# Two sources. CS23- ids are Cabrera Sanchez 2023 with its example numbers and printed pages. E20- ids
+# are Estigarribia 2020 with the book page and a letter of our own.
+#
+# Coding decisions:
+# - A slot is a syllable. "N" is a nasal vowel and "." an oral one. Consonants are not compared: their
+#   nasal and oral variants follow from the vowels.
+# - The nasal row of the input is inferred. A vowel is N there only if it is the stressed nasal vowel
+#   of a root, or the last nasal vowel of a suffix. The rest of the nasality in a word is left to the
+#   model, including that of root-internal vowels (kane'õ is . . N).
+# - "onset" M marks a syllable that starts with m, n, ŋ or their nasal-oral variants, prefixes
+#   included. ñ is not marked: it is the nasal variant of j.
+# - "stress" S is lexical stress. Every root has one, so a compound has two, and only the last is
+#   printed. A suffix with stress of its own also has one.
+# - "domain" d starts a word, with its prefixes, and also starts every suffix. The roots of a compound
+#   share one domain. That is the sources' description of suffixes turned into a tier, so the model
+#   assumes that suffixes are separate and does not explain it.
+# Gaps:
+# - A form that nasalises somewhere and is blocked elsewhere is "applies", with a note.
+# - Some suffixes change form after a nasal root (pe ~ me, kuéra ~ nguéra). That goes rightward and
+#   depends on the suffix (Russell 2025), so it is not modelled. Two such forms are listed.
+# - Harmony is entered as if it had no exceptions. Estigarribia (p. 42) says it is not heard more than
+#   three syllables from its trigger, and Russell 2025 reports that it varies.
+
+[language]
+name = "Paraguayan Guarani"
+family = "Tupian"
+slot = "syllable"
+surface = "nasal"
+source = "Cabrera Sanchez 2023, UCLA MA thesis, https://escholarship.org/uc/item/75s541nd (CS23, printed page); Estigarribia 2020, A Grammar of Paraguayan Guarani, UCL Press, https://discovery.ucl.ac.uk/10107709/1/A-Grammar-of-Paraguayan-Guarani.pdf (E20, book page)"
+read = "CS23 pp. 3-42 for the entered examples, E20 pp. 39-44, 2026-12-23"
+
+[language.tiers]
+nasal = ["N"]
+onset = ["M"]
+stress = ["S"]
+domain = ["d"]
+
+[[form]]
+id = "CS23-14a"
+page = 14
+gloss = "I eat"
+printed = "a-karu -> a.ka.ˈɾu"
+nasal = ". . ."
+onset = ". . ."
+stress = ". . S"
+domain = "d - -"
+out = ". . ."
+kind = "control"
+
+[[form]]
+id = "CS23-14b"
+page = 14
+gloss = "I help"
+printed = "ai-pytyvõ -> ãĩ.pɨ̃.tɨ̃.ˈʋ̃õ"
+nasal = ". . . N"
+onset = ". . . ."
+stress = ". . . S"
+domain = "d - - -"
+out = "N N N N"
+kind = "applies"
+
+[[form]]
+id = "CS23-14c"
+page = 14
+gloss = "I cook"
+printed = "a-kosina -> ã.kõ.sĩ.ˈnã"
+nasal = ". . . N"
+onset = ". . . M"
+stress = ". . . S"
+domain = "d - - -"
+out = "N N N N"
+kind = "applies"
+
+[[form]]
+id = "CS23-15a"
+page = 14
+gloss = "y'all are tall"
+printed = "pende-yvate -> pẽ.nde.ɨ.ʋa.ˈte"
+nasal = ". . . . ."
+onset = ". M . . ."
+stress = ". . . . S"
+domain = "d - - - -"
+out = "N . . . ."
+kind = "applies"
+
+[[form]]
+id = "CS23-15b"
+page = 14
+gloss = "they call y'all"
+printed = "pene-r-enói -> pẽ.nẽ.ɾ̃ẽ.ˈnõĩ"
+nasal = ". . . N"
+onset = ". M . M"
+stress = ". . . S"
+domain = "d - - -"
+out = "N N N N"
+kind = "applies"
+
+[[form]]
+id = "CS23-16a"
+page = 14
+gloss = "I boil (water)"
+printed = "a-mbo-pupu -> ã.mbo.pu.ˈpu"
+nasal = ". . . ."
+onset = ". M . ."
+stress = ". . . S"
+domain = "d - - -"
+out = "N . . ."
+kind = "applies"
+
+[[form]]
+id = "CS23-16b"
+page = 14
+gloss = "I made (someone) tired"
+printed = "a-mo-kane'õ -> ã.mõ.kã.nẽ.ˈʔõ"
+nasal = ". . . . N"
+onset = ". M . M ."
+stress = ". . . . S"
+domain = "d - - - -"
+out = "N N N N N"
+kind = "applies"
+
+[[form]]
+id = "CS23-17a"
+page = 15
+gloss = "position"
+printed = "mbo'a -> mbo.ˈʔa"
+nasal = ". ."
+onset = "M ."
+stress = ". S"
+domain = "d -"
+out = ". ."
+kind = "control"
+
+[[form]]
+id = "CS23-17b"
+page = 15
+gloss = "almost"
+printed = "mo'ã -> mõ.ˈʔã"
+nasal = ". N"
+onset = "M ."
+stress = ". S"
+domain = "d -"
+out = "N N"
+kind = "applies"
+
+[[form]]
+id = "CS23-18a"
+page = 15
+gloss = "radiant"
+printed = "mimbi -> mĩ.ˈmbi"
+nasal = ". ."
+onset = "M M"
+stress = ". S"
+domain = "d -"
+out = "N ."
+kind = "applies"
+
+[[form]]
+id = "CS23-18b"
+page = 15
+gloss = "tiny"
+printed = "mimi -> mĩ.ˈmĩ"
+nasal = ". N"
+onset = "M M"
+stress = ". S"
+domain = "d -"
+out = "N N"
+kind = "applies"
+
+[[form]]
+id = "CS23-20a"
+page = 15
+gloss = "he is tall"
+printed = "ij-yvate -> i.ʤɨ.ʋa.ˈte"
+nasal = ". . . ."
+onset = ". . . ."
+stress = ". . . S"
+domain = "d - - -"
+out = ". . . ."
+kind = "control"
+
+[[form]]
+id = "CS23-20b"
+page = 15
+gloss = "he is smart"
+printed = "iñ-akã-porã -> ĩ.ɲã.kã.põ.ˈɾ̃ã"
+nasal = ". . N . N"
+onset = ". . . . ."
+stress = ". . S . S"
+domain = "d - - - -"
+out = "N N N N N"
+kind = "applies"
+note = "A compound, so akã has its own stress. It is nasal and does not block."
+
+[[form]]
+id = "CS23-21a"
+page = 15
+gloss = "they love each other"
+printed = "o-jo-h-ayhu -> o.ʤo.hai.ˈhu"
+nasal = ". . . ."
+onset = ". . . ."
+stress = ". . . S"
+domain = "d - - -"
+out = ". . . ."
+kind = "control"
+
+[[form]]
+id = "CS23-21b"
+page = 15
+gloss = "they call each other"
+printed = "o-ño-h-enói -> õ.ɲõ.hẽ.ˈnõĩ"
+nasal = ". . . N"
+onset = ". . . M"
+stress = ". . . S"
+domain = "d - - -"
+out = "N N N N"
+kind = "applies"
+
+[[form]]
+id = "CS23-22a"
+page = 16
+gloss = "remove"
+printed = "jara -> ʤa.ˈɾa"
+nasal = ". ."
+onset = ". ."
+stress = ". S"
+domain = "d -"
+out = ". ."
+kind = "control"
+
+[[form]]
+id = "CS23-22b"
+page = 16
+gloss = "herb"
+printed = "ñana -> ɲã.ˈnã"
+nasal = ". N"
+onset = ". M"
+stress = ". S"
+domain = "d -"
+out = "N N"
+kind = "applies"
+
+[[form]]
+id = "CS23-23a"
+page = 16
+gloss = "during"
+printed = "aja -> a.ˈʤa"
+nasal = ". ."
+onset = ". ."
+stress = ". S"
+domain = "d -"
+out = ". ."
+kind = "control"
+
+[[form]]
+id = "CS23-23b"
+page = 16
+gloss = "evil"
+printed = "aña -> ã.ˈɲã"
+nasal = ". N"
+onset = ". ."
+stress = ". S"
+domain = "d -"
+out = "N N"
+kind = "applies"
+
+[[form]]
+id = "CS23-24a"
+page = 16
+gloss = "I didn't bore him"
+printed = "n-a-mo-ngaigue-i -> nã.mõ.ŋgai.ˈɰwei"
+nasal = ". . . ."
+onset = "M M M ."
+stress = ". . . S"
+domain = "d - - -"
+out = "N N . ."
+kind = "applies"
+note = "An exceptional causative: the source takes the vowel of mo- to be nasal in the input, and that to be why ng appears. Here the vowel is oral in the input and ng is entered as printed, which gives the same output."
+
+[[form]]
+id = "CS23-25a"
+page = 17
+gloss = "we don't love each other"
+printed = "ñande nda-ja-jo-h-ayhú-i -> ɲã.ˈnde nda.ʤa.ʤo.hai.ˈhui"
+nasal = ". . . . . . ."
+onset = ". M M . . . ."
+stress = ". S . . . . S"
+domain = "d - d - - - -"
+out = "N . . . . . ."
+kind = "applies"
+note = "Two words."
+
+[[form]]
+id = "CS23-25b"
+page = 17
+gloss = "we don't help each other"
+printed = "ñande n-a-ño-pytyvõ-i -> ɲã.ˈnde nã.ɲã.ɲõ.pɨ̃.tɨ̃.ˈʋ̃õĩ"
+nasal = ". . . . . . . N"
+onset = ". M M . . . . ."
+stress = ". S . . . . . S"
+domain = "d - d - - - - -"
+out = "N . N N N N N N"
+kind = "applies"
+note = "Two words. Blocked at the stressed oral nde, which is also the end of a word."
+
+[[form]]
+id = "CS23-26a"
+page = 17
+gloss = "wheat"
+printed = "avati-mirĩ -> a.ʋa.ti.mĩ.ˈɾ̃ĩ"
+nasal = ". . . . N"
+onset = ". . . M ."
+stress = ". . S . S"
+domain = "d - - - -"
+out = ". . . N N"
+kind = "applies"
+note = "A compound: spread stops at the stressed oral ti of avati."
+
+[[form]]
+id = "CS23-26b"
+page = 17
+gloss = "twins"
+printed = "memby-kõi -> mẽ.mbɨ.ˈkõĩ"
+nasal = ". . N"
+onset = "M M ."
+stress = ". S S"
+domain = "d - -"
+out = "N . N"
+kind = "applies"
+note = "A compound: kõi does not nasalise the stressed oral mby. The first syllable is nasal because of mb."
+
+[[form]]
+id = "CS23-43a"
+page = 30
+gloss = "I don't help"
+printed = "n-ai-pytyvõ -> nãĩ.pɨ̃.tɨ̃.ˈʋ̃õ"
+nasal = ". . . N"
+onset = "M . . ."
+stress = ". . . S"
+domain = "d - - -"
+out = "N N N N"
+kind = "applies"
+
+[[form]]
+id = "CS23-43b"
+page = 30
+gloss = "I don't want to help"
+printed = "n-ai-pytyvõ-sé-i -> nãĩ.pɨ̃.tɨ̃.ʋ̃õ.ˈsei"
+nasal = ". . . N ."
+onset = "M . . . ."
+stress = ". . . S S"
+domain = "d - - - d"
+out = "N N N N ."
+kind = "applies"
+
+[[form]]
+id = "CS23-45a"
+page = 31
+gloss = "deafness"
+printed = "h-endu-'ỹ -> hẽ.ndu.ˈʔɨ̃"
+nasal = ". . N"
+onset = ". M ."
+stress = ". S S"
+domain = "d - d"
+out = "N . N"
+kind = "applies"
+note = "The suffix does not nasalise ndu."
+
+[[form]]
+id = "CS23-45b"
+page = 31
+gloss = "if it happens"
+printed = "o-jehu-rõ -> o.ʤe.hu.ˈɾ̃õ"
+nasal = ". . . N"
+onset = ". . . ."
+stress = ". . S S"
+domain = "d - - d"
+out = ". . . N"
+kind = "blocked"
+
+[[form]]
+id = "CS23-47a"
+page = 33
+gloss = "I already work"
+printed = "a-japo-ma -> a.ʤa.ˈpo.mã"
+nasal = ". . . N"
+onset = ". . . M"
+stress = ". . S ."
+domain = "d - - d"
+out = ". . . N"
+kind = "blocked"
+
+[[form]]
+id = "CS23-47b"
+page = 33
+gloss = "he finished talking"
+printed = "o-ñe'ẽ-mba -> õ.ɲẽ.ʔẽ.ˈmba"
+nasal = ". . N ."
+onset = ". . . M"
+stress = ". . S S"
+domain = "d - - d"
+out = "N N N ."
+kind = "applies"
+note = "-mba is the form that -pa takes after a nasal root. It is entered as printed."
+
+[[form]]
+id = "CS23-48a"
+page = 33
+gloss = "please come"
+printed = "e-ju-na -> e.ˈʤu.nã"
+nasal = ". . N"
+onset = ". . M"
+stress = ". S ."
+domain = "d - d"
+out = ". . N"
+kind = "blocked"
+
+[[form]]
+id = "CS23-48b"
+page = 33
+gloss = "I will help"
+printed = "ai-pytyvõ-ta -> ãĩ.pɨ̃.tɨ̃.ˈʋ̃õ.ta"
+nasal = ". . . N ."
+onset = ". . . . ."
+stress = ". . . S ."
+domain = "d - - - d"
+out = "N N N N ."
+kind = "applies"
+
+[[form]]
+id = "CS23-50a"
+page = 34
+gloss = "I will already work"
+printed = "a-japo-ta-ma -> a.ʤa.ˈpo.ta.mã"
+nasal = ". . . . N"
+onset = ". . . . M"
+stress = ". . S . ."
+domain = "d - - d d"
+out = ". . . . N"
+kind = "blocked"
+note = "ta has no stress, so only the start of the next suffix can stop the spread."
+
+[[form]]
+id = "CS23-50b"
+page = 34
+gloss = "for my mother"
+printed = "che-sy-pe-g̃uarã -> ʃe.sɨ.pe.ɰ̃w̃ã.ˈɾ̃ã"
+nasal = ". . . . N"
+onset = ". . . . ."
+stress = ". S . . S"
+domain = "d - d d -"
+out = ". . . N N"
+kind = "applies"
+note = "Spread inside a suffix. pe has no stress."
+
+[[form]]
+id = "CS23-52b"
+page = 35
+gloss = "I won't be able to"
+printed = "nd-a-ikatu-mo'ã-i -> ndai.ka.tu.mõ.ˈʔãĩ"
+nasal = ". . . . N"
+onset = "M . . M ."
+stress = ". . S . S"
+domain = "d - - d -"
+out = ". . . N N"
+kind = "applies"
+note = "Spread inside a suffix."
+
+[[form]]
+id = "CS23-58a"
+page = 42
+gloss = "our house"
+printed = "ñande-r-óga -> ɲã.nde.ˈɾo.ɰa"
+nasal = ". . . ."
+onset = ". M . ."
+stress = ". . S ."
+domain = "d - - -"
+out = "N . . ."
+kind = "applies"
+
+[[form]]
+id = "CS23-58b"
+page = 42
+gloss = "our daughter"
+printed = "ñane-memby -> ɲã.nẽ.mẽ.ˈmbɨ"
+nasal = ". . . ."
+onset = ". M M M"
+stress = ". . . S"
+domain = "d - - -"
+out = "N N N ."
+kind = "applies"
+
+[[form]]
+id = "CS23-58c"
+page = 42
+gloss = "our coconut"
+printed = "ñane-mbokaja -> ɲã.nẽ.mbo.ka.ˈʤa"
+nasal = ". . . . ."
+onset = ". M M . ."
+stress = ". . . . S"
+domain = "d - - - -"
+out = "N N . . ."
+kind = "applies"
+note = "The trigger mbo has no stress."
+
+[[form]]
+id = "E20-41a"
+page = 41
+gloss = "I don't eat"
+printed = "ⁿda.ka.ˈɾuj"
+nasal = ". . ."
+onset = "M . ."
+stress = ". . S"
+domain = "d - -"
+out = ". . ."
+kind = "control"
+
+[[form]]
+id = "E20-41b"
+page = 41
+gloss = "I don't go out"
+printed = "nã.ˈsẽj̃"
+nasal = ". N"
+onset = "M ."
+stress = ". S"
+domain = "d -"
+out = "N N"
+kind = "applies"
+
+[[form]]
+id = "E20-41c"
+page = 41
+gloss = "I don't know"
+printed = "ⁿdaj.kwa.ˈaj"
+nasal = ". . ."
+onset = "M . ."
+stress = ". . S"
+domain = "d - -"
+out = ". . ."
+kind = "control"
+
+[[form]]
+id = "E20-41d"
+page = 41
+gloss = "I don't steal"
+printed = "nã.mõ.ˈndaj"
+nasal = ". . ."
+onset = "M M M"
+stress = ". . S"
+domain = "d - -"
+out = "N N ."
+kind = "applies"
+
+[[form]]
+id = "E20-41e"
+page = 41
+gloss = "it is known"
+printed = "o.ɟe.kwa.ˈa"
+nasal = ". . . ."
+onset = ". . . ."
+stress = ". . . S"
+domain = "d - - -"
+out = ". . . ."
+kind = "control"
+
+[[form]]
+id = "E20-41f"
+page = 41
+gloss = "is punished"
+printed = "õ.ɲẽ.nũ.ˈpã"
+nasal = ". . . N"
+onset = ". . M ."
+stress = ". . . S"
+domain = "d - - -"
+out = "N N N N"
+kind = "applies"
+
+[[form]]
+id = "E20-41g"
+page = 41
+gloss = "let's eat"
+printed = "ɟa.ˈʔu"
+nasal = ". ."
+onset = ". ."
+stress = ". S"
+domain = "d -"
+out = ". ."
+kind = "control"
+
+[[form]]
+id = "E20-41h"
+page = 41
+gloss = "let's cut"
+printed = "ɲã.kɨ̃.ˈtɨ̃"
+nasal = ". . N"
+onset = ". . ."
+stress = ". . S"
+domain = "d - -"
+out = "N N N"
+kind = "applies"
+
+[[form]]
+id = "E20-41i"
+page = 41
+gloss = "your meat"
+printed = "nde.so.ˈʔo"
+nasal = ". . ."
+onset = "M . ."
+stress = ". . S"
+domain = "d - -"
+out = ". . ."
+kind = "control"
+
+[[form]]
+id = "E20-41j"
+page = 41
+gloss = "your pineapple"
+printed = "nẽ.ã.nã.ˈnã"
+nasal = ". . . N"
+onset = "M . M M"
+stress = ". . . S"
+domain = "d - - -"
+out = "N N N N"
+kind = "applies"
+
+[[form]]
+id = "E20-41k"
+page = 41
+gloss = "in your rooms"
+printed = "pẽ.nde.ko.ˈtɨ̃.pe"
+nasal = ". . . . ."
+onset = ". M . . ."
+stress = ". . . S ."
+domain = "d - - - d"
+out = "N . . . ."
+kind = "applies"
+note = "The transcription has a tilde on tɨ. We take it as a misprint: the spelling is pendekotýpe, with the mark of an oral vowel, and nde and -pe are oral forms."
+
+[[form]]
+id = "E20-41l"
+page = 41
+gloss = "in your heads"
+printed = "pẽ.nẽ.ã.ˈkã.mẽ"
+kind = "applies"
+needs = ["suffix-specific allomorphy"]
+note = "The suffix has a nasal form after a nasal root."
+
+[[form]]
+id = "E20-42a"
+page = 42
+gloss = "we go"
+printed = "ɟa.ˈha"
+nasal = ". ."
+onset = ". ."
+stress = ". S"
+domain = "d -"
+out = ". ."
+kind = "control"
+
+[[form]]
+id = "E20-42b"
+page = 42
+gloss = "we arrive"
+printed = "ɲã.ŋwã.ˈhẽ"
+nasal = ". . N"
+onset = ". . ."
+stress = ". . S"
+domain = "d - -"
+out = "N N N"
+kind = "applies"
+
+[[form]]
+id = "E20-42c"
+page = 42
+gloss = "children"
+printed = "mitãnguéra"
+kind = "applies"
+needs = ["suffix-specific allomorphy"]
+note = "The suffix has a nasal form after a nasal root."
+
+[[form]]
+id = "E20-43a"
+page = 43
+gloss = "your children"
+printed = "nẽ.mẽ.mbɨ.ˈkwe.ɾa"
+nasal = ". . . . ."
+onset = "M M M . ."
+stress = ". . S S ."
+domain = "d - - d -"
+out = "N N . . ."
+kind = "applies"
+
+[[form]]
+id = "E20-43b"
+page = 43
+gloss = "we fool ourselves"
+printed = "ɲã.ɲẽ.mbo.ta.ˈʋɨ"
+nasal = ". . . . ."
+onset = ". . M . ."
+stress = ". . . . S"
+domain = "d - - - -"
+out = "N N . . ."
+kind = "applies"
+
+[[form]]
+id = "E20-43c"
+page = 43
+gloss = "feed"
+printed = "mõ.ŋga.ˈɾu"
+nasal = ". . ."
+onset = "M M ."
+stress = ". . S"
+domain = "d - -"
+out = "N . ."
+kind = "applies"
+note = "From karu 'eat'. The source calls the change of k to ŋg exceptional. It is entered as printed."
+
+[[form]]
+id = "E20-43d"
+page = 43
+gloss = "my little daughter"
+printed = "ʃe.ɾa.ɟɨ.ˈmĩ"
+nasal = ". . . N"
+onset = ". . . M"
+stress = ". . S S"
+domain = "d - - d"
+out = ". . . N"
+kind = "blocked"
+note = "The source rules out *cherañymi."
+
+[[form]]
+id = "E20-44a"
+page = 44
+gloss = "only her child"
+printed = "ĩ.mẽ.ˈmbɨ.nte"
+nasal = ". . . ."
+onset = ". M M M"
+stress = ". . S ."
+domain = "d - - d"
+out = "N N . ."
+kind = "applies"
+note = "The source rules out *imemýnte: nt does not nasalise mby."
+
+[[form]]
+id = "E20-44b"
+page = 44
+gloss = "I already feel it"
+printed = "ã.ɲã.ˈndu.mã"
+nasal = ". . . N"
+onset = ". . M M"
+stress = ". . S ."
+domain = "d - - d"
+out = "N N . N"
+kind = "applies"
+note = "The source rules out *añanúma."
+
+[[form]]
+id = "E20-44c"
+page = 44
+gloss = "please do listen"
+printed = "ẽ.hẽ.ˈndu.ke.nã"
+nasal = ". . . . N"
+onset = ". . M . M"
+stress = ". . S . ."
+domain = "d - - d d"
+out = "N N . . N"
+kind = "applies"
+note = "ke has no stress and stays oral."
+
+[[form]]
+id = "E20-44d"
+page = 44
+gloss = "we get along"
+printed = "ɟaj.ko.põ.ˈɾ̃ã"
+nasal = ". . . N"
+onset = ". . . ."
+stress = ". S . S"
+domain = "d - - -"
+out = ". . N N"
+kind = "applies"
+note = "A compound of iko and porã. The source rules out *ñaikoporã."

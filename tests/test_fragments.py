@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from itertools import product
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools"), str(ROOT)]
@@ -14,6 +15,7 @@ import evidence  # noqa: E402
 from checker import graphs  # noqa: E402
 from fsot import closure, hg, ot  # noqa: E402
 from fsot.fragments import (  # noqa: E402
+    EDGE,
     Fragment,
     FragmentGrammar,
     banned_fragments,
@@ -24,10 +26,11 @@ from fsot.fragments import (  # noqa: E402
     per_slot,
     primitives,
 )
-from fsot.models import Analysis, _bemba, _tsonga, models  # noqa: E402
+from fsot.models import Analysis, _bemba, _guarani, _tsonga, models  # noqa: E402
 
 BADE = ROOT / "evidence" / "western-bade" / "forms.toml"
 TRIQUI = ROOT / "evidence" / "itunyoso-triqui" / "forms.toml"
+GUARANI = ROOT / "evidence" / "paraguayan-guarani" / "forms.toml"
 BEMBA = ROOT / "evidence" / "copperbelt-bemba" / "forms.toml"
 TSONGA = ROOT / "evidence" / "tsonga" / "forms.toml"
 FUZHOU = ROOT / "evidence" / "fuzhou-min" / "forms.toml"
@@ -527,6 +530,100 @@ class Bemba(unittest.TestCase):
         self.assertNotEqual(x["out"], y["out"])
 
 
+class Guarani(unittest.TestCase):
+    TIERS = ("nasal", "onset", "stress", "domain")
+    MODELS = {"any-target": False, "unstressed-target": True}
+
+    def setUp(self):
+        _, forms = evidence.load(GUARANI)
+        self.forms = [f for f in forms if "fragment" in f]
+        self.analyses = models()["paraguayan-guarani"]
+
+    def compare(self, form):
+        for name, unstressed_only in self.MODELS.items():
+            table = graphs.guarani_table(form, unstressed_only)
+            mine = self.analyses[name].grammar.contenders(Fragment.parse({t: form[t] for t in self.TIERS}))
+            self.assertEqual(set(mine), graphs.winners(table))
+            for p, outs in mine.items():
+                self.assertEqual({tuple(c or "." for c in y.labels("nasal")) for y in outs}, table[p])
+
+    def test_every_form_matches_enumeration(self):
+        for f in self.forms:
+            with self.subTest(f["id"]):
+                self.compare(f)
+
+    def test_random_inputs_match_enumeration(self):
+        rng = random.Random(7)
+        for _ in range(60):
+            rows = {t: [] for t in self.TIERS}
+            for k in range(rng.randint(1, 7)):
+                held = k and rows["nasal"][-1] != "."
+                rows["nasal"].append(rng.choice([".", ".", "N"] + ["-"] * bool(held)))
+                rows["onset"].append(rng.choice([".", ".", "M"]))
+                rows["stress"].append(rng.choice([".", ".", "S"]))
+                rows["domain"].append("d" if k == 0 or rng.random() < 0.25 else "-")
+            self.compare({t: " ".join(row) for t, row in rows.items()})
+
+    def test_listed_ranking_wins_by_enumeration(self):
+        for name, unstressed_only in self.MODELS.items():
+            analysis = self.analyses[name]
+            self.assertEqual(analysis.ranking, analysis.grammar.grammar.names)
+            wrong = set()
+            for f in self.forms:
+                table = graphs.guarani_table(f, unstressed_only)
+                if table[min(table)] != {tuple(f["out"].split())}:
+                    wrong.add(f["id"])
+            self.assertEqual(wrong, analysis.misses)
+
+    def test_no_ranking_fits_without_any_one_constraint(self):
+        def fits(grammar):
+            table = evidence.comparisons(Analysis("", grammar, grammar.grammar.names), self.forms, "nasal")
+            return evidence.rankable(list(table.values()))
+
+        self.assertTrue(fits(_guarani(True)))
+        for name in self.analyses["unstressed-target"].ranking:
+            self.assertFalse(fits(_guarani(True, without=(name,))), name)
+
+    def test_partial_spread_is_never_optimal_if_stressed_syllables_count(self):
+        # Another output is at least as good on every constraint, so no ranking or weights give E20-44d.
+        f = next(f for f in self.forms if f["id"] == "E20-44d")
+        table = graphs.guarani_table(f, unstressed_only=False)
+        attested = next(p for p, outs in table.items() if tuple(f["out"].split()) in outs)
+        self.assertTrue(any(q != attested and all(a <= b for a, b in zip(q, attested)) for q in table))
+
+    def test_unstressed_nasals_give_majority_rule(self):
+        # b oral slots, then n nasal ones, no stress: the ranking changes whichever are fewer. So the
+        # ranked map is not finite-state on all inputs (the argument of C-001).
+        analysis = self.analyses["unstressed-target"]
+        score = ot(analysis.grammar.grammar, *analysis.ranking)
+        for k in range(2, 8):
+            for b in range(1, k):
+                n = k - b
+                rows = {"nasal": "." * b + "N" * n, "onset": "." * k, "stress": "." * k, "domain": "d" + "-" * (k - 1)}
+                form = {t: " ".join(row) for t, row in rows.items()}
+                want = ({("N",) * k} if n >= b else set()) | ({(".",) * k} if n <= b else set())
+                table = graphs.guarani_table(form, unstressed_only=True)
+                self.assertEqual(table[min(table)], want)
+                _, outs = analysis.grammar.optimum(Fragment.parse(form), score)
+                self.assertEqual({tuple(c or "." for c in y.labels("nasal")) for y in outs}, want)
+
+    def test_stress_and_domains_are_both_needed(self):
+        # Without the row, the listed ranking lets nasality through somewhere it is attested to stop.
+        analysis = self.analyses["unstressed-target"]
+        score = ot(analysis.grammar.grammar, *analysis.ranking)
+        # In E20-44d only stress stops the spread, in CS23-50a only the start of a suffix.
+        changes = {
+            "E20-44d": {"stress": ". . . S"},
+            "CS23-50a": {"domain": "d - - - -"},
+        }
+        for i, change in changes.items():
+            f = next(f for f in self.forms if f["id"] == i)
+            for rows, same in ((f, True), (f | change, False)):
+                x = Fragment.parse({t: rows[t] for t in self.TIERS})
+                outs = {y.labels("nasal") for y in analysis.grammar.optimum(x, score)[1]}
+                self.assertEqual(outs == {f["target"]}, same, i)
+
+
 class RankedCertificate(unittest.TestCase):
     """C-006. The cap-1 machine and majority rule are controls that must be rejected."""
 
@@ -559,6 +656,33 @@ class RankedCertificate(unittest.TestCase):
             self.assertEqual(not failures, exact)
             if exact:
                 self.assertEqual((len(maps), size), (131, 150))
+
+    def test_guarani_passes_on_restricted_inputs_only(self):
+        """An input nasal must be stressed or start a domain, as in every form we have."""
+        sys.path.insert(0, str(ROOT / "claims/C-007-bemba-ranked"))
+        self.addCleanup(sys.path.remove, str(ROOT / "claims/C-007-bemba-ranked"))
+        import certificate
+
+        fg = _guarani(True)
+        self.assertEqual(fg.grammar.names, models()["paraguayan-guarani"]["unstressed-target"].ranking)
+        nasal, stress, domain = (list(fg.tiers).index(t) for t in ("nasal", "stress", "domain"))
+
+        def allowed(a):
+            if a == EDGE:
+                return True
+            m = [marks(p) for p in fg.decode[a]]
+            return not m[nasal] or bool(m[stress]) or bool(m[domain] and m[domain][0][1])
+
+        legal = certificate.legal(fg)
+        some = SimpleNamespace(
+            names=legal.names,
+            inputs=legal.inputs,
+            arcs=[{a: ways for a, ways in row.items() if allowed(a)} for row in legal.arcs],
+        )
+        for grammar, exact in ((some, True), (legal, False)):
+            maps, delta = certificate.build(grammar, 2)
+            *_, failures = certificate.check(grammar, maps, delta)
+            self.assertEqual(not failures, exact)
 
 
 class Runner(unittest.TestCase):
@@ -611,6 +735,16 @@ class FiniteState(unittest.TestCase):
         for weights in ((7, 6, 5, 4, 3, 2, 1), (64, 32, 16, 8, 4, 2, 1)):
             score = hg(a.grammar.grammar, **dict(zip(a.ranking, weights)))
             self.assertTrue(closure(a.grammar.grammar, score, 5000).closed)
+
+    def test_guarani_with_weights_closes_and_fits(self):
+        a = models()["paraguayan-guarani"]["unstressed-target"]
+        score = hg(a.grammar.grammar, **dict(zip(a.ranking, (27, 9, 3, 1))))
+        self.assertTrue(closure(a.grammar.grammar, score, 5000).closed)
+        _, forms = evidence.load(GUARANI)
+        for f in forms:
+            if "fragment" in f:
+                outs = a.grammar.optimum(f["fragment"], score)[1]
+                self.assertEqual({y.labels("nasal") for y in outs}, {f["target"]}, f["id"])
 
 
 if __name__ == "__main__":
