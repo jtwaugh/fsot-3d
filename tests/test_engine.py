@@ -38,6 +38,14 @@ class Contenders(unittest.TestCase):
             )
             self.assertIn("A" + chain + "A", contenders(g, "AA")[n, 0])
 
+    def test_counts_are_not_capped(self):
+        # With counts capped at n, A...A and B...B tie on hi and lo wrongly decides (SPEC 3).
+        g = Grammar(("hi", "lo"), {("X", "A"): {"hi": 1, "lo": 1}, ("X", "B"): {"hi": 2}}, {})
+        for n in range(1, 16):
+            w, a, b = "X" * n, "A" * n, "B" * n
+            self.assertEqual(contenders(g, w), {(n, n): {a}, (2 * n, 0): {b}})
+            self.assertEqual(optimum(g, w, ot(g, "hi", "lo")), ((n, n), {a}))
+
     def test_tone_with_inviolable_shapes(self):
         g = kinyarwanda()
         marked = {"pfl": brute.count("H<", "M<"), "ar": brute.count("LH", "L.H", "L#H")}

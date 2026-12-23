@@ -24,6 +24,8 @@ The bound is on the machine used for one input. It says nothing about the size o
 
 A profile that loses under every ranking among prefixes ending in the same state also loses after any shared continuation, so dropping it early is safe.
 
+**Violation counts are never capped.** The step above needs addition to preserve the order, and a cap breaks that. The 2018 thesis caps every count at some n (Definition 3.16, the "localized violation semiring"), but with two or more ranked constraints that is not a semiring: addition does not distribute over the minimum. With cap 10 and the first constraint ranked higher, (9, 5) beats (10, 0); add (1, 0) to both and they become (10, 5) and (10, 0), so the order flips. Uncapped profiles do form a semiring. Section 4 relies on the same fact. Relative costs, as in section 5 and C-006, are a different matter: a cap there needs its own proof.
+
 ## 4. One grammar
 
 `optimum(g, word, score)` returns the best score and all outputs that reach it. `ot(g, ...)` scores by a total ranking (lexicographic), `hg(g, ...)` by positive integer weights (sum).
