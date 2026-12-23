@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .fragments import Fragment, FragmentGrammar, banned_fragments, correspondence, per_slot
+from .fragments import Fragment, FragmentGrammar, banned_fragments, banned_on_tier, correspondence, per_slot
 
 
 @dataclass(frozen=True)
@@ -92,6 +92,38 @@ def _triqui(without=()):
 _TRIQUI = ("realize", "no_4_outside_foot", "spread_1", "no_rise", "few", "ident", "default", "no_3")
 
 
+def _tsonga(without=()):
+    """Slots are syllables. A cell of the tone tier is a tuple of marks, so H/L is a falling tone."""
+
+    def labels(cell):
+        return {label for label, _ in cell}
+
+    def new(cell):
+        return {label for label, starts in cell if starts}
+
+    # An L with no H on its slot, and any slot after it. The last slot is never counted.
+    nexts = ("H", "-", "L", "H/L", "L/H", "-/H")
+    lone = [{"tone": f"{first} {then}"} for first in ("L", "-L") for then in nexts]
+    constraints = {
+        # An element starts only on a slot that had its label in the input, so tones spread rightward only.
+        "anchor": per_slot(lambda i, o: len(new(o["tone"]) - labels(i["tone"]))),
+        # Two input elements are not fused into one.
+        "no_fusion": per_slot(lambda i, o: len(new(i["tone"]) & labels(o["tone"]) - new(o["tone"]))),
+        "ocp": banned_on_tier("tone", "HH"),
+        # H does not run on through a depressor onset. An H that starts there is not affected.
+        "no_H_through_depressor": per_slot(lambda i, o: int(o["laryngeal"] is not None and ("H", False) in o["tone"])),
+        "spread": banned_fragments(*(Fragment.parse(f, ["tone"]) for f in lone)),
+        "no_contour": per_slot(lambda i, o: int(len(o["tone"]) == 2)),
+        "ident": per_slot(lambda i, o: len(labels(i["tone"]) - labels(o["tone"]))),
+    }
+    constraints = {n: c for n, c in constraints.items() if n not in without}
+    tiers = {"tone": ["H", "L"], "laryngeal": [None, "V", "B", "A"]}
+    return FragmentGrammar(tiers, {"tone": ["H", "L"]}, constraints, contours=("tone",))
+
+
+_TSONGA = ("anchor", "no_fusion", "ocp", "no_H_through_depressor", "spread", "no_contour", "ident")
+
+
 def models():
     """{evidence folder: {analysis name: Analysis}}"""
     return {
@@ -113,6 +145,14 @@ def models():
                 "Built here from DiCanio's description, not a published ranking",
                 _triqui(),
                 _TRIQUI,
+            )
+        },
+        "tsonga": {
+            "depressor": Analysis(
+                "H spreads right to the second-to-last syllable unless it would run through a depressor onset. "
+                "A simplified relative of Lee's (2009) analysis, not a copy of it",
+                _tsonga(),
+                _TSONGA,
             )
         },
     }

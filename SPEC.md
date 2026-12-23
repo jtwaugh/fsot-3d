@@ -37,7 +37,7 @@ Pruning makes this useful. For states p and q, let `bound[p, q]` be the most any
 When a score is a single number, as in HG, `closure` runs the same search on plain integers, and `bound` is computed on them too. This is only a faster path: it must return exactly what the general path returns, and the tests compare the two. The two share the grammar and the reasoning behind the bounds, so this does not count as a second implementation.
 
 - `closed = True` is a certificate for that grammar. It has one implementation so far.
-- `closed = False` only means the cap was reached. It is not a proof that the map is not finite-state.
+- `closed = False` only means the cap was reached. It is not a proof that the map is not finite-state. The ranked Tsonga grammar never closes in practice, yet it is finite-state: C-006 certifies it another way, outside the engine.
 
 The number of vectors can be exponential in the size of the product, and for some grammars so is every transducer for the map (C-004). So a grammar that is finite-state can still hit the cap, and raising the cap may not be practical.
 
@@ -72,9 +72,31 @@ So links on a tier cannot cross. A single shared timeline is needed because chec
 - `banned_on_tier(tier, *patterns)`: one violation per run of labels that are consecutive on the tier, however many slots lie between or beneath them. This is local on the tier but not in the string code.
 - `correspondence(start, step, sees)`: a finite-state machine that reads the output together with a summary `sees(i)` of the input slot. It is needed when an output is judged against input material that may have moved, as in "each input tone must still be present somewhere". The summary becomes part of the output symbol. This is exact because every output slot stands on exactly one input slot, but it multiplies the alphabet by the number of summaries, so `sees` should keep as little as possible.
 
-**Not modelled yet:** floating elements, two elements of one tier on one slot (contours), slot insertion and loss, links between tiers.
+**Not modelled yet:** floating elements, more than two elements of one tier on one slot, slot insertion and loss, links between tiers.
 
 **What is and is not new.** Fragments that merge when joined, and string codes for non-crossing graphs, are published (`lit/novelty.md`). With only `per_slot` and `banned_fragments` this is the string engine with a better alphabet. What may be new is `banned_on_tier`: C-005 (reviewed) says that HG stays finite-state with it. Section 5 does not prune fragment grammars, so `closure` often hits its cap on them even when the map is finite-state.
+
+### Contours
+
+A grammar may name some tiers as contour tiers. On every other tier nothing changes, and with no contour tiers this is version 1. An input must name the same contour tiers as the grammar.
+
+**Well formed.** A slot has at most two elements on a contour tier, in order, and their labels differ. The other two conditions stay. So only the first of the two can continue from the left, only the second can continue to the right, and links still cannot cross.
+
+**Notation.** `/` separates the two elements in a cell. `H/L` starts both. `-/L` ends the element from the left here and starts L. `-H/L` in the first cell is the same with an open H. `H -/L H` is one H on slots 1 and 2, an L on slot 2, and another H on slot 3.
+
+**Join and primitives.** An open element of B merges with the *last* element on A's last slot, under the same conditions as before. The state in `forbidden` is still one label per tier: the last one on the slot. Every fragment is still the join of exactly one sequence of primitives.
+
+**Constraints.**
+
+- `per_slot` and `correspondence` receive a contour tier's cell as a tuple of zero, one or two `(label, starts)` pairs in order.
+- `banned_fragments` compares whole cells, so `H` does not match `H/L`. A ban that should also cover contours lists them.
+- `banned_on_tier` reads both elements of a slot in order, so a pattern can be completed inside one slot.
+
+**Evidence.** `[language]` gains an optional `contours`, a list of tier names. On those tiers a cell of a form's row, or of `out` on the surface tier, may be a contour. `out` still records labels only: `H/L`, never `-/L`.
+
+**Cost.** With `k` labels, a contour tier has `2k²` nonempty cells instead of `2k`: 8 instead of 4 for two labels, 32 instead of 8 for four. This multiplies the output alphabet, so `closure` will hit its cap sooner.
+
+**Checks.** `checker/` enumerates graphs with shared slots on its own, one element at a time. `tests/test_fragments.py` compares it with the primitives for all graphs up to 4 slots over two labels and 3 slots over three, and compares the winners under one of each kind of constraint on up to 25 sampled inputs of each length from 1 to 3 slots. C-005 was argued and tested for version 1 only, and does not cover contour tiers until its argument is redone and its kill tests are run on them.
 
 ## 7. Evidence
 
@@ -89,7 +111,7 @@ So links on a tier cannot cross. A single shared timeline is needed because chec
 | one row per tier | The input fragment, in the notation above |
 | `out` | The attested label of each slot on the surface tier |
 | `kind` | `applies` (the surface tier changes), `blocked` (a process could apply and does not) or `control` |
-| `needs` | Anything version 1 cannot represent, such as `["contour"]`. The rows are then left out |
+| `needs` | Anything section 6 cannot represent, such as `["slot loss"]`. The rows are then left out |
 | `note` | Coding choices that the source does not settle |
 
 `out` records labels only. Whether two adjacent H slots share one element is analysis, so any graph with the right labels counts as a match. If a ranking leaves several outputs tied, all of them must match.
@@ -103,7 +125,7 @@ So links on a tier cannot cross. A single shared timeline is needed because chec
 | 1 | Western Bade (Chadic, Nigeria) | tone, laryngeal, phrase | Voiced onsets block H spreading and voiceless ones block L spreading. Many blocked forms | [Lee 2009, ROA 1027](https://roa.rutgers.edu/files/1027-0409/1027-LEE-0-0.PDF), citing Schuh 2002. Read. **Entered** |
 | 2 | Itunyoso Triqui (Otomanguean, Mexico) | tone, syllable | Leftward spreading over any distance. No contours if slots are moras | [DiCanio slides](https://www.acsu.buffalo.edu/~cdicanio/pdfs/Week3_syllables_tone.pdf). Read. **Entered** |
 | 3 | San Martín Peras Mixtec (Otomanguean, Mexico) | tone, mora, laryngeal | Breathy and glottalized vowels interact with tone; mora loss; opacity. Needs contours | [Eischens](https://beneischens.humspace.ucla.edu/PDFs/EischensPDA.pdf) (key passages read); [Eischens & Hedding 2024](https://www.cambridge.org/core/product/AB8020D3C5795E2C1E3C1FBB89F476B3/core-reader) (summary only). **Started, no model** |
-| 4 | Tsonga (Bantu) | tone, laryngeal, prosodic edge | H spreads to the penult and is stopped by voiced, breathy and aspirated onsets | Lee 2009, section 4.2, citing Baumbach 1987. Read. **Entered, no model** |
+| 4 | Tsonga (Bantu) | tone, laryngeal, prosodic edge | H spreads to the penult and is stopped by voiced, breathy and aspirated onsets | Lee 2009, section 4.2, citing Baumbach 1987. Read. **Entered** |
 | 5 | siSwati, Digo (Bantu) | tone, laryngeal | Depressor blocking; Digo also needs contours | Lee 2009, pp. 28–31. Read |
 | 6 | Ngizim (Chadic) | tone, laryngeal, phrase | Close to Bade, but glottalized onsets block lowering too. Tests one changed constraint | Lee 2009, p. 120 n. 12. Read, no forms seen |
 | 7 | Quiaviní Zapotec (Otomanguean, Mexico) | tone, laryngeal | Breathy voice goes with low and falling tone | [Chávez-Peón](https://ailla-legacy.lib.utexas.edu/sites/default/files/documents/Chavez_CILLA_V.pdf). Snippet |

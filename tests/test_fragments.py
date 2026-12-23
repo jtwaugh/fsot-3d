@@ -20,22 +20,24 @@ from fsot.fragments import (  # noqa: E402
     banned_on_tier,
     correspondence,
     joins,
+    marks,
     per_slot,
     primitives,
 )
-from fsot.models import models  # noqa: E402
+from fsot.models import _tsonga, models  # noqa: E402
 
 BADE = ROOT / "evidence" / "western-bade" / "forms.toml"
 TRIQUI = ROOT / "evidence" / "itunyoso-triqui" / "forms.toml"
+TSONGA = ROOT / "evidence" / "tsonga" / "forms.toml"
 
 
-def fragments(tiers, labels, n):
+def fragments(tiers, labels, n, contours=()):
     """Every fragment with n slots, open or not."""
-    prims = primitives({t: labels for t in tiers})
+    prims = primitives({t: labels for t in tiers}, contours)
     out = [()]
     for _ in range(n):
         out = [s + (p,) for s in out for p in prims if not s or joins(s[-1], p)]
-    return [Fragment(tuple(tiers), s) for s in out]
+    return [Fragment(tuple(tiers), s, contours) for s in out]
 
 
 def any_link(form):
@@ -47,7 +49,7 @@ def derived(form):
 
 
 def complete(f):
-    return all(c is None or c[1] for c in f.slots[0])
+    return all(not m or m[0][1] for m in map(marks, f.slots[0]))
 
 
 class Algebra(unittest.TestCase):
@@ -149,6 +151,129 @@ class Constraints(unittest.TestCase):
             g.encode(Fragment.parse({"tone": "M", "laryngeal": ".", "phrase": "p"}))
 
 
+class Contours(unittest.TestCase):
+    TIER = ("t",)
+
+    def test_primitive_sequences_match_independently_enumerated_graphs(self):
+        for labels, empty, longest in (("HL", True, 4), ("HL", False, 4), ("HML", True, 3)):
+            for n in range(1, longest + 1):
+                built = [f for f in fragments("t", ([None] if empty else []) + list(labels), n, self.TIER) if complete(f)]
+                mine = [tuple(e[:3] for e in f.elements("t")) for f in built]
+                theirs = [tuple(g) for g in graphs.contour_graphs(n, labels, empty)]
+                self.assertEqual(len(mine), len(set(mine)))
+                self.assertEqual(len(theirs), len(set(theirs)))
+                self.assertEqual(set(mine), set(theirs))
+                for f in built:
+                    slots = tuple(x or "." for x in f.labels("t"))
+                    self.assertEqual(slots, graphs.heard([e[:3] for e in f.elements("t")], n))
+
+    def test_cells_per_tier(self):
+        for k in range(1, 5):
+            self.assertEqual(len(primitives({"t": "1234"[:k]}, self.TIER)), 2 * k * k)
+
+    def test_notation_round_trips(self):
+        for f in fragments("ab", [None, "x", "y"], 2, ("a",)):
+            rows = dict(line.split(maxsplit=1) for line in str(f).splitlines())
+            self.assertEqual(Fragment.parse(rows, ("a",)), f)
+        for f in fragments("t", [None, "H", "L"], 3, self.TIER):
+            row = str(f).split(maxsplit=1)[1]
+            self.assertEqual(Fragment.parse({"t": row}, self.TIER), f)
+            if complete(f):
+                self.assertEqual(graphs.read(row), [e[:3] for e in f.elements("t")])
+
+    def test_open_elements_merge_with_the_last_element(self):
+        parts = [f for n in (1, 2) for f in fragments("t", [None, "H", "L"], n, self.TIER)]
+        for a, b in product(parts, repeat=2):
+            left, right = a.elements("t"), b.elements("t")
+            open_ = bool(right) and right[0][3]
+            fits = not open_ or (bool(left) and left[-1][2] == len(a) - 1 and left[-1][0] == right[0][0])
+            if not fits:
+                with self.assertRaises(ValueError):
+                    a + b
+                continue
+            moved = [(l, x + len(a), y + len(a), o) for l, x, y, o in right]
+            if open_:
+                left, moved = left[:-1] + [(*left[-1][:2], moved[0][2], left[-1][3])], moved[1:]
+            self.assertEqual((a + b).elements("t"), left + moved)
+
+    def test_bad_rows_are_rejected(self):
+        for row in ("H/H", "H/L/H", "H -/H", "H/-", "./H", "H/", "H H/-L", "-/L"):
+            with self.assertRaises(ValueError, msg=row):
+                Fragment.parse({"t": row}, self.TIER)
+        with self.assertRaises(ValueError):
+            Fragment.parse({"t": "H/L"})
+        with self.assertRaises(ValueError):
+            Fragment.parse({"t": "H"}, ("u",))
+        with self.assertRaises(ValueError):
+            Fragment.parse({"t": "H"}) + Fragment.parse({"t": "L"}, self.TIER)
+        with self.assertRaises(ValueError):
+            FragmentGrammar({"t": "HL"}, {}, {}, ("u",))
+
+    def test_constraints_match_enumeration(self):
+        # Each constraint is counted a second time from the elements of every output graph.
+        def dropped(i, o):
+            return sum(m[0] not in [x[0] for x in marks(o["t"])] for m in marks(i["t"]))
+
+        def step(last, seen, o):
+            return seen, int(last is not None and any(label == last for label, _ in o["t"]))
+
+        for empty in (False, True):
+            labels = ([None] if empty else []) + ["H", "L"]
+            g = FragmentGrammar(
+                {"t": labels},
+                {"t": labels},
+                {
+                    "dropped": per_slot(dropped),
+                    "tier": banned_on_tier("t", "HL", "LHL"),
+                    "near": banned_fragments(
+                        Fragment.parse({"t": "H H"}), Fragment.parse({"t": "-H/L H"}, self.TIER)
+                    ),
+                    "contour": per_slot(lambda i, o: int(len(o["t"]) == 2)),
+                    "echo": correspondence(None, step, lambda i: i["t"][-1][0] if i["t"] else None),
+                    "few": per_slot(lambda i, o: sum(starts for _, starts in o["t"])),
+                },
+                self.TIER,
+            )
+
+            def count(was, now, n):
+                def on(graph, k):
+                    return [e for e in graph if e[1] <= k <= e[2]]
+
+                def near(k):
+                    a, b = on(now, k), on(now, k + 1)
+                    if [(e[0], e[1]) for e in b] != [("H", k + 1)]:
+                        return 0
+                    alone = [(e[0], e[1]) for e in a] == [("H", k)]
+                    return int(alone or (len(a) == 2 and a[0][0] == "H" and a[0][1] < k))
+
+                return (
+                    sum(e[0] not in [x[0] for x in on(now, k)] for k in range(n) for e in on(was, k)),
+                    graphs.tier_runs(now, "HL") + graphs.tier_runs(now, "LHL"),
+                    sum(near(k) for k in range(n - 1)),
+                    sum(len(on(now, k)) == 2 for k in range(n)),
+                    sum(bool(on(was, k)) and on(was, k)[-1][0] in [e[0] for e in on(now, k + 1)] for k in range(n - 1)),
+                    len(now),
+                )
+
+            for n in (1, 2, 3):
+                inputs = [f for f in fragments("t", labels, n, self.TIER) if complete(f)]
+                outputs = graphs.contour_graphs(n, "HL", empty)
+                for f in random.Random(8).sample(inputs, min(len(inputs), 25)):
+                    table = {}
+                    was = graphs.read(str(f).split(maxsplit=1)[1])
+                    for now in outputs:
+                        table.setdefault(count(was, now, n), set()).add(tuple(now))
+                    mine = g.contenders(f)
+                    self.assertEqual(set(mine), graphs.winners(table), str(f))
+                    for p, outs in mine.items():
+                        self.assertEqual({tuple(e[:3] for e in y.elements("t")) for y in outs}, table[p])
+
+    def test_grammar_rejects_a_fragment_without_its_contour_tiers(self):
+        g = FragmentGrammar({"t": "HL"}, {}, {"one": per_slot(lambda i, o: 1)}, self.TIER)
+        with self.assertRaises(ValueError):
+            g.encode(Fragment.parse({"t": "H"}))
+
+
 class Bade(unittest.TestCase):
     def setUp(self):
         self.lang, forms = evidence.load(BADE)
@@ -226,6 +351,78 @@ class Triqui(unittest.TestCase):
             self.assertEqual(table[min(table)], {tuple(f["out"].split())}, f["id"])
 
 
+class Tsonga(unittest.TestCase):
+    def setUp(self):
+        _, self.forms = evidence.load(TSONGA)
+        self.analysis = models()["tsonga"]["depressor"]
+
+    def compare(self, form):
+        table = graphs.tsonga_table(form)
+        rows = {t: form[t] for t in ("tone", "laryngeal")}
+        mine = self.analysis.grammar.contenders(Fragment.parse(rows, contours=("tone",)))
+        self.assertEqual(set(mine), graphs.winners(table))
+        for p, outs in mine.items():
+            self.assertEqual({y.labels("tone") for y in outs}, table[p])
+
+    def test_every_form_matches_enumeration(self):
+        for f in self.forms:
+            self.compare(f)
+
+    def test_random_inputs_match_enumeration(self):
+        rng = random.Random(7)
+        for _ in range(60):
+            tone = []
+            for _ in range(rng.randint(1, 4)):
+                tone.append(rng.choice([*"HL", "H/L", "L/H"] + ["-", "-"] * bool(tone)))
+            lar = [rng.choice([".", ".", *"VBA"]) for _ in tone]
+            self.compare({"tone": " ".join(tone), "laryngeal": " ".join(lar)})
+
+    def test_listed_ranking_wins_by_enumeration(self):
+        self.assertEqual(self.analysis.ranking, self.analysis.grammar.grammar.names)
+        for f in self.forms:
+            table = graphs.tsonga_table(f)
+            self.assertEqual(table[min(table)], {tuple(f["out"].split())}, f["id"])
+
+    def test_no_ranking_fits_without_any_one_constraint(self):
+        self.assertIsNotNone(graphs.fitting_ranking(self.forms, graphs.tsonga_table))
+        for i, name in enumerate(self.analysis.ranking):
+
+            def table(form):
+                out = {}
+                for p, rows in graphs.tsonga_table(form).items():
+                    out.setdefault(p[:i] + p[i + 1 :], set()).update(rows)
+                return out
+
+            self.assertIsNone(graphs.fitting_ranking(self.forms, table), name)
+
+    def test_the_onset_is_what_blocks(self):
+        # 9b and 16a have the same tones, so without the onset constraint they must come out alike.
+        g = _tsonga(without=("no_H_through_depressor",))
+        x, y = (next(f for f in self.forms if f["id"] == i) for i in ("9b", "16a"))
+        self.assertEqual(x["tone"], y["tone"])
+        tones = [{p: {o.labels("tone") for o in outs} for p, outs in g.contenders(f["fragment"]).items()} for f in (x, y)]
+        self.assertEqual(*tones)
+        self.assertNotEqual(x["target"], y["target"])
+
+
+class RankedCertificate(unittest.TestCase):
+    """C-006. The cap-1 machine and majority rule are controls that must be rejected."""
+
+    def test_only_the_exact_machine_passes(self):
+        sys.path.insert(0, str(ROOT / "claims/C-006-tsonga-ranked"))
+        self.addCleanup(sys.path.pop, 0)
+        import certify
+
+        g = _tsonga().grammar
+        self.assertEqual(g.names, models()["tsonga"]["depressor"].ranking)
+        for grammar, cap, exact in ((g, 1, False), (g, 2, True), (certify.majority(), 5, False)):
+            maps, delta = certify.build(grammar, cap)
+            size, _, _, failures = certify.check(grammar, maps, delta)
+            self.assertEqual(not failures, exact)
+            if exact:
+                self.assertEqual((len(maps), size), (515, 915))
+
+
 class Runner(unittest.TestCase):
     def check(self, old, new, message=None):
         text = BADE.read_text(encoding="utf-8")
@@ -251,6 +448,15 @@ class Runner(unittest.TestCase):
         self.check('gloss = "I pressed"\n', "", "missing")
         self.check('id = "12a"', 'id = "12a"\nnots = "x"', "unknown or unused")
 
+    def test_contours_need_a_declared_tier(self):
+        self.check('out       = "H H H H"', 'out       = "H H/L H H"', "not a contour tier")
+        self.check('read = ', 'contours = ["tune"]\nread = ', "not in [language.tiers]")
+        self.check('read = ', 'contours = ["tone"]\nread = ', "MODEL ERROR")
+
+    def test_every_language_loads(self):
+        for path in sorted((ROOT / "evidence").glob("*/forms.toml")):
+            evidence.load(path)
+
     def test_a_form_that_breaks_a_model_is_unexpected(self):
         self.check('out       = "H H H H"', 'out       = "H H L H"', "UNEXPECTED")
 
@@ -261,6 +467,12 @@ class FiniteState(unittest.TestCase):
         for a in models()["western-bade"].values():
             weights = {n: len(a.ranking) - i for i, n in enumerate(a.ranking)}
             self.assertTrue(closure(a.grammar.grammar, hg(a.grammar.grammar, **weights), 5000).closed)
+
+    def test_tsonga_with_weights_closes(self):
+        a = models()["tsonga"]["depressor"]
+        for weights in ((7, 6, 5, 4, 3, 2, 1), (64, 32, 16, 8, 4, 2, 1)):
+            score = hg(a.grammar.grammar, **dict(zip(a.ranking, weights)))
+            self.assertTrue(closure(a.grammar.grammar, score, 5000).closed)
 
 
 if __name__ == "__main__":

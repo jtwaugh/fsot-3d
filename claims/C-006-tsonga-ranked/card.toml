@@ -1,0 +1,23 @@
+id = "C-006"
+title = "The strictly ranked Tsonga grammar is finite-state"
+kind = "theorem"
+status = "reviewed"
+statement = "The Tsonga grammar `depressor` (src/fsot/models.py), with its listed ranking, pairs inputs with optimal outputs by a rational relation. A transducer with 915 states computes it."
+hypotheses = [
+  { text = "no epenthesis or deletion", used_in = "a candidate is one path that reads and writes one symbol per arc, so two candidates for the same input can be followed in step" },
+  { text = "every state may end a word", used_in = "the capped transducer always has an accepted output when the input has any" },
+  { text = "this grammar and this ranking", used_in = "the certificate is a finite computation on them" },
+]
+argument = "Cap relative costs at 2 in each constraint. That gives a finite transducer, which could be wrong. A finite graph follows one of its outputs next to any rival for the same input. Lexicographic lower bounds on that graph show that no rival ever wins and that every tie is also accepted. See proof.md."
+novelty = "result about one grammar; the method combines known ideas"
+kill_test = "claims/C-006-tsonga-ranked/kill.py"
+kill_runs = [
+  { date = 2026-12-23, result = "null", tested = "capped transducer at cap 2 against checker/graphs.py, all optimal graphs, on 1,736 random inputs; the control at cap 1 failed on 284", violation_from = "3 slots at cap 1", tested_to = "5 slots" },
+  { date = 2026-12-23, result = "null", tested = "cap 2 against the engine's exact winners on 17,345 random words; the control at cap 1 failed on 7,450 of 17,715", violation_from = "length 3 at cap 1", tested_to = "length 40" },
+]
+outside_test = "Majority rule (C-001) is not finite-state, and the certificate rejects it at caps 1, 2, 5, 20 and 80."
+unvaried = ["other rankings of the same constraints", "other grammars"]
+reviews = [
+  { date = 2026-12-23, by = "fresh agent, given only proof.md and SPEC.md until its verdict", result = "Argument and certificate correct. One wrong number: 515 counts cost maps, and the transducer has 915 states; fixed, with two loose wordings. The fixes have not been re-read. Own certificate, using the project's compiled grammar but a different algorithm for the bounds: same counts at caps 1, 2 and 3. Own brute force: 5,266 inputs up to length 5, no mismatch" },
+]
+notes = "The same certificate passes at cap 1 for both ranked Western Bade grammars, with 483 states (derived-link) and 1,057 (any-link). One program only, not reviewed, and not part of this claim. The review did not check that the compiled grammar matches its graph definition; that rests on the tests against checker/graphs.py. Killed on the way: the opposite claim, that this ranked map is not finite-state. It was suggested by closure hitting its cap while the number of new vectors grew quadratically with length. The relative costs do grow without bound, but only their signs matter to any decision."

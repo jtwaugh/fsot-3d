@@ -11,76 +11,88 @@ EDGE = "#"
 
 @dataclass(frozen=True)
 class Fragment:
-    """tiers: names in order. slots: one primitive per slot; a primitive holds, for each
-    tier, None (empty) or (label, starts), where starts is False if the element continues."""
+    """tiers: names in order. slots: one primitive per slot; a primitive holds one cell per
+    tier: None (empty) or a mark (label, starts), where starts is False if the element
+    continues. On the tiers in contours a cell is instead a tuple of zero, one or two marks."""
 
     tiers: tuple
     slots: tuple
+    contours: tuple = ()
 
     def __post_init__(self):
+        if unknown := set(self.contours) - set(self.tiers):
+            raise ValueError(f"unknown contour tiers: {unknown}")
+        object.__setattr__(self, "contours", tuple(t for t in self.tiers if t in self.contours))
+        for t in self.contours:
+            if not all(_contour(c) for c in self.row(t)):
+                raise ValueError(f"{t}: a slot holds at most two elements, with different labels, the second one new")
         for x, y in zip(self.slots, self.slots[1:]):
             if not joins(x, y):
                 raise ValueError("an element continues from a slot that does not carry it")
 
     @classmethod
-    def parse(cls, rows):
+    def parse(cls, rows, contours=()):
         """rows: {tier: "H - L"}. Cells are a label, "-" (continue), "." (empty), or, in the
-        first slot only, "-H" (an open element)."""
+        first slot only, "-H" (an open element). On the tiers in contours, "/" separates two
+        elements on one slot, as in "H/L" or "-/L"."""
         columns = []
         for tier, row in rows.items():
             cells, last = [], None
             for k, text in enumerate(row.split()):
-                if text == ".":
-                    cell = None
-                elif text == "-":
-                    if last is None:
-                        raise ValueError(f"{tier}: nothing for '-' to continue in '{row}'")
-                    cell = (last[0], False)
-                elif text.startswith("-"):
-                    if k:
-                        raise ValueError(f"{tier}: an open element must be in the first slot")
-                    cell = (text[1:], False)
-                else:
-                    cell = (text, True)
-                cells.append(cell)
-                last = cell
+                cell = []
+                for part in text.split("/") if text != "." else ():
+                    if part in ("", "."):
+                        raise ValueError(f"{tier}: cannot read '{text}'")
+                    if part == "-":
+                        if last is None:
+                            raise ValueError(f"{tier}: nothing for '-' to continue in '{row}'")
+                        cell.append((last[0], False))
+                    elif part.startswith("-"):
+                        if k:
+                            raise ValueError(f"{tier}: an open element must be in the first slot")
+                        cell.append((part[1:], False))
+                    else:
+                        cell.append((part, True))
+                if len(cell) > 1 and tier not in contours:
+                    raise ValueError(f"{tier}: '{text}' is a contour, but this is not a contour tier")
+                last = cell[-1] if cell else None
+                cells.append(tuple(cell) if tier in contours else last)
             columns.append(cells)
         if len({len(c) for c in columns}) != 1:
             raise ValueError("every tier needs one cell per slot")
-        return cls(tuple(rows), tuple(zip(*columns)))
+        return cls(tuple(rows), tuple(zip(*columns)), tuple(contours))
 
     def __len__(self):
         return len(self.slots)
 
     def __add__(self, other):
-        if self.tiers != other.tiers:
+        if (self.tiers, self.contours) != (other.tiers, other.contours):
             raise ValueError("fragments have different tiers")
-        return Fragment(self.tiers, self.slots + other.slots)
+        return Fragment(self.tiers, self.slots + other.slots, self.contours)
 
     def row(self, tier):
         i = self.tiers.index(tier)
         return [s[i] for s in self.slots]
 
     def labels(self, tier):
-        """The label on each slot, ignoring which slots share an element."""
-        return tuple(c and c[0] for c in self.row(tier))
+        """The label on each slot ("H/L" for a contour), ignoring which slots share an element."""
+        return tuple("/".join(label for label, _ in marks(c)) or None for c in self.row(tier))
 
     def elements(self, tier):
         """The graph itself: [(label, first slot, last slot, open)] in tier order."""
         out = []
         for k, cell in enumerate(self.row(tier)):
-            if cell and (cell[1] or k == 0):
-                out.append((cell[0], k, k, not cell[1]))
-            elif cell:
-                label, first, _, open_ = out.pop()
-                out.append((label, first, k, open_))
+            for label, starts in marks(cell):
+                if starts or k == 0:
+                    out.append((label, k, k, not starts))
+                else:
+                    label, first, _, open_ = out.pop()
+                    out.append((label, first, k, open_))
         return out
 
     def __str__(self):
         def show(k, cell):
-            if cell is None:
-                return "."
-            return cell[0] if cell[1] else ("-" if k else "-" + cell[0])
+            return "/".join(l if starts else ("-" if k else "-" + l) for l, starts in marks(cell)) or "."
 
         wide = max(map(len, self.tiers))
         return "\n".join(
@@ -88,15 +100,39 @@ class Fragment:
         )
 
 
+def marks(cell):
+    """The elements of any cell in order, as (label, starts)."""
+    if not cell:
+        return ()
+    return cell if isinstance(cell[0], tuple) else (cell,)
+
+
+def _contour(cell):
+    """Is this a well-formed cell of a contour tier?"""
+    if not isinstance(cell, tuple) or not all(isinstance(m, tuple) for m in cell):
+        return False
+    return len(cell) < 2 or (len(cell) == 2 and cell[0][0] != cell[1][0] and cell[1][1])
+
+
 def joins(x, y):
     """Can primitive y stand right after primitive x?"""
-    return all(b is None or b[1] or (a is not None and a[0] == b[0]) for a, b in zip(x, y))
+    for a, b in zip(map(marks, x), map(marks, y)):
+        if b and not b[0][1] and not (a and a[-1][0] == b[0][0]):
+            return False
+    return True
 
 
-def primitives(labels):
+def primitives(labels, contours=()):
     """Every one-slot fragment over {tier: labels}, None meaning an empty cell."""
-    cells = [[c for l in ls for c in ([None] if l is None else [(l, True), (l, False)])] for ls in labels.values()]
-    return list(product(*cells))
+
+    def cells(tier, ls):
+        single = [c for l in ls for c in ([None] if l is None else [(l, True), (l, False)])]
+        if tier not in contours:
+            return single
+        pairs = [(m, (l, True)) for m in single if m for l in ls if l not in (None, m[0])]
+        return [marks(c) for c in single] + pairs
+
+    return list(product(*(cells(t, ls) for t, ls in labels.items())))
 
 
 # --- constraints ------------------------------------------------------------
@@ -109,7 +145,8 @@ class PerSlot:
 
 @dataclass(frozen=True)
 class Machine:
-    """Reads primitives. step(state, {tier: cell}) -> (state, violations); state restarts at EDGE."""
+    """Reads primitives. step(state, {tier: cell}) -> (state, violations); state restarts at
+    EDGE. Cells are as in Fragment."""
 
     start: object
     step: object
@@ -147,22 +184,27 @@ def _matcher(patterns, fits):
 
 
 def banned_fragments(*fragments):
-    """One violation per occurrence in the output. Tiers not mentioned can hold anything."""
-    patterns = [[dict(zip(f.tiers, s)) for s in f.slots] for f in fragments]
+    """One violation per occurrence in the output. Tiers not mentioned can hold anything.
+    Whole cells are compared, so "H" does not match "H/L"."""
+    patterns = [[{t: marks(c) for t, c in zip(f.tiers, s)} for s in f.slots] for f in fragments]
     if not all(patterns):
         raise ValueError("a banned fragment needs at least one slot")
-    return Machine(frozenset(), _matcher(patterns, lambda want, x: all(x[t] == c for t, c in want.items())))
+    return Machine(frozenset(), _matcher(patterns, lambda want, x: all(marks(x[t]) == c for t, c in want.items())))
 
 
 def banned_on_tier(tier, *patterns):
     """One violation per run of labels adjacent on the tier, whatever slots lie between."""
     if not all(patterns):
         raise ValueError("a tier pattern needs at least one label")
-    match = _matcher(patterns, lambda want, cell: want == cell[0])
+    match = _matcher(patterns, lambda want, label: want == label)
 
     def step(state, x):
-        cell = x[tier]
-        return match(state, cell) if cell and cell[1] else (state, 0)
+        total = 0
+        for label, starts in marks(x[tier]):
+            if starts:
+                state, found = match(state, label)
+                total += found
+        return state, total
 
     return Machine(frozenset(), step)
 
@@ -173,18 +215,22 @@ def banned_on_tier(tier, *patterns):
 class FragmentGrammar:
     """labels: {tier: labels}, with None in a list if the tier may be empty on a slot.
     free: {tier: labels} that GEN may put on that tier of any output slot.
+    contours: tiers where a slot may hold two elements, in inputs and in outputs.
     constraints: {name: per_slot(...), banned_fragments(...), banned_on_tier(...) or
     correspondence(...)}. An output symbol is a primitive plus what the correspondences see
     of the input slot under it; decode drops the second part."""
 
-    def __init__(self, labels, free, constraints):
+    def __init__(self, labels, free, constraints, contours=()):
         self.tiers = tuple(labels)
+        self.contours = tuple(t for t in self.tiers if t in contours)
         self.labels = labels
         unknown = set(free) - set(labels)
         if unknown:
             raise ValueError(f"unknown free tiers: {unknown}")
-        inputs = primitives(labels)
-        outputs = primitives({t: free.get(t, ls) for t, ls in labels.items()})
+        if unknown := set(contours) - set(labels):
+            raise ValueError(f"unknown contour tiers: {unknown}")
+        inputs = primitives(labels, contours)
+        outputs = primitives({t: free.get(t, ls) for t, ls in labels.items()}, contours)
         view = {p: dict(zip(self.tiers, p)) for p in inputs + outputs}
         watching = [n for n, c in constraints.items() if isinstance(c, Correspondence)]
         seen = {i: tuple(constraints[n].sees(view[i]) for n in watching) for i in inputs}
@@ -214,7 +260,7 @@ class FragmentGrammar:
         """The state is the label that each tier's next slot could continue."""
         p = self.decode[x]
         before = tuple(label and (label, True) for label in last)
-        return tuple(cell and cell[0] for cell in p), int(not joins(before, p))
+        return tuple(m[-1][0] if m else None for m in map(marks, p)), int(not joins(before, p))
 
     def _reader(self, name, c, view):
         if isinstance(c, Correspondence):
@@ -234,7 +280,9 @@ class FragmentGrammar:
     def encode(self, fragment):
         if fragment.tiers != self.tiers:
             raise ValueError(f"expected tiers {self.tiers}, got {fragment.tiers}")
-        if any(cell and not cell[1] for cell in fragment.slots[0]):
+        if fragment.contours != self.contours:
+            raise ValueError(f"expected contour tiers {self.contours}, got {fragment.contours}")
+        if any(m and not m[0][1] for m in map(marks, fragment.slots[0])):
             raise ValueError("an input must not start with an open element")
         missing = [s for s in fragment.slots if s not in self.code]
         if missing:
@@ -242,7 +290,7 @@ class FragmentGrammar:
         return EDGE + "".join(self.code[s] for s in fragment.slots)
 
     def _fragments(self, outputs):
-        return {Fragment(self.tiers, tuple(self.decode[c] for c in o[1:])) for o in outputs}
+        return {Fragment(self.tiers, tuple(self.decode[c] for c in o[1:]), self.contours) for o in outputs}
 
     def optimum(self, fragment, score):
         best, outputs = optimum(self.grammar, self.encode(fragment), score)
