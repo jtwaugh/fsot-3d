@@ -25,7 +25,18 @@
 # - HD applies almost everywhere, so a form whose SHD is blocked still changes and is "applies"; its
 #   note says what was blocked. The only unchanged forms have no H or only a melodic one. None is
 #   marked "blocked".
-# - An H is lost from a word-initial vowel in some forms (KB15-3c) and not in others (BK13-33c).
+# - An H is lost from a word-initial vowel in 8 forms (such as KB15-3c) and kept in 12 (such as
+#   BK13-33c). KB15 p. 2 gives a rule: a word-initial syllable without an onset loses its H after
+#   ternary spreading. That does not cover every form: BK13-17f, 17g, KB15-30a and 30b spread as far
+#   and keep it. In these 20 forms the H is lost exactly when it covers three or more moras of its word
+#   and another word follows. The second condition is our fit to the data, not the source's; in 30a and
+#   30b an H before the word could be the reason instead. The tiers do not mark onsets.
+#   Tried in a scratch model, not adopted (2026-12-23): *MONO (no H on one mora only; KB15's constraint)
+#   over "no H on a word-initial vowel" over "an H stays on its mora". It gets the 8 losses but also
+#   removes the H in BK13-17f, 17g, KB15-30a, 30b and 32a. With these constraints no ranking or
+#   weighting gets both BK13-17g (kept) and KB15-28a (lost): the same noun, with the same violations at
+#   stake. A constraint would have to see the context. Useful new data: vowel-initial words with one H
+#   that end the utterance after a toneless word, or stand inside it after an H.
 # - The nouns mulámu, Búupe and shínganga keep a toneless last mora, and the adverbs sáaná and paanóonó
 #   keep one between their two Hs, where the rules above predict H. The sources do not comment. The
 #   notes mark these 11 forms.

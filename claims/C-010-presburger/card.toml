@@ -1,0 +1,25 @@
+id = "C-010"
+title = "Local grammars are always finite-state only over integer costs"
+kind = "theorem"
+status = "reviewed"
+statement = "Let <= be a total preorder on violation vectors in Z^n that is preserved by adding the same vector to both sides, with no constraint of negative cost and at least one of positive cost. These are equivalent: (1) every grammar over it with strictly local markedness, table faithfulness, no forbidden outputs and no cost-free epenthesis cycles has a rational map; (2) the order is HG with rational weights, zero allowed; (3) the ordered group of costs, Z^n modulo ties, is a model of Presburger arithmetic. If they fail, one markedness constraint with banned strings of length at most 2 and one faithfulness constraint, with substitution only, give a map that is not rational."
+hypotheses = [
+  { text = "the order is total up to ties and preserved by addition", used_in = "costs form an ordered abelian group" },
+  { text = "no constraint has negative cost", used_in = "(2) to (1), through C-002; and p > q > 0 in (1) to (2)" },
+  { text = "at least one constraint has positive cost", used_in = "(2) to (3): otherwise the group is trivial and has no least positive element; and the choice of an active constraint in (1) to (2)" },
+  { text = "finitely many constraints", used_in = "(2) iff (3): the group is finitely generated, so Presburger arithmetic forces Z; and rank 1 gives a cyclic group in (1) to (2)" },
+  { text = "strictly local markedness, table faithfulness, no forbidden outputs, no cost-free epenthesis cycles", used_in = "(2) to (1), through C-002; its statement has the condition on epenthesis, its proof does not use it" },
+  { text = "the grammar may be chosen freely over the order", used_in = "(1) to (2) builds its own constraints; a given ranked grammar can be finite-state (C-006, C-007)" },
+]
+argument = "proof.md. (2) to (1) is C-002. For (1) to (2), a non-cyclic group has two costs p > q > 0 with no integer relation. A two-track grammar turns the input into a walk by steps of q and p - q inside [0, p). The walk never repeats, and running it backwards separates any two of its values by sign, so the map has infinitely many Myhill-Nerode classes."
+novelty = "converse and Presburger form not found; (2) to (1) is C-002, high scoop risk"
+kill_test = "claims/C-010-presburger/kill.py"
+kill_runs = [
+  { date = 2026-12-23, result = "null", tested = "kill.py, on (1) to (2): the grammar of proof.md under OT, three irrational HG weightings and four near ties. The predicted track of the winners' last symbol matched enumeration on all 5460 inputs of length 1 to 6, and all 1830 pairs among the first 61 values of the walk were separated. 156 of the separating words were also run through the engine under OT", violation_from = "input length 1 for the winners, 2 for the separation", tested_to = "length 6 by enumeration, 120 by the gap recursion" },
+]
+outside_test = "Rational controls 3 : 2 and 7 : 5, same grammar: the walk takes 3 and 7 values, and the engine's closure certificate closes. Printed by kill.py."
+unvaried = ["(2) iff (3) is proved, not tested", "the engine cannot score irrational weights or near ties, so those rest on kill.py's own arithmetic"]
+reviews = [
+  { date = 2026-12-23, by = "fresh agent, given only proof.md, card.toml, C-002 and SPEC.md until its verdict", result = "Correct as written. Five points of wording and bookkeeping: what cost-free means when a weight is 0, a hypothesis missing from the card, an overstated kill run, that constraints are not typed in advance, and a hypothesis C-002's proof does not need; all applied. The fixes have not been re-read. Own scripts, no project code: the counterexample grammar on 5460 inputs for each of 7 non-cyclic orders and 4 rational controls, with 1830 pairs separated in every non-cyclic order; and C-002's transducer with zero weights dropped, against brute force on 1500 random grammars and 21611 inputs. (2) iff (3) was checked by hand only, and novelty was not checked" },
+]
+notes = "Contains C-001 as the case p >> q, with a different grammar. The line is not OT against HG: HG with an irrational weight ratio is on OT's side. This concerns the comparison of violations only, not the logic that defines GEN and the constraints. Which ranked grammars are finite-state stays open."
