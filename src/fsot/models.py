@@ -264,6 +264,32 @@ def _guarani(unstressed_only, without=()):
 _GUARANI = ("keep_stressed", "spread_from_vowel", "spread_from_onset", "ident")
 
 
+def _tlingit(without=()):
+    """Slots are syllables. The morph tier gives the kind of stem (n, b) and of suffix (o, c)."""
+
+    def lost(*kinds):
+        """An H or L that is gone from a slot whose morph is one of these."""
+        return per_slot(lambda i, o: int(i["morph"][0] in kinds and i["tone"][0] != o["tone"][0]))
+
+    def clash(after_H, _, o):
+        high = o["tone"][0] == "H"
+        return high, int(after_H and high and o["morph"] in (("o", True), ("c", True)))
+
+    constraints = {
+        "stem": lost("n"),
+        "closed": lost("c"),
+        # A suffix is not H right after an H, whether that is two elements or one. Only the output's tones count.
+        "clash": correspondence(False, clash, lambda i: None),
+        "suffix": lost("o", "c"),
+        "ident": lost("n", "b", "o", "c"),
+    }
+    constraints = {n: c for n, c in constraints.items() if n not in without}
+    return FragmentGrammar({"tone": ["H", "L"], "morph": ["n", "b", "o", "c"]}, {"tone": ["H", "L"]}, constraints)
+
+
+_TLINGIT = ("stem", "closed", "clash", "suffix", "ident")
+
+
 def models():
     """{evidence folder: {analysis name: Analysis}}"""
     return {
@@ -331,5 +357,24 @@ def models():
                 _guarani(unstressed_only=True),
                 _GUARANI,
             ),
+        },
+        "tlingit": {
+            "clash": Analysis(
+                "A suffix is not H after an H. It gives way to an ordinary stem, but a relational noun or the "
+                "pronoun á gives way to it. Built here from Crippen's forms, not a published ranking",
+                _tlingit(without=("closed",)),
+                tuple(n for n in _TLINGIT if n != "closed"),
+                frozenset({"51a"}),  # tú- keeps its H here and loses it in 5a.
+            )
+        },
+        "tlingit-dictionary": {
+            "clash": Analysis(
+                "The same, but a suffix that ends in a consonant keeps its H even after an ordinary stem. "
+                "Built here from the dictionary's paradigms, not a published ranking",
+                _tlingit(),
+                _TLINGIT,
+                # tú acts like a determiner except in tú-dáx̱, and anax̱ loses both its H tones.
+                frozenset({"tú-g̱áa", "tú-dé", "tú-náx̱", "áa-náx̱"}),
+            )
         },
     }

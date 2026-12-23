@@ -4,7 +4,7 @@ import random
 import sys
 import tempfile
 import unittest
-from itertools import product
+from itertools import permutations, product
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -26,12 +26,14 @@ from fsot.fragments import (  # noqa: E402
     per_slot,
     primitives,
 )
-from fsot.models import Analysis, _bemba, _guarani, _tsonga, models  # noqa: E402
+from fsot.models import Analysis, _bemba, _guarani, _tlingit, _tsonga, models  # noqa: E402
 
 BADE = ROOT / "evidence" / "western-bade" / "forms.toml"
 TRIQUI = ROOT / "evidence" / "itunyoso-triqui" / "forms.toml"
 GUARANI = ROOT / "evidence" / "paraguayan-guarani" / "forms.toml"
 BEMBA = ROOT / "evidence" / "copperbelt-bemba" / "forms.toml"
+TLINGIT = ROOT / "evidence" / "tlingit" / "forms.toml"
+TLINGIT_DICTIONARY = ROOT / "evidence" / "tlingit-dictionary" / "forms.toml"
 TSONGA = ROOT / "evidence" / "tsonga" / "forms.toml"
 FUZHOU = ROOT / "evidence" / "fuzhou-min" / "forms.toml"
 
@@ -624,6 +626,110 @@ class Guarani(unittest.TestCase):
                 self.assertEqual(outs == {f["target"]}, same, i)
 
 
+class Tlingit(unittest.TestCase):
+    TIERS = ("tone", "morph")
+
+    def setUp(self):
+        # Each entry: analysis, whether it has the constraint "closed", forms by id.
+        self.sets = {}
+        for path, closed in ((TLINGIT, False), (TLINGIT_DICTIONARY, True)):
+            analysis = models()[path.parent.name]["clash"]
+            self.sets[path.parent.name] = analysis, closed, {f["id"]: f for f in evidence.load(path)[1]}
+
+    def compare(self, analysis, closed, form):
+        table = graphs.tlingit_table(form, closed)
+        mine = analysis.grammar.contenders(Fragment.parse({t: form[t] for t in self.TIERS}))
+        self.assertEqual(set(mine), graphs.winners(table))
+        for p, outs in mine.items():
+            self.assertEqual({y.labels("tone") for y in outs}, table[p])
+
+    def test_every_form_matches_enumeration(self):
+        for analysis, closed, forms in self.sets.values():
+            for f in forms.values():
+                self.compare(analysis, closed, f)
+
+    def test_random_inputs_match_enumeration(self):
+        rng = random.Random(7)
+        for analysis, closed, _ in self.sets.values():
+            for _ in range(60):
+                rows = {"tone": [], "morph": []}
+                for k in range(rng.randint(1, 6)):
+                    rows["tone"].append(rng.choice(["H", "H", "L"] + ["-"] * bool(k)))
+                    rows["morph"].append(rng.choice([*"nboc"] + ["-"] * bool(k)))
+                self.compare(analysis, closed, {t: " ".join(row) for t, row in rows.items()})
+
+    def test_listed_ranking_wins_by_enumeration(self):
+        for analysis, closed, forms in self.sets.values():
+            self.assertEqual(analysis.ranking, analysis.grammar.grammar.names)
+            wrong = set()
+            for f in forms.values():
+                table = graphs.tlingit_table(f, closed)
+                if table[min(table)] != {tuple(f["out"].split())}:
+                    wrong.add(f["id"])
+            self.assertEqual(wrong, analysis.misses)
+
+    def test_which_constraints_are_needed(self):
+        needed = {}
+        for name, (analysis, closed, forms) in self.sets.items():
+            fitted = [f for i, f in forms.items() if i not in analysis.misses]
+            self.assertIsNotNone(graphs.fitting_ranking(fitted, lambda f: graphs.tlingit_table(f, closed)))
+            needed[name] = set()
+            for i, constraint in enumerate(analysis.ranking):
+
+                def table(form):
+                    out = {}
+                    for p, rows in graphs.tlingit_table(form, closed).items():
+                        out.setdefault(p[:i] + p[i + 1 :], set()).update(rows)
+                    return out
+
+                if graphs.fitting_ranking(fitted, table) is None:
+                    needed[name].add(constraint)
+        self.assertEqual(needed["tlingit"], {"stem", "clash", "suffix"})
+        self.assertEqual(needed["tlingit-dictionary"], {"stem", "closed", "clash", "suffix", "ident"})
+
+    def test_no_ranking_does_better(self):
+        """Over all rankings of the five constraints, the listed misses are as few as can be."""
+        for analysis, _, forms in self.sets.values():
+            tables = [(tuple(f["out"].split()), graphs.tlingit_table(f)) for f in forms.values()]
+            fewest = min(
+                sum(t[min(t, key=lambda p: [p[k] for k in order])] != {out} for out, t in tables)
+                for order in permutations(range(5))
+            )
+            self.assertEqual(fewest, len(analysis.misses))
+
+    def test_one_input_with_two_outputs(self):
+        # Neither source can be fitted in full over these tiers, whatever the constraints.
+        forms = self.sets["tlingit-dictionary"][2]
+        for x, y in (("tú-dáx̱", "tú-náx̱"), ("ká-dé", "tú-dé"), ("ká-náx̱", "áa-náx̱")):
+            self.assertEqual([forms[x][t] for t in self.TIERS], [forms[y][t] for t in self.TIERS])
+            self.assertNotEqual(forms[x]["out"], forms[y]["out"])
+        forms = self.sets["tlingit"][2]
+        self.assertEqual([forms["46"][t] for t in self.TIERS], [forms["51a"][t] for t in self.TIERS])
+        self.assertNotEqual(forms["46"]["out"], forms["51a"]["out"])
+
+    def test_the_sources_disagree(self):
+        x, y = self.sets["tlingit"][2]["51a"], self.sets["tlingit-dictionary"][2]["tú-dáx̱"]
+        self.assertEqual([x[t] for t in self.TIERS], [y[t] for t in self.TIERS])
+        self.assertEqual((x["out"], y["out"]), ("H L", "L H"))
+
+    def test_only_yaanax_separates_the_two_models(self):
+        """Each model tried on the other source. One Crippen form (73a) tells against the dictionary's model."""
+
+        def wrong(grammar, forms):
+            out = set()
+            for i, f in forms.items():
+                won = grammar.contenders(f["fragment"])
+                if {" ".join(y.labels("tone")) for y in won[min(won)]} != {f["out"]}:
+                    out.add(i)
+            return out
+
+        crippen, dictionary = (s[2] for s in self.sets.values())
+        self.assertEqual(wrong(_tlingit(), crippen), {"51a", "73a"})
+        blocked = {f"{d}-{s}" for d in ("hé", "wé", "yá", "yú") for s in ("dáx̱", "náx̱")}
+        misses = self.sets["tlingit-dictionary"][0].misses
+        self.assertEqual(wrong(_tlingit(without=("closed",)), dictionary), misses | blocked)
+
+
 class RankedCertificate(unittest.TestCase):
     """C-006. The cap-1 machine and majority rule are controls that must be rejected."""
 
@@ -745,6 +851,19 @@ class FiniteState(unittest.TestCase):
             if "fragment" in f:
                 outs = a.grammar.optimum(f["fragment"], score)[1]
                 self.assertEqual({y.labels("nasal") for y in outs}, {f["target"]}, f["id"])
+
+    def test_tlingit_closes_with_weights_and_with_ranking(self):
+        for folder in ("tlingit", "tlingit-dictionary"):
+            a = models()[folder]["clash"]
+            weights = {"stem": 3, "closed": 3, "clash": 3, "suffix": 1, "ident": 1}
+            g = a.grammar.grammar
+            score = hg(g, **{n: weights[n] for n in a.ranking})
+            self.assertTrue(closure(g, score, 5000).closed)
+            self.assertTrue(closure(g, ot(g, *a.ranking), 5000).closed)
+            for f in evidence.load(ROOT / "evidence" / folder / "forms.toml")[1]:
+                # These weights choose the same outputs as the ranking.
+                won = a.grammar.contenders(f["fragment"])
+                self.assertEqual(won[min(won, key=score)], won[min(won)])
 
 
 if __name__ == "__main__":

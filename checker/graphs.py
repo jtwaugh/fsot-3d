@@ -1,5 +1,5 @@
 """Independent check of SPEC 6 and the models of Western Bade, Itunyoso Triqui, Tsonga,
-Fuzhou, Copperbelt Bemba and Paraguayan Guarani. Imports nothing from src/fsot.
+Fuzhou, Copperbelt Bemba, Paraguayan Guarani and Tlingit. Imports nothing from src/fsot.
 
 Graphs are lists of elements (label, first slot, last slot), never symbol strings. Every
 output graph is enumerated, and constraints are read off the elements."""
@@ -202,6 +202,18 @@ def guarani(nasal, onset, stress, domain, out, unstressed_only):
     )
 
 
+def tlingit(tone, morph, out):
+    """Violations in the order stem, closed, clash, suffix, ident."""
+    changed = {"n": 0, "b": 0, "o": 0, "c": 0}
+    clashes = 0
+    for kind, first, last in morph:
+        for k in range(first, last + 1):
+            changed[kind] += carrier(tone, k)[0] != carrier(out, k)[0]
+        if kind in "oc" and first > 0:
+            clashes += carrier(out, first - 1)[0] == carrier(out, first)[0] == "H"
+    return changed["n"], changed["c"], clashes, changed["o"] + changed["c"], sum(changed.values())
+
+
 def tabulate(n, labels, count):
     """{violations: set of output label rows} over every fully toned output graph."""
     out = {}
@@ -254,6 +266,17 @@ def guarani_table(form, unstressed_only):
     for g in tier_graphs(n, "N", empty=True):
         out.setdefault(guarani(*tiers, g, unstressed_only), set()).add(heard(g, n))
     return out
+
+
+def tlingit_table(form, closed=True):
+    """closed=False leaves out that constraint."""
+    tone, morph = read(form["tone"]), read(form["morph"])
+
+    def count(g):
+        v = tlingit(tone, morph, g)
+        return v if closed else v[:1] + v[2:]
+
+    return tabulate(len(form["tone"].split()), "HL", count)
 
 
 def winners(profiles):
