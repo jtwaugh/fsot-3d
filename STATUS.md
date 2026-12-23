@@ -17,7 +17,7 @@ Only C-002, C-004, C-006 and C-007 have been reviewed. C-001 is known. Lamont an
 
 ## Evidence so far
 
-Nine languages are entered: 227 forms, of which 225 can be modelled now that a slot can hold a contour (SPEC 6). The other two, Western Bade 26e and Copperbelt Bemba BK13-25d, need slot loss. Western Bade has two models, Itunyoso Triqui, Tsonga and Copperbelt Bemba one each; San Martín Peras Mixtec, Tlingit and the three Min sets have none yet. All five models agree with an independent enumeration, on the data and on 60 random inputs each. It covers every output graph, except that Bemba forms over 8 moras are checked only against graphs that satisfy `keep`.
+Nine languages are entered, Tlingit from two sources: 267 forms, of which 265 can be modelled now that a slot can hold a contour (SPEC 6). The other two, Western Bade 26e and Copperbelt Bemba BK13-25d, need slot loss. Western Bade has two models, Itunyoso Triqui, Tsonga, Copperbelt Bemba and each Tlingit set one; San Martín Peras Mixtec and the three Min sets have none yet. All seven models agree with an independent enumeration, on the data and on 60 random inputs each. It covers every output graph, except that Bemba forms over 8 moras are checked only against graphs that satisfy `keep`.
 
 | Western Bade analysis | Fit | Finite-state? |
 |---|---|---|
@@ -44,10 +44,22 @@ Nine languages are entered: 227 forms, of which 225 can be modelled now that a s
 - **Finite-state on legal inputs, ranked or with weights 200, ..., 1** (C-007, reviewed once by a fresh agent). The ranked map has a transducer with 150 states. C-006's method had failed at caps 2 and above only because it also covered strings that encode no graph, where H continues from a toneless mora. So Bemba does not separate ranking from weighting either. What `closure` could not settle for the weights (cap 300,000 reached) the certificate settles.
 - The constraints are ours, built from Bickmore and Kula's rules with the forms in view, so the fit is a consistency check. `keep` and `bounded` each bundle several conditions. No form is `blocked`, because the first step of spreading almost always applies.
 
+**Tlingit, `clash`.** Two sources, kept apart because they disagree: "from inside" is tóodax̱ in Crippen's grammar and toodáx̱ in Twitchell's dictionary. The idea in both models is that a suffix cannot be H after an H. An ordinary stem or a determiner keeps its H and the suffix lowers; a relational noun, or the pronoun á, lowers and the suffix stays H.
+
+| Source | Ranking | Fit |
+|---|---|---|
+| Crippen (`tlingit`, 18 forms, none `blocked`) | stem, clash, suffix, ident | 17. Misses 51a |
+| Dictionary (`tlingit-dictionary`, 40 forms, 9 `blocked`) | stem, closed, clash, suffix, ident | 36. Misses three forms of tú "inside", and anax̱ |
+
+- **The new constraint is `closed`**: a suffix that ends in a consonant keeps its H. The dictionary states this as a rule, and 8 of its `blocked` forms need it (héidáx̱ "from here", against héide "towards here"). All five constraints are needed there. Crippen's set needs `stem`, `clash` and `suffix`; `ident` is kept only so that every input has one winner.
+- **Whether the sources really need different models rests on one word.** Crippen's yáanax̱ (73a) is the only form of that set that `closed` gets wrong. That source also lists yáanáx̱, and does not say what stem it is.
+- **The misses cannot be fixed over these tiers.** tú-dáx̱ and tú-náx̱ have the same input rows and different outputs, and so do 46 and 51a. No ranking of the five constraints misses fewer forms in either set. tú would need to be marked as an exception.
+- **Finite-state, ranked or weighted.** `closure` closes with 26 cost vectors under the ranking and 22 with weights 3, 3, 3, 1, 1, which choose the same outputs on every form. This is no surprise: `clash` looks at two neighbouring slots only, so Tlingit does not test the main question.
+- The stem classes follow each source's word classes, but the tier was added after the forms had been read, and the constraints were built from them, so the fit is a consistency check. Vowel length changes too and is not recorded.
+
 **Entered without a model.**
 
 - San Martín Peras Mixtec: 2 forms. A rise on one mora flattens before H (37); the same tones on two moras do not (40).
-- Tlingit: 18 forms. The suffix takes the opposite tone in 8 and three go the other way (5a, 44a, 46: the stem lowers instead). No `blocked` form was found, and no second tier is known to interact.
 - Min tone circle: Taiwanese (10 forms) and Xiamen (4), kept apart because the numerals differ. Every non-final tone moves one step round 55 → 33 → 21 → 51 → 55, and 24 joins at 33. Mortensen (2006, p. 98), citing Moreton, says OT predicts such circles should not exist. A constraint that lists input and output pairs would fit it and show nothing, so a model must say what it forbids. Neither set has a `blocked` form, and the Xiamen step 22 → 21 is missing because its example looks misprinted.
 - Fuzhou: 23 forms, 6 `blocked`. A non-final syllable under MLM or MHM changes its vowel; the same tones in last position do not. Only vowels are compared, not output tones. Some inputs are inferred, and phonetic symbols were read through missing fonts, so check a clean copy before resting anything on one symbol.
 

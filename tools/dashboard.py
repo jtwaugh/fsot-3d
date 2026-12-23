@@ -51,6 +51,19 @@ ABOUT = {
         "nonfinal": "No H spread onto the last mora of a word that does not end its phrase.",
         "spread": "An H on every mora. One violation per toneless mora.",
     },
+    "tlingit": {
+        "stem": "A stem that is not a relational noun or the pronoun á keeps its tone.",
+        "clash": "No H on a suffix right after an H.",
+        "suffix": "A suffix keeps its tone.",
+        "ident": "Every slot keeps its tone. The forms do not show that this is needed.",
+    },
+    "tlingit-dictionary": {
+        "stem": "A determiner keeps its tone.",
+        "closed": "A suffix that ends in a consonant keeps its tone.",
+        "clash": "No H on a suffix right after an H.",
+        "suffix": "A suffix keeps its tone.",
+        "ident": "Every slot keeps its tone.",
+    },
     "western-bade/derived-link": {
         "no_H_on_voiced": "No H on a slot with a voiced onset, unless it was H in the input.",
         "no_L_on_voiceless": "No L on a slot with a voiceless onset, unless it was L in the input.",

@@ -1,0 +1,428 @@
+# Tlingit, from the paradigms in Twitchell's dictionary. It is kept apart from evidence/tlingit because the two
+# sources disagree: 'from inside' is toodáx̱ here (p. 224) and tóodax̱ in Crippen's (51a).
+# H or L on each syllable; unmarked vowels are L. Inputs are the source's own bracketed analysis.
+# The source states that suffixes ending in a consonant are high, and that those ending in a vowel take the tone
+# opposite to the vowel before them (pp. 51, 56, 86, 179). Stem lowering is seen only in the forms.
+# n is what the source calls a determiner; b is a relational base, or the pronoun á.
+# -wu is analysed as L in most entries and as H in jeewú, and is entered as the source has it.
+# Vowel length also changes and is not in the rows. "+" in the source marks a stem that lengthens.
+# Gaps: only paradigms with a printed analysis are entered, so there are no ordinary nouns here. Variants
+# that lose the suffix vowel (héitx̱, kaax̱) are left out, since they have no slot for its tone.
+
+[language]
+name = "Tlingit (dictionary)"
+family = "Na-Dene"
+slot = "syllable"
+surface = "tone"
+source = "Twitchell (ed.), Tlingit Dictionary, 2018-07-23, https://tlingitlanguage.com/wp-content/uploads/2018/07/dictionary.pdf (page = printed page, PDF page less 22), nouns mostly from Leer and verbs from Eggleston"
+read = "suffix entries on pp. 51, 56, 86, 179, 225 and 255, and the paradigms on pp. 16, 40, 103, 105, 122, 132, 224-225, 244, 264-265 and 270, 2026-12-23"
+
+[language.tiers]
+tone = ["H", "L"]
+morph = ["n", "b", "o", "c"]  # stem: b relational base or the pronoun á, n determiner; suffix: o ends in a vowel, c in a consonant
+
+[[form]]
+id = "hé-dáx̱"
+page = 105
+gloss = "from here"
+printed = "[hé+-dáx̱] héidáx̱"
+tone = "H H"
+morph = "n c"
+out = "H H"
+kind = "blocked"
+
+[[form]]
+id = "hé-dé"
+page = 105
+gloss = "towards here"
+printed = "[hé+-dé] héide"
+tone = "H H"
+morph = "n o"
+out = "H L"
+kind = "applies"
+
+[[form]]
+id = "hé-náx̱"
+page = 105
+gloss = "through here"
+printed = "[hé+-náx̱] héináx̱"
+tone = "H H"
+morph = "n c"
+out = "H H"
+kind = "blocked"
+
+[[form]]
+id = "hé-t-wu"
+page = 105
+gloss = "located here"
+printed = "[hé+-t+-wu] héidu"
+tone = "H L"
+morph = "n o"
+out = "H L"
+kind = "control"
+
+[[form]]
+id = "wé-dáx̱"
+page = 244
+gloss = "from there"
+printed = "[wé+-dáx̱] wéidáx̱"
+tone = "H H"
+morph = "n c"
+out = "H H"
+kind = "blocked"
+
+[[form]]
+id = "wé-dé"
+page = 244
+gloss = "towards there"
+printed = "[wé+-dé] wéide"
+tone = "H H"
+morph = "n o"
+out = "H L"
+kind = "applies"
+
+[[form]]
+id = "wé-náx̱"
+page = 244
+gloss = "through there"
+printed = "[wé+-náx̱] wéináx̱"
+tone = "H H"
+morph = "n c"
+out = "H H"
+kind = "blocked"
+
+[[form]]
+id = "wé-t-wu"
+page = 244
+gloss = "located there"
+printed = "[wé+-t+-wu] wéidu"
+tone = "H L"
+morph = "n o"
+out = "H L"
+kind = "control"
+
+[[form]]
+id = "yá-dáx̱"
+page = 264
+gloss = "from right here"
+printed = "[yá+-dáx̱] yáadáx̱"
+tone = "H H"
+morph = "n c"
+out = "H H"
+kind = "blocked"
+
+[[form]]
+id = "yá-dé"
+page = 264
+gloss = "towards right here"
+printed = "[yá+-dé] yáade"
+tone = "H H"
+morph = "n o"
+out = "H L"
+kind = "applies"
+
+[[form]]
+id = "yá-náx̱"
+page = 264
+gloss = "through right here"
+printed = "[yá+-náx̱] yáanáx̱"
+tone = "H H"
+morph = "n c"
+out = "H H"
+kind = "blocked"
+
+[[form]]
+id = "yá-t-wu"
+page = 264
+gloss = "located right here"
+printed = "[yá+-t+-wu] yáadu"
+tone = "H L"
+morph = "n o"
+out = "H L"
+kind = "control"
+
+[[form]]
+id = "yú-dáx̱"
+page = 270
+gloss = "from over yonder"
+printed = "[yú+-dáx̱] yóodáx̱"
+tone = "H H"
+morph = "n c"
+out = "H H"
+kind = "blocked"
+
+[[form]]
+id = "yú-dé"
+page = 270
+gloss = "towards over yonder"
+printed = "[yú+-dé] yóode"
+tone = "H H"
+morph = "n o"
+out = "H L"
+kind = "applies"
+note = "The source glosses it 'from there', which looks like a slip."
+
+[[form]]
+id = "yú-náx̱"
+page = 270
+gloss = "through over yonder"
+printed = "[yú+-náx̱] yóonáx̱"
+tone = "H H"
+morph = "n c"
+out = "H H"
+kind = "blocked"
+
+[[form]]
+id = "yú-t-wu"
+page = 270
+gloss = "located over yonder"
+printed = "[yú+-t+-wu] yóodu"
+tone = "H L"
+morph = "n o"
+out = "H L"
+kind = "control"
+
+[[form]]
+id = "haa-dé"
+page = 103
+gloss = "towards here"
+printed = "[haa+-dé] haadé"
+tone = "L H"
+morph = "n o"
+out = "L H"
+kind = "control"
+
+[[form]]
+id = "haan-dé"
+page = 103
+gloss = "towards here"
+printed = "[haan+-dé] haandé"
+tone = "L H"
+morph = "n o"
+out = "L H"
+kind = "control"
+
+[[form]]
+id = "ká-dáx̱"
+page = 132
+gloss = "from the top of"
+printed = "[ká+-dáx̱] -kaadáx̱"
+tone = "H H"
+morph = "b c"
+out = "L H"
+kind = "applies"
+
+[[form]]
+id = "ká-dé"
+page = 132
+gloss = "towards the top of"
+printed = "[ká+-dé] -kaadé"
+tone = "H H"
+morph = "b o"
+out = "L H"
+kind = "applies"
+
+[[form]]
+id = "ká-náx̱"
+page = 132
+gloss = "through the top of"
+printed = "[ká+-náx̱] -kaanáx̱"
+tone = "H H"
+morph = "b c"
+out = "L H"
+kind = "applies"
+note = "Also printed -kanax̱, with no high tone."
+
+[[form]]
+id = "ká-wu"
+page = 132
+gloss = "located on the top of"
+printed = "[ká+-wu] -káwu"
+tone = "H L"
+morph = "b o"
+out = "H L"
+kind = "control"
+
+[[form]]
+id = "yá-face-dáx̱"
+page = 265
+gloss = "from the face of"
+printed = "[yá+-dáx̱] -yaadáx̱"
+tone = "H H"
+morph = "b c"
+out = "L H"
+kind = "applies"
+
+[[form]]
+id = "yá-face-dé"
+page = 265
+gloss = "towards the face of"
+printed = "[yá+-dé] -yaadé"
+tone = "H H"
+morph = "b o"
+out = "L H"
+kind = "applies"
+
+[[form]]
+id = "yá-face-náx̱"
+page = 265
+gloss = "through the face of"
+printed = "[yá+-náx̱] -yaanáx̱"
+tone = "H H"
+morph = "b c"
+out = "L H"
+kind = "applies"
+note = "Also printed -yanax̱, with no high tone."
+
+[[form]]
+id = "yá-face-wu"
+page = 265
+gloss = "located on the face of"
+printed = "[yá+-wu] -yáwu"
+tone = "H L"
+morph = "b o"
+out = "H L"
+kind = "control"
+
+[[form]]
+id = "tú-g̱áa"
+page = 224
+gloss = "pleasing"
+printed = "[tú+-g̱áa] -tóog̱aa"
+tone = "H H"
+morph = "b o"
+out = "H L"
+kind = "applies"
+
+[[form]]
+id = "tú-dáx̱"
+page = 224
+gloss = "from inside"
+printed = "[tú+-dáx̱] -toodáx̱"
+tone = "H H"
+morph = "b c"
+out = "L H"
+kind = "applies"
+note = "Crippen's (51a) has tóodax̱."
+
+[[form]]
+id = "tú-dé"
+page = 225
+gloss = "towards the inside of"
+printed = "[tú+-dé] -tóode"
+tone = "H H"
+morph = "b o"
+out = "H L"
+kind = "applies"
+
+[[form]]
+id = "tú-náx̱"
+page = 225
+gloss = "through the inside of"
+printed = "[tú+-náx̱] -tóonáx̱"
+tone = "H H"
+morph = "b c"
+out = "H H"
+kind = "blocked"
+note = "Same input rows as tú-dáx̱ and ká-náx̱, which lower the stem."
+
+[[form]]
+id = "tú-wu"
+page = 225
+gloss = "located inside"
+printed = "[tú+-wu] -tóowu"
+tone = "H L"
+morph = "b o"
+out = "H L"
+kind = "control"
+
+[[form]]
+id = "jee-dáx̱"
+page = 122
+gloss = "from someone's possession"
+printed = "[jee + -dáx̱] jeedáx̱"
+tone = "L H"
+morph = "b c"
+out = "L H"
+kind = "control"
+
+[[form]]
+id = "jee-dé"
+page = 122
+gloss = "towards someone's possession"
+printed = "[jee + -dé] jeedé"
+tone = "L H"
+morph = "b o"
+out = "L H"
+kind = "control"
+
+[[form]]
+id = "jee-náx̱"
+page = 122
+gloss = "through someone's possession"
+printed = "[jee + -náx̱] jeenáx̱"
+tone = "L H"
+morph = "b c"
+out = "L H"
+kind = "control"
+
+[[form]]
+id = "jee-wú"
+page = 122
+gloss = "located in someone's possession"
+printed = "[jee + -wú] jeewú"
+tone = "L H"
+morph = "b o"
+out = "L H"
+kind = "control"
+
+[[form]]
+id = "áa-g̱áa"
+page = 16
+gloss = "after it"
+printed = "[áa-g̱áa] aag̱áa"
+tone = "H H"
+morph = "b o"
+out = "L H"
+kind = "applies"
+
+[[form]]
+id = "áa-dáx̱"
+page = 16
+gloss = "from it"
+printed = "[áa-dáx̱] aadáx̱"
+tone = "H H"
+morph = "b c"
+out = "L H"
+kind = "applies"
+
+[[form]]
+id = "áa-dé"
+page = 16
+gloss = "towards it"
+printed = "[áa-dé] aadé"
+tone = "H H"
+morph = "b o"
+out = "L H"
+kind = "applies"
+
+[[form]]
+id = "áa-náx̱"
+page = 16
+gloss = "through it"
+printed = "[áa-náx̱] anax̱"
+tone = "H H"
+morph = "b c"
+out = "L L"
+kind = "applies"
+note = "Both tones are lost."
+
+[[form]]
+id = "áa-wu"
+page = 16
+gloss = "located at it"
+printed = "[áa-wu] áwu"
+tone = "H L"
+morph = "b o"
+out = "H L"
+kind = "control"
