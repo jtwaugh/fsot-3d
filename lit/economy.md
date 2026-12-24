@@ -126,4 +126,5 @@ Two searches, summaries and snippets only.
 3. Compute, for each pair of rival analyses we have, the exchange rate at which the choice flips.
 4. Say which data favour ranking over weights.
 5. Price a compound boundary, a lexical stratum, on the Finnish list.
-6. Price the Tsua depression exceptions as a nasal, a tone or a flag. The brief is `tsua-prompt.md`; it needs a root list we do not have.
+6. Finish the Tsua depression exceptions. Priced from counts in `tsua.md`: tone and a flag tie, a nasal loses, and 11 of 41 are predictable. Whether the other 30 are needs an unpublished root list.
+7. Do the same for Uyghur neutral roots, the fourth tone height in Cua, and lost voicing in Khoekhoe. The briefs are `uyghur-prompt.md`, `cua-prompt.md` and `khoekhoe-prompt.md`. Only Uyghur has a public corpus.
