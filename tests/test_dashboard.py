@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -21,6 +22,31 @@ class Dashboard(unittest.TestCase):
         start = page.index('type="application/json">') + len('type="application/json">')
         inline = json.loads(page[start : page.index("</script>", start)])
         self.assertEqual(inline, json.loads(json.dumps(self.data)))
+
+    def test_site_is_up_to_date(self):
+        for name, text in dashboard.site(self.data).items():
+            saved = (ROOT / "site" / name).read_text(encoding="utf-8")
+            self.assertTrue(saved == text, f"site/{name} is stale: run tools/dashboard.py --site")
+
+    def test_links_and_word_references_lead_somewhere(self):
+        slug = lambda *parts: re.sub(r"[^A-Za-z0-9]+", "-", "-".join(parts)).strip("-")
+        data = self.data
+        words = [(lang["id"], f["id"]) for lang in data["languages"] for f in lang["forms"]]
+        slugs = [f["slug"] for lang in data["languages"] for f in lang["forms"]]
+        slugs += [slug("grammar", g["id"]) for g in data["grammars"]]
+        slugs += [slug("rule", g["id"], c["name"]) for g in data["grammars"] for c in g["constraints"]]
+        slugs += [slug("choice", c["id"]) for c in data["choices"]] + [slug("note", n["id"]) for n in data["notes"]]
+        slugs += [slug("claim", c.lower()) for c in data["claims"]]
+        self.assertEqual(len(slugs), len(set(slugs)))
+        for choice in data["choices"]:
+            for word in choice["words"]:
+                self.assertIn(tuple(word.split("/")), words)
+            self.assertTrue((ROOT / choice["source"]).exists(), choice["source"])
+        for item in data["choices"] + data["notes"]:
+            for link in re.findall(r"\]\(#([^)]+)\)", item["body"]):
+                self.assertIn(link, slugs)
+        for name, claim in data["claims"].items():
+            self.assertTrue(claim["plain"], name)
 
     def test_first_candidate_is_right_exactly_when_the_checker_says_so(self):
         for lang in self.data["languages"]:

@@ -1,15 +1,12 @@
-"""Build the 3D tier viewer: one self-contained page from evidence/ and the models.
+"""Which tiers each form forces, and its output with links, for the dashboard (tools/dashboard.py).
 
-usage: tiers.py [output file]     (default: build/tiers.html)
-
-The page sorts forms by "tiers forced". Two forms of a language clash on a set of tiers if their input
+Two forms of a language clash on a set of tiers if their input
 rows on those tiers are the same and their outputs differ. A form's count is the size of the smallest
 set, always with the surface tier in it, on which the form clashes with no other. It is a lower bound
 that holds for the forms as coded: a form with nothing to compare it with gets 1, which says little.
 This is lit/economy/drop.py asked of one form at a time.
 """
 
-import json
 import sys
 from itertools import combinations
 from pathlib import Path
@@ -88,24 +85,3 @@ def collect():
             })
         languages.append({"key": folder.name, "name": lang["name"], "slot": lang["slot"], "tiers": tiers, "forms": rows})
     return languages
-
-
-def page(data):
-    text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-    before, after = (ROOT / "dashboard" / "tiers.html").read_text(encoding="utf-8").split("/*DATA*/")
-    return before + text + after
-
-
-def write(out):
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page(collect()), encoding="utf-8")
-    print(f"{out} ({out.stat().st_size // 1024} KB)")
-
-
-def main(args):
-    write(Path(args[0]) if args else ROOT / "build" / "tiers.html")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))

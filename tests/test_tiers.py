@@ -1,4 +1,3 @@
-import json
 import sys
 import tomllib
 import unittest
@@ -45,11 +44,6 @@ class Tiers(unittest.TestCase):
             for f in lang["forms"]:
                 cells = ["/".join(l for l, a, b in f["out"] if a <= k <= b) or "." for k in range(f["n"])]
                 self.assertEqual(cells, attested[f["id"]], (lang["key"], f["id"]))
-
-    def test_page_holds_the_data(self):
-        page = tiers.page(self.data)
-        start = page.index('type="application/json">') + len('type="application/json">')
-        self.assertEqual(json.loads(page[start : page.index("</script>", start)]), self.data)
 
 
 if __name__ == "__main__":

@@ -44,7 +44,8 @@ def by_pairs(forms, tiers):
     return len(forms) - kept
 
 
-def report(folder, verbose):
+def measure(folder):
+    """The counts for one language: words any grammar must miss, for the surface tier with every set of other tiers."""
     lang, forms = evidence.load(folder / "forms.toml")
     forms = [f for f in forms if "fragment" in f]
     surface = lang["surface"]
@@ -55,7 +56,17 @@ def report(folder, verbose):
     for k in kept:
         assert miss[k] == by_pairs(forms, k), (folder.name, k)
     floor = miss[kept[-1]]
-    print(f"{lang['name']}: {len(forms)} forms")
+    enough = [k for k in kept if miss[k] == floor]
+    least = [k for k in enough if not any(set(j) < set(k) for j in enough)]
+    forced = [t for t in others if miss[tuple(x for x in kept[-1] if x != t)] > floor]
+    return {"name": lang["name"], "forms": len(forms), "kept": kept, "tables": tables, "miss": miss, "floor": floor,
+            "least": least, "forced": forced}  # fmt: skip
+
+
+def report(folder, verbose):
+    m = measure(folder)
+    kept, tables, miss, floor, least, forced = (m[k] for k in ("kept", "tables", "miss", "floor", "least", "forced"))
+    print(f"{m['name']}: {m['forms']} forms")
     for k in kept:
         sizes = Counter({rows: sum(map(len, outs.values())) for rows, outs in tables[k].items()})
         compared = sum(n for n in sizes.values() if n > 1)
@@ -64,9 +75,6 @@ def report(folder, verbose):
             for outs in tables[k].values():
                 if len(outs) > 1:
                     print("    " + " | ".join(f"{' '.join(c or '.' for c in o)}: {', '.join(i)}" for o, i in outs.items()))
-    enough = [k for k in kept if miss[k] == floor]
-    least = [k for k in enough if not any(set(j) < set(k) for j in enough)]
-    forced = [t for t in others if miss[tuple(x for x in kept[-1] if x != t)] > floor]
     print(f"  extra tier needed: {'yes' if miss[kept[0]] > floor else 'not shown'}; "
           f"forced one by one: {', '.join(forced) or 'none'}; "
           f"smallest sets that do as well as all tiers: {'; '.join(' + '.join(k) for k in least)}")  # fmt: skip
