@@ -13,6 +13,7 @@ Written 2026-12-23. Follows `odd-constraints.md`. This is a **proposal**, with a
 5. This puts a weighted (harmonic) grammar over grammars on top of a ranked (OT) grammar over words. The guess that this explains why languages rank, because rankings are cheaper to pick out than weights, is **killed** in its general form.
 6. Kinyarwanda tone cannot be stated on the tone tier alone as coded, but syllables or morphemes would each be enough to tell the forms apart. Five of the other languages (Tlingit in both datasets) also force at least one extra tier.
 7. On 44,040 Finnish words a harmony tier saves about 22,000 bits for 60, but the same dependency as states costs only 89 bits more. The principle picks the tier's members, not tiers over states. See `finnish.md`.
+8. So economy justifies distinctions, and only sometimes tiers. History supplies the distinctions and economy filters them. `strata.md` states this, with languages to test it on.
 
 ## Derived and lexical strata
 
@@ -125,3 +126,4 @@ Two searches, summaries and snippets only.
 3. Compute, for each pair of rival analyses we have, the exchange rate at which the choice flips.
 4. Say which data favour ranking over weights.
 5. Price a compound boundary, a lexical stratum, on the Finnish list.
+6. Price the Tsua depression exceptions as a nasal, a tone or a flag. The brief is `tsua-prompt.md`; it needs a root list we do not have.
