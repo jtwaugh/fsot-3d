@@ -11,6 +11,7 @@ Written 2026-12-23. Follows `odd-constraints.md`. This is a **proposal**, with a
 3. Proposed principle: choose the grammar with the smallest total of labels, states and unexplained forms, in bits. A shared stratum is paid for once, a constraint's private states each time.
 4. On the four Kinyarwanda misses this rejects listing exceptions, and **cannot choose** between marking *-aga* and counting suffix moras.
 5. This puts a weighted (harmonic) grammar over grammars on top of a ranked (OT) grammar over words. The guess that this explains why languages rank, because rankings are cheaper to pick out than weights, is **killed** in its general form.
+6. Kinyarwanda tone cannot be stated on the tone tier alone as coded, but syllables or morphemes would each be enough to tell the forms apart. Five of the other languages (Tlingit in both datasets) also force at least one extra tier.
 
 ## Derived and lexical strata
 
@@ -22,6 +23,32 @@ Written 2026-12-23. Follows `odd-constraints.md`. This is a **proposal**, with a
 **Lexical: *-aga*.** `5L-2` and `18-2` have the same input rows, and only `18-2` ends in *-aga*. No machine reading those rows can tell them apart, however many states it has. This shows the label is new information, not that it is needed: no two of the 94 forms have the same input rows and different outputs.
 
 So states and strata compete directly only when the stratum is derived. A lexical label competes with another generalisation, or with a list of exceptions.
+
+## Which strata the forms force
+
+Drop a tier from the input rows and look for two forms that become the same but have different outputs. Any grammar that sees only the remaining rows and gives one output per input must miss one of them, whatever its constraints, ranking or weights. "Must miss" is the fewest forms such a grammar can miss. This is exhaustive over the entered forms and every set of tiers, with the surface tier always kept.
+
+| Language | Forms | Surface tier alone must miss | All tiers must miss | Smallest sets of extra tiers that do as well as all |
+|---|---|---|---|---|
+| Kinyarwanda | 94 | 7 | 0 | syllable, **or** morph |
+| Copperbelt Bemba | 96 | 10 | 1 | syllable and word |
+| Paraguayan Guarani | 59 | 21 | 0 | onset and stress |
+| Tlingit, dictionary | 40 | 16 | 4 | morph |
+| Tlingit, Crippen | 18 | 3 | 1 | morph |
+| Tsonga | 29 | 4 | 0 | laryngeal |
+| Western Bade | 23 | 4 | 0 | laryngeal |
+| Triqui, Fuzhou, Taiwanese, Xiamen, Mixtec | 59 | 0 | 0 | nothing shown |
+
+- **Kinyarwanda needs something besides tone, but not a particular tier.** Syllables alone or morphemes alone remove every clash. In five of the seven clashes the stem starts on the same mora, and the third mora is an object marker in one word and the second half of a long tense vowel in the other (`5H-2`, `19Hs-1`). Either tier shows that. Using both has to be argued from economy.
+- **Bemba and Guarani each need two extra tiers**, given the tiers on offer. Dropping either one adds misses.
+- **Phrase (Bemba, Bade) and domain (Guarani) are not forced.** They may still make a grammar shorter.
+- **The five languages with no clash show almost nothing.** Only 6 of their 59 forms, all Triqui, share a surface-tier input with another form, so the rest could not have clashed.
+
+Limits:
+
+- The result is about the rows as coded. A richer input on the surface tier could remove a clash without a new tier. In Guarani the nasal row leaves out nasal consonants, so part of what "onset" supplies is nasality.
+- The Tlingit labels were added after the forms were read, to state a model.
+- No clash does not mean a tier set is enough for any reasonable grammar. With all tiers only 4 of the 94 Kinyarwanda forms share an input.
 
 ## The test case
 
@@ -80,7 +107,7 @@ What is left is a question: **which data make ranking the cheaper choice?** In t
 - The 12 to 56 bit figures come from codes chosen by hand. Trust the gap to the exceptions, not the order of the two rules.
 - The state-annotation fact in conclusion 1 is textbook automata theory, stated from memory.
 - The spans were checked against the independent checker's costs, with one program. They are not in the engine or `SPEC.md`.
-- Scripts: `economy/span.py`, `economy/price.py` and `economy/weigh.py`, each under half a minute. They are not in CI.
+- Scripts: `economy/drop.py`, `economy/span.py`, `economy/price.py` and `economy/weigh.py`, each under half a minute. They are not in CI.
 
 ## Known already
 
