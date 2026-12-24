@@ -730,6 +730,107 @@ class Tlingit(unittest.TestCase):
         self.assertEqual(wrong(_tlingit(without=("closed",)), dictionary), misses | blocked)
 
 
+class OwnerLinks(unittest.TestCase):
+    def grammar(self, whole):
+        tones = [None, "H@a", "H@b"]
+
+        def lost(state, was, o):
+            return (state[0] | {was}, state[1] | {o["t"] and o["t"][0]}), 0
+
+        return FragmentGrammar(
+            {"t": tones, "m": ["a", "b"]},
+            {"t": tones},
+            {
+                "lost": correspondence(
+                    (frozenset(), frozenset()), lost, lambda i: i["t"] and i["t"][0], lambda s: len(s[0] - s[1] - {None})
+                ),
+                "home": per_slot(lambda i, o: int(bool(o["t"]) and o["t"][0] != "H@" + o["m"][0])),
+                "short": per_slot(lambda i, o: int(bool(o["t"]))),
+                "last": banned_fragments(Fragment.parse({"t": "H@a", "m": "a"})),
+            },
+            owners={"t": "m"},
+            whole=whole,
+        )
+
+    def test_links_are_drawn_from_the_input(self):
+        g, x = self.grammar(True), Fragment.parse({"t": "H - H", "m": "a b -"})
+        self.assertEqual(g.link(x).labels("t"), ("H@a", "H@a", "H@b"))
+        self.assertEqual(g.link(x).heard("t"), x.labels("t"))
+        self.assertEqual([e[1:3] for e in g.link(x).elements("t")], [e[1:3] for e in x.elements("t")])
+
+    def test_an_owner_is_required(self):
+        g = FragmentGrammar({"t": [None, "H@a"], "m": [None, "a"]}, {}, {"c": per_slot(lambda i, o: 0)}, owners={"t": "m"})
+        with self.assertRaises(ValueError):
+            g.link(Fragment.parse({"t": "H", "m": "."}))
+
+    def test_computing_arcs_when_needed_changes_nothing(self):
+        big, small, rng = self.grammar(True), self.grammar(False), random.Random(3)
+        for _ in range(80):
+            n = rng.randint(1, 5)
+            rows = {t: " ".join(rng.choice(c + ["-"] * bool(k)) for k in range(n)) for t, c in (("t", ["H"]), ("m", ["a", "b"]))}
+            x = Fragment.parse(rows)
+            table = big.contenders(x)
+            self.assertEqual(table, small.contenders(x))
+            for order in permutations(big.names):
+                score = ot(big.grammar, *order)
+                self.assertEqual(big.optimum(x, score), small.optimum(x, score))
+
+
+class Kinyarwanda(unittest.TestCase):
+    TIERS = ("tone", "syllable", "morph")
+
+    def setUp(self):
+        self.analysis = models()["kinyarwanda"]["owned"]
+        self.grammar = self.analysis.grammar
+        self.score = ot(self.grammar.grammar, *self.analysis.ranking)
+        self.forms = evidence.load(ROOT / "evidence" / "kinyarwanda" / "forms.toml")[1]
+
+    @staticmethod
+    def links(fragment):
+        return tuple((e[0].split("@")[1], e[1], e[2]) for e in fragment.elements("tone"))
+
+    def test_every_form_matches_enumeration(self):
+        self.assertEqual(self.analysis.ranking, self.grammar.names)
+        wrong = set()
+        for f in self.forms:
+            table = graphs.kinyarwanda_table(f)
+            best, outs = self.grammar.optimum(f["fragment"], self.score)
+            self.assertEqual(best, min(table), f["id"])
+            self.assertEqual({self.links(y) for y in outs}, table[best], f["id"])
+            if {graphs.heard([("H", a, b) for _, a, b in g], len(f["target"])) for g in table[best]} != {tuple(f["out"].split())}:
+                wrong.add(f["id"])
+        self.assertEqual(wrong, self.analysis.misses)
+
+    def test_printed_graphs_are_matched_link_for_link(self):
+        printed = [f for f in self.forms if "graph" in f]
+        self.assertEqual(len(printed), 21)
+        for f in printed:
+            for y in self.grammar.optimum(f["fragment"], self.score)[1]:
+                spans = [[e[1:3] for e in x.elements("tone")] for x in (y, f["graph"])]
+                self.assertEqual(*spans, f["id"])
+
+    def test_random_inputs_match_enumeration(self):
+        rng = random.Random(5)
+        for trial in range(100):
+            rows, used, kind = {"tone": [], "syllable": [], "morph": []}, set(), None
+            for k in range(rng.randint(1, 4 if trial % 5 == 0 else 3)):
+                same = k and rng.random() < 0.3
+                kind = kind if same else rng.choice(["neg", "inf", "sm", "tm", "om", "om", "root", "suf"])
+                rows["morph"].append("-" if same else kind)
+                rows["syllable"].append("s")
+                if kind in ("neg", "tm", "root", "suf") and kind not in used and rng.random() < 0.6:
+                    used.add(kind)
+                    rows["tone"].append("H")
+                else:
+                    rows["tone"].append("-" if k and rows["tone"][-1] != "." and rng.random() < 0.2 else ".")
+            form = {t: " ".join(r) for t, r in rows.items()}
+            table = graphs.kinyarwanda_table(form, single=False)
+            mine = self.grammar.contenders(Fragment.parse(form))
+            self.assertEqual(set(mine), graphs.winners(table))
+            for p, outs in mine.items():
+                self.assertEqual({self.links(y) for y in outs}, table[p])
+
+
 class RankedCertificate(unittest.TestCase):
     """C-006. The cap-1 machine and majority rule are controls that must be rejected."""
 
@@ -815,6 +916,7 @@ class Runner(unittest.TestCase):
         self.check('kind = "applies"', 'kind = "aplies"', "kind must be")
         self.check('gloss = "I pressed"\n', "", "missing")
         self.check('id = "12a"', 'id = "12a"\nnots = "x"', "unknown or unused")
+        self.check('id = "12a"', 'id = "12a"\nlinked = "L L L L"', "different labels")
 
     def test_contours_need_a_declared_tier(self):
         self.check('out       = "H H H H"', 'out       = "H H/L H H"', "not a contour tier")
@@ -824,6 +926,12 @@ class Runner(unittest.TestCase):
     def test_every_language_loads(self):
         for path in sorted((ROOT / "evidence").glob("*/forms.toml")):
             evidence.load(path)
+
+    def test_printed_graphs_are_kept(self):
+        forms = {f["id"]: f for f in evidence.load(ROOT / "evidence" / "kinyarwanda" / "forms.toml")[1]}
+        self.assertEqual(sum("graph" in f for f in forms.values()), 21)
+        # Figure 2d: one H on three object markers, not three Hs.
+        self.assertEqual(forms["5H-3"]["graph"].elements("tone"), [("H", 2, 4, False)])
 
     def test_a_form_that_breaks_a_model_is_unexpected(self):
         self.check('out       = "H H H H"', 'out       = "H H L H"', "UNEXPECTED")

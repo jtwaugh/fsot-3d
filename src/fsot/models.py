@@ -290,6 +290,116 @@ def _tlingit(without=()):
 _TLINGIT = ("stem", "closed", "clash", "suffix", "ident")
 
 
+def _kinyarwanda(without=()):
+    """Slots are moras, and an H is linked to the morpheme it belongs to. The stem is everything from the
+    first object marker on, or from the radical if there is none."""
+    stem = ("root", "suf")  # the owners whose H can move within the stem
+
+    def H(x):
+        """(owner, starts) of the H on a slot, or (None, False)."""
+        return (x["tone"][0].split("@")[1], x["tone"][1]) if x["tone"] else (None, False)
+
+    def sees(i):
+        return H(i)[0]
+
+    def on(x, *morphs):
+        return x["morph"][0] in morphs
+
+    def machine(start, step):
+        """A constraint on the output graph alone."""
+        return correspondence(start, lambda state, _, o: step(state, o), lambda i: None)
+
+    # Which owners have had their H so far, in the input and in the output.
+    def tally(state, was, o):
+        ins, outs = state
+        return ins | ({was} - {None}), outs | ({H(o)[0]} - {None})
+
+    def count(cost):
+        """cost(owners with an H in the input, in the output), charged once per word."""
+        empty = (frozenset(), frozenset())
+        return correspondence(empty, lambda s, was, o: (tally(s, was, o), 0), sees, lambda s: cost(*s))
+
+    def copies(state, was, o):
+        owner, starts = H(o)
+        return tally(state, was, o), int(starts and owner in state[1])
+
+    def rightward(past, was, o):
+        return past | ({was} - {None}), int(H(o)[0] in past)
+
+    def displaced(state, was, o):
+        ins, outs = tally(state, was, o)
+        return (ins, outs), len(ins ^ outs)
+
+    # Feet are pairs of moras counted from the start of the word, leaving out an initial nti-.
+    # state: is the next mora the first of a foot; does a radical H end on a second mora just before it?
+    def feet(state, o):
+        first, open_ = state
+        if first is None:
+            first = True
+            if on(o, "neg"):
+                return (None, False), 0
+        owner, starts = H(o)
+        mine = owner == "root"
+        ended = open_ and not (mine and not starts)
+        return (not first, mine and not first), int(ended) + int(mine and starts and not first)
+
+    # state: 0 before the object markers, 1 on the first, 2 after it
+    def first_om(stage, o):
+        if on(o, "om"):
+            stage = 1 if stage == 0 else 2 if o["morph"][1] else stage
+        return stage, int(stage == 1 and on(o, "om") and H(o)[0] == "suf")
+
+    def early(k, o):
+        return min(k + 1, 3), int(k < 3 and on(o, "root") and H(o)[0] == "suf")
+
+    # state: 0 before the object markers, 1 while waiting for a stem H, 2 once it has begun
+    def lag(state, o):
+        if state == 0 and on(o, "om"):
+            state = 1
+        if state == 1 and H(o)[0] in stem:
+            state = 2
+        return state, int(state == 1)
+
+    # state: has a radical H begun, and is its radical still to come?
+    def reach(waiting, o):
+        mine = H(o)[0] == "root"
+        waiting = waiting or (mine and not on(o, "root"))
+        return waiting and not on(o, "root"), int(waiting and not mine)
+
+    constraints = {
+        # Each input H is at most one output H, and no H is new.
+        "one_each": correspondence((frozenset(), frozenset()), copies, sees, lambda s: len(s[1] - s[0])),
+        "not_initial": machine(True, lambda first, o: (False, int(first and bool(o["tone"])))),
+        # A word that had an H still has one.
+        "some_H": count(lambda ins, outs: int(bool(ins) and not outs)),
+        "stay_in_stem": per_slot(lambda i, o: int(H(o)[0] in stem and not on(o, "om", *stem))),
+        "not_rightward": correspondence(frozenset(), rightward, sees),
+        "keep_H": count(lambda ins, outs: len(ins - outs)),
+        # A radical H begins and ends on the first mora of a foot.
+        "radical_on_feet": correspondence((None, False), lambda s, _, o: feet(s, o), lambda i: None, lambda s: int(s[1])),
+        "suffix_not_on_first_om": machine(0, first_om),
+        # A suffixal H is not on the radical within the first three moras of the word.
+        "suffix_not_early": machine(0, early),
+        # A stem H is as near as possible to the start of the first object marker.
+        "to_om": machine(0, lag),
+        # A radical H covers every mora up to the first one of its radical.
+        "reach_radical": machine(False, reach),
+        "short": per_slot(lambda i, o: int(bool(o["tone"]))),
+        # An H is not far from where it was.
+        "near": correspondence((frozenset(), frozenset()), displaced, sees),
+    }
+    constraints = {n: c for n, c in constraints.items() if n not in without}
+    tones = [None, "H@neg", "H@tm", *(f"H@{m}" for m in stem)]
+    tiers = {"tone": tones, "syllable": ["s"], "morph": ["neg", "inf", "sm", "tm", "om", "root", "suf"]}
+    return FragmentGrammar(tiers, {"tone": tones}, constraints, owners={"tone": "morph"}, whole=False)
+
+
+_KINYARWANDA = (
+    "one_each", "not_initial", "some_H", "stay_in_stem", "not_rightward", "keep_H", "radical_on_feet",
+    "suffix_not_on_first_om", "suffix_not_early", "to_om", "reach_radical", "short", "near",
+)  # fmt: skip
+
+
 def models():
     """{evidence folder: {analysis name: Analysis}}"""
     return {
@@ -375,6 +485,16 @@ def models():
                 _TLINGIT,
                 # tú acts like a determiner except in tú-dáx̱, and anax̱ loses both its H tones.
                 frozenset({"tú-g̱áa", "tú-dé", "tú-náx̱", "áa-náx̱"}),
+            )
+        },
+        "kinyarwanda": {
+            "owned": Analysis(
+                "Each H is linked to the morpheme it belongs to, and constraints are stated on those links. "
+                "Built here to fit these forms, not a published ranking",
+                _kinyarwanda(),
+                _KINYARWANDA,
+                # Tenses in -aga with three object markers keep the H on one mora. The tiers do not mark -aga.
+                frozenset({"15s-3", "15l-3", "19Hs-3", "19Hl-3"}),
             )
         },
     }

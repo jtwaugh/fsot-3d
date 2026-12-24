@@ -1,0 +1,98 @@
+# An economy principle for strata and states
+
+Written 2026-12-23. Follows `odd-constraints.md`. This is a **proposal**, with a few computed checks. Nothing here is a theorem, and no proof or card exists.
+
+**Question.** Drawing more structure on the graph can make a constraint local. So can giving its machine more states. When is each worth it?
+
+## Conclusions
+
+1. Some graph always makes a finite-state constraint local: write the machine's state on every slot. So "it is local on some graph" says nothing by itself. What needs justifying is the vocabulary of the graph.
+2. Added strata come in two kinds. **Derived** strata can be computed from the rest of the graph, and are states under another name. **Lexical** strata carry information the graph lacked.
+3. Proposed principle: choose the grammar with the smallest total of labels, states and unexplained forms, in bits. A shared stratum is paid for once, a constraint's private states each time.
+4. On the four Kinyarwanda misses this rejects listing exceptions, and **cannot choose** between marking *-aga* and counting suffix moras.
+5. This puts a weighted (harmonic) grammar over grammars on top of a ranked (OT) grammar over words. The guess that this explains why languages rank, because rankings are cheaper to pick out than weights, is **killed** in its general form.
+
+## Derived and lexical strata
+
+**Derived: the span.** `to_om` and `reach_radical` add up distance and have no window. Draw a span instead: it starts at the first object marker (or at a radical H), ends where the stem H (or the radical) begins, and each slot in it costs one mark. Every condition now looks at two neighbouring slots at most.
+
+- Exactly one span labelling passes the local checks, and its cost equals the original, for both constraints. Tested on all 72,315 candidate outputs of the 94 forms (those with no `one_each` violation), and on every word of up to 6 moras with morphemes in order, a radical, and any placement of root and suffix H. No disagreement.
+- The span label is the machine's state drawn on the graph. It saves nothing until several constraints use it.
+
+**Lexical: *-aga*.** `5L-2` and `18-2` have the same input rows, and only `18-2` ends in *-aga*. No machine reading those rows can tell them apart, however many states it has. This shows the label is new information, not that it is needed: no two of the 94 forms have the same input rows and different outputs.
+
+So states and strata compete directly only when the stratum is derived. A lexical label competes with another generalisation, or with a list of exceptions.
+
+## The test case
+
+The grammar misses `15s-3`, `15l-3`, `19Hs-3` and `19Hl-3`, which keep a radical H on one mora. Each rule below adds one top-ranked constraint: a radical H covers one mora in the marked words.
+
+| Option | Right | Rough cost in bits |
+|---|---|---|
+| List the four as exceptions | 90, and 4 listed | 41 to 56 |
+| Mark words in *-aga* | 94 | 12 to 19 |
+| Count three suffix moras with states | 94 | 15; 52 as a raw state table |
+
+- **Exceptions lose.** Each costs 10 to 14 bits, so either rule pays for itself after about two.
+- **Label against states is a tie.** The ranges overlap, and the order depends on how the rules are written down.
+- **The 94 forms cannot settle it.** Both rules get all of them, and both were made after seeing the misses, so this is fit and not prediction.
+- **What would settle it:** a tense without *-aga*, with a radical H, three object markers and three or more suffix moras. The label predicts that the H spreads, counting that it stays on one mora.
+
+Bits assume that a label and a state are equally dear. A label is learned once per morpheme, while a state is memory used in every word. If memory is dearer, rich graphs with simple machines win. That exchange rate is left open.
+
+## A harmonic grammar over ranked ones
+
+The candidates are grammars, the constraints are \*Label, \*State and \*Exception, and the exchange rates are weights.
+
+- **The levels do different jobs.** The outer one sums over a corpus, so exceptions should gang up. The inner one judges one word, where OT says violations do not.
+- **More data makes the outer level look ranked, one comparison at a time.** Take two fixed grammars that leave different shares of the forms unexplained. Fit beats size once the corpus is large enough, at any fixed exchange rate. How large depends on the pair. This is like [Biró's (2018)](https://www.birot.hu/publications/KK120-Biro.pdf) result for weights that approach a ranking, where the threshold depends on the input. Size decides only when fit ties, as for *-aga*.
+- **It is never truly ranked.** By C-008, rescaling one constraint never changes a comparison only if the order is a ranking, and finite positive weights fail that. So asking whether *our* comparisons survive every exchange rate is a question about a finite list of grammars, not about the principle.
+
+### Killed: rankings are always cheaper to pick out
+
+The guess was that if a ranking fits, picking it out takes no more bits than picking out weights that fit, so an MDL learner would end up ranking.
+
+There are two ways to count, and neither supports it:
+
+- **Count distinct grammars.** On finite data weights can copy every ranking, so there are at least as many weighted grammars. Rankings then win by construction, which tests nothing.
+- **Count the share that fits** (bits = -log2 of the share). This can fail, and does.
+
+Smallest counterexample found: three constraints, where the loser violates A and B once each and the winner violates C once. A ranking fits if A or B is above C, which is 4 of 6 (0.58 bits). Weights fit if A + B > C, which is 3/4 of the simplex (0.42 bits). Ganging up helps.
+
+It also fails on real models. Forms the models are known to miss are left out.
+
+| Model | Ranking | Weights, uniform on the simplex | Weights, log-uniform 1 to 1000 | Cheaper |
+|---|---|---|---|---|
+| Tsonga | 6.98 | 4.92 | 5.99 | weights |
+| Tlingit, dictionary | 4.91 | 4.17 | 4.64 | weights |
+| Fuzhou | 2.58 | 2.58 | 2.59 | tie |
+| Tlingit, Crippen | 2.26 | 2.59 | 2.36 | ranking |
+| Western Bade, `derived-link` | 7.98 | 8.52 | 8.51 | ranking |
+| Triqui | 8.24 | 9.11 | 8.32 | ranking |
+| Guarani, `unstressed-target` | 2.00 | 3.58 | 3.14 | ranking |
+
+Every ranking was tried. Weights are 300,000 random draws per cell; the rarest cell had 543 hits. Bemba and Kinyarwanda were not run.
+
+What is left is a question: **which data make ranking the cheaper choice?** In the toy case it is cheaper when the winner is the one with more kinds of violation, and dearer when the loser is. Whether that explains the table has not been checked.
+
+## How far to trust this
+
+- The 12 to 56 bit figures come from codes chosen by hand. Trust the gap to the exceptions, not the order of the two rules.
+- The state-annotation fact in conclusion 1 is textbook automata theory, stated from memory.
+- The spans were checked against the independent checker's costs, with one program. They are not in the engine or `SPEC.md`.
+- Scripts: `economy/span.py`, `economy/price.py` and `economy/weigh.py`, each under half a minute. They are not in CI.
+
+## Known already
+
+Two searches, summaries and snippets only.
+
+- Scoring OT grammars by total description length is **known**: [Rasin & Katzir 2016](https://dspace.mit.edu/handle/1721.1/106917).
+- That richer representation buys simpler computation is **known**: discussed in [work on multi-input strict locality](https://lingbuzz.net/lingbuzz/005582/current.pdf). [Burness's thesis](https://ruor.uottawa.ca/bitstreams/3e080c5c-1c98-4d78-8533-0ca91218a1d7/download) warns that unrestricted tiers are too powerful.
+- Not found, but barely searched: pricing strata and states in one currency, and the split between derived and lexical strata. No novelty claim until there is a proper search and a row in `novelty.md`.
+
+## Next
+
+1. Look for the Kinyarwanda form that separates *-aga* from suffix counting.
+2. Test reuse: does one span or foot stratum serve constraints in more than one language?
+3. Compute, for each pair of rival analyses we have, the exchange rate at which the choice flips.
+4. Say which data favour ranking over weights.

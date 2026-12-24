@@ -58,7 +58,7 @@ function formGraph(lang, graph, caption, changed, order) {
     const elements = graph.tiers[tier] || [];
     const middle = ([, first, last]) => (x(first) + x(last)) / 2;
     elements.forEach((e, k) => {
-      const [label, first, last] = e, cx = middle(e);
+      const [label, first, last, , owner] = e, cx = middle(e);
       for (let i = first; i <= last; i++) {
         // Links to a lower row go round the nodes of the rows between.
         const far = y > line + ROW;
@@ -69,7 +69,8 @@ function formGraph(lang, graph, caption, changed, order) {
       }
       if (order && k) edges.push(arrow(middle(elements[k - 1]) + R, cx - R, y));
       nodes.push(s("circle", { class: "node", cx, cy: y, r: R }), s("text", { x: cx, y }, label));
-      says.push(`${tier} ${label} on ${lang.slot} ${first + 1}${last > first ? " to " + (last + 1) : ""}`);
+      if (owner) nodes.push(s("text", { class: "owner", x: cx + R + 2, y: y - 10 }, owner));
+      says.push(`${tier} ${label}${owner ? ` of ${owner}` : ""} on ${lang.slot} ${first + 1}${last > first ? " to " + (last + 1) : ""}`);
     });
   }
   nodes.push(s("text", { class: "side", x: 0, y: line }, lang.slot));
@@ -201,7 +202,7 @@ function constraintDetail(g, c) {
         c.seesInput ? "(input H) means an input element H starts on that slot. " : "",
         "Dashed arcs marked ✱ are violations."),
       machineGraph(c.machine), walker(c.machine),
-    ] : [
+    ] : c.unbuilt ? h("p", { class: "muted" }, "Its machine is too large to draw. It is computed only where a form reaches it.") : [
       h("h3", {}, c.kind === "per slot" ? "Slots that violate it" : "Changes it penalizes"),
       c.rows.flat(2).some((v) => /^-/.test(v)) ? h("p", { class: "muted" }, "-H means the element started on an earlier slot.") : null,
       slotTable(c),

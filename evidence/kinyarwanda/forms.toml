@@ -1,0 +1,1208 @@
+# Kinyarwanda verbs: the H of a high radical, or a suffixal H in some tenses, moves left on to an
+# object marker, and the radical's H may cover three moras there. How far depends on the count of
+# moras and object markers.
+#
+# One source, Goldsmith & Mpiranya. It prints surface forms, with morphemes spaced apart, and draws 21
+# of them as graphs of tones linked to moras (Figures 2-7). Ids are the table number, then the radical
+# (L low, H high; s short, l long vowel), then the number of object markers. F ids come from a figure.
+#
+# Coding decisions:
+# - A slot is a mora. The contrast is H against no tone, so "." is toneless and only H is a label.
+#   A long vowel with an acute on its first letter is H on its first mora, eé on its second.
+# - THE INPUTS ARE CONSTRUCTED. The source prints no underlying forms. Its table (22), p. 18, says which
+#   Hs each tense has, and table (1), p. 4, where each belongs. An H is entered on its own morpheme:
+#   nti- (or -ta-), the first mora of the tense marker, the first mora of the radical, or, for the
+#   suffixal H, the first mora after the radical. Notes list each form's Hs and say where table (22) is
+#   silent or was not followed.
+# - Table (22) gives some tenses no radical H, whatever the verb. None is entered there, so the loss
+#   of the contrast between high and low radicals happens before the input and is not in this data.
+# - "linked" is the source's own graph. Where the source draws the H of nti- unlinked, "linked" leaves
+#   it out: a floating H cannot be represented. In "out", an H of nti- that is not heard is just gone.
+# - "syllable" starts each syllable with s. Vowels of different morphemes are kept apart as printed,
+#   though the source says ba aa sounds like any two-mora vowel (p. 17).
+# - "morph" starts each morpheme: neg, inf(initive), sm (subject), tm (tense), om (object), root, suf.
+#   Feet are the source's analysis and are not entered.
+# - Subjects are plural (tu, ba), since singular n- has no mora of its own.
+# Left out:
+# - Forms whose graph is entered already: other verbs in (2); high verbs in tenses that treat both
+#   classes alike; long low radicals wherever the radical has no H; the future negative (13), which has
+#   the tones of (10).
+# - ba árá bón aga and ba árá téek aga, (15) p. 16. They have an H on both moras of the tense marker, but
+#   the low verbs in the same table have ára, and table (22) gives both classes the same input.
+# - The Kirundi forms in (23) and (24).
+# Gaps:
+# - These restated rules, applied by script to the inputs, give every output:
+#   * Suffixal H: no object marker, it stays; one, it goes to the fourth mora of the word; two or more,
+#     to the second object marker.
+#   * Radical H: it goes to the first odd mora from the first object marker on, not counting nti-, and
+#     no further right than the radical. It then covers three moras if that does not pass the first
+#     mora of the radical, but one mora only in the tenses in -aga (15, 19).
+#   * An H of nti- is lost, but shows on the subject marker in the subjunctive. Other Hs stay.
+#   They are a fit to these forms. The source states them with feet instead.
+# - The limit to one mora in -aga is not explained by the source. It rests on the rows with three
+#   object markers (15s-3, 15l-3, 19Hs-3, 19Hl-3).
+# - Zorc & Nibagwire's grammar, https://zorc.net/RDZorc/PUBLICATIONS/121=Kinyarwanda&KirundiComparativeGrammar.pdf
+#   pp. 39-40, agrees for one object marker but not for more: it has Hs on alternate moras
+#   (baranábikóra) where this source has one H over three. Not entered.
+
+[language]
+name = "Kinyarwanda"
+family = "Bantu"
+slot = "mora"
+surface = "tone"
+source = "Goldsmith & Mpiranya, Rhythm, Quantity, and Tone in the Kinyarwanda Verb, https://people.cs.uchicago.edu/~jagoldsm/Papers/kinyarwanda.pdf"
+read = "pp. 1-22, 2026-12-23"
+
+[language.tiers]
+tone = ["H"]
+syllable = ["s"]
+morph = ["neg", "inf", "sm", "tm", "om", "root", "suf"]
+
+[[form]]
+id = "2-inf-rim"
+page = 5
+gloss = "infinitive, 'cultivate'"
+printed = "ku rim a"
+tone = ". . ."
+syllable = "s s s"
+morph = "inf root suf"
+out = ". . ."
+kind = "control"
+note = "No input H."
+
+[[form]]
+id = "2-inf-bon"
+page = 5
+gloss = "infinitive, 'see'"
+printed = "ku bón a"
+tone = ". H ."
+syllable = "s s s"
+morph = "inf root suf"
+out = ". H ."
+kind = "control"
+note = "Input H: radical."
+
+[[form]]
+id = "2-inf-baag"
+page = 5
+gloss = "infinitive, 'butcher'"
+printed = "ku báaga"
+tone = ". H . ."
+syllable = "s s - s"
+morph = "inf root - suf"
+out = ". H . ."
+kind = "control"
+note = "Input H: radical."
+
+[[form]]
+id = "2-neg-rim"
+page = 5
+gloss = "negative infinitive, 'cultivate'"
+printed = "ku tá rim á"
+tone = ". H . H"
+syllable = "s s s s"
+morph = "inf neg root suf"
+out = ". H . H"
+kind = "control"
+note = "Input H: negative prefix, syllable after the radical. Table (22) lists only the radical H for the infinitive. These two are inferred from the surface."
+
+[[form]]
+id = "2-neg-geend"
+page = 5
+gloss = "negative infinitive, 'go'"
+printed = "ku tá geend á"
+tone = ". H . . H"
+syllable = "s s s - s"
+morph = "inf neg root - suf"
+out = ". H . . H"
+kind = "control"
+note = "Input H: negative prefix, syllable after the radical. Table (22) lists only the radical H for the infinitive. These two are inferred from the surface."
+
+[[form]]
+id = "2-neg-geend-an"
+page = 5
+gloss = "negative infinitive, 'go'"
+printed = "ku tá geend án a"
+tone = ". H . . H ."
+syllable = "s s s - s s"
+morph = "inf neg root - suf suf"
+out = ". H . . H ."
+kind = "control"
+note = "Input H: negative prefix, syllable after the radical. Table (22) lists only the radical H for the infinitive. These two are inferred from the surface."
+
+[[form]]
+id = "2-neg-teek-er"
+page = 5
+gloss = "negative infinitive, 'cook'"
+printed = "ku dá teek ér a"
+tone = ". H . . H ."
+syllable = "s s s - s s"
+morph = "inf neg root - suf suf"
+out = ". H . . H ."
+kind = "control"
+note = "Input H: negative prefix, syllable after the radical. Table (22) lists only the radical H for the infinitive. These two are inferred from the surface. High radical, whose own H is absent, as in the other high verbs of this table."
+
+[[form]]
+id = "5L-0"
+page = 7
+gloss = "present affirmative, 'cultivate'"
+printed = "tu ra rim a"
+tone = ". . . ."
+syllable = "s s s s"
+morph = "sm tm root suf"
+out = ". . . ."
+kind = "control"
+note = "No input H."
+
+[[form]]
+id = "5L-1"
+page = 7
+gloss = "present affirmative, 'cultivate', 1 object marker"
+printed = "tu ra ki rim a"
+tone = ". . . . ."
+syllable = "s s s s s"
+morph = "sm tm om root suf"
+out = ". . . . ."
+kind = "control"
+note = "No input H."
+
+[[form]]
+id = "5L-2"
+page = 7
+gloss = "present affirmative, 'cultivate', 2 object markers"
+printed = "tu ra ki mu rim ir a"
+tone = ". . . . . . ."
+syllable = "s s s s s s s"
+morph = "sm tm om om root suf suf"
+out = ". . . . . . ."
+kind = "control"
+note = "No input H."
+
+[[form]]
+id = "5L-3"
+page = 7
+gloss = "present affirmative, 'cultivate', 3 object markers"
+printed = "tu ra ki ha mu rim ir a"
+tone = ". . . . . . . ."
+syllable = "s s s s s s s s"
+morph = "sm tm om om om root suf suf"
+out = ". . . . . . . ."
+kind = "control"
+note = "No input H."
+
+[[form]]
+id = "5H-0"
+page = 7
+gloss = "present affirmative, 'see'"
+printed = "tu ra bón a"
+tone = ". . H ."
+syllable = "s s s s"
+morph = "sm tm root suf"
+out = ". . H ."
+linked = ". . H ."
+kind = "control"
+note = "Input H: radical. Graph: Figure 2a, p. 9."
+
+[[form]]
+id = "5H-1"
+page = 7
+gloss = "present affirmative, 'see', 1 object marker"
+printed = "tu ra mú bon a"
+tone = ". . . H ."
+syllable = "s s s s s"
+morph = "sm tm om root suf"
+out = ". . H . ."
+linked = ". . H . ."
+kind = "applies"
+note = "Input H: radical. Graph: Figure 2b, p. 9."
+
+[[form]]
+id = "5H-2"
+page = 7
+gloss = "present affirmative, 'see', 2 object markers"
+printed = "tu ra kí mú bón er a"
+tone = ". . . . H . ."
+syllable = "s s s s s s s"
+morph = "sm tm om om root suf suf"
+out = ". . H H H . ."
+linked = ". . H - - . ."
+kind = "applies"
+note = "Input H: radical. Graph: Figure 2c, p. 9."
+
+[[form]]
+id = "5H-3"
+page = 7
+gloss = "present affirmative, 'see', 3 object markers"
+printed = "tu ra kí há mú bon er a"
+tone = ". . . . . H . ."
+syllable = "s s s s s s s s"
+morph = "sm tm om om om root suf suf"
+out = ". . H H H . . ."
+linked = ". . H - - . . ."
+kind = "applies"
+note = "Input H: radical. Graph: Figure 2d, p. 9."
+
+[[form]]
+id = "6H-0"
+page = 8
+gloss = "present affirmative, 'cook'"
+printed = "tu ra téek a"
+tone = ". . H . ."
+syllable = "s s s - s"
+morph = "sm tm root - suf"
+out = ". . H . ."
+kind = "control"
+note = "Input H: radical."
+
+[[form]]
+id = "6H-1"
+page = 8
+gloss = "present affirmative, 'cook', 1 object marker"
+printed = "tu ra gí teek a"
+tone = ". . . H . ."
+syllable = "s s s s - s"
+morph = "sm tm om root - suf"
+out = ". . H . . ."
+kind = "applies"
+note = "Input H: radical."
+
+[[form]]
+id = "6H-2"
+page = 8
+gloss = "present affirmative, 'cook', 2 object markers"
+printed = "tu ra kí mú téek er a"
+tone = ". . . . H . . ."
+syllable = "s s s s s - s s"
+morph = "sm tm om om root - suf suf"
+out = ". . H H H . . ."
+kind = "applies"
+note = "Input H: radical."
+
+[[form]]
+id = "6H-3"
+page = 8
+gloss = "present affirmative, 'cook', 3 object markers"
+printed = "tu ra kí há mú teek er a"
+tone = ". . . . . H . . ."
+syllable = "s s s s s s - s s"
+morph = "sm tm om om om root - suf suf"
+out = ". . H H H . . . ."
+kind = "applies"
+note = "Input H: radical."
+
+[[form]]
+id = "8s-0"
+page = 10
+gloss = "present negative, 'see'"
+printed = "nti tu bon ér a"
+tone = "H . . H ."
+syllable = "s s s s s"
+morph = "neg sm root suf suf"
+out = ". . . H ."
+linked = ". . . H ."
+kind = "applies"
+note = "Input H: negative prefix, syllable after the radical. Graph: Figure 3, p. 11, which draws only the suffixal H."
+
+[[form]]
+id = "8s-1"
+page = 10
+gloss = "present negative, 'see', 1 object marker"
+printed = "nti tu ki bón er a"
+tone = "H . . . H ."
+syllable = "s s s s s s"
+morph = "neg sm om root suf suf"
+out = ". . . H . ."
+linked = ". . . H . ."
+kind = "applies"
+note = "Input H: negative prefix, syllable after the radical. Graph: Figure 3, p. 11, which draws only the suffixal H."
+
+[[form]]
+id = "8s-2"
+page = 10
+gloss = "present negative, 'see', 2 object markers"
+printed = "nti ba ki mú bon er a"
+tone = "H . . . . H ."
+syllable = "s s s s s s s"
+morph = "neg sm om om root suf suf"
+out = ". . . H . . ."
+linked = ". . . H . . ."
+kind = "applies"
+note = "Input H: negative prefix, syllable after the radical. Graph: Figure 3, p. 11, which draws only the suffixal H. The figure has the subject tu."
+
+[[form]]
+id = "8s-3"
+page = 10
+gloss = "present negative, 'see', 3 object markers"
+printed = "nti ba ha kí mu bon er a"
+tone = "H . . . . . H ."
+syllable = "s s s s s s s s"
+morph = "neg sm om om om root suf suf"
+out = ". . . H . . . ."
+linked = ". . . H . . . ."
+kind = "applies"
+note = "Input H: negative prefix, syllable after the radical. Graph: Figure 3, p. 11, which draws only the suffixal H. The figure has tu ki ha mu."
+
+[[form]]
+id = "8s-refl"
+page = 10
+gloss = "present negative, 'see', 1 object marker"
+printed = "nti b ii bón er a"
+tone = "H . . . H ."
+syllable = "s s - s s s"
+morph = "neg sm om root suf suf"
+out = ". . . H . ."
+kind = "applies"
+note = "Input H: negative prefix, syllable after the radical. Reflexive. The two moras of b-ii are entered as subject and object marker, one each, since the subject's vowel is lost and the i is long."
+
+[[form]]
+id = "8l-0"
+page = 10
+gloss = "present negative, 'cook'"
+printed = "nti ba teek ér a"
+tone = "H . . . H ."
+syllable = "s s s - s s"
+morph = "neg sm root - suf suf"
+out = ". . . . H ."
+linked = ". . . . H ."
+kind = "applies"
+note = "Input H: negative prefix, syllable after the radical. Graph: Figure 4, p. 12, 'correct' panel. It also draws an H on nti-, which the table prints toneless."
+
+[[form]]
+id = "8l-1"
+page = 10
+gloss = "present negative, 'cook', 1 object marker"
+printed = "nti ba mu téek er a"
+tone = "H . . . . H ."
+syllable = "s s s s - s s"
+morph = "neg sm om root - suf suf"
+out = ". . . H . . ."
+linked = ". . . H . . ."
+kind = "applies"
+note = "Input H: negative prefix, syllable after the radical. Graph: Figure 4, p. 12, which has the forms tu gi teek."
+
+[[form]]
+id = "8l-2"
+page = 10
+gloss = "present negative, 'cook', 2 object markers"
+printed = "nti ba ki mú teek er a"
+tone = "H . . . . . H ."
+syllable = "s s s s s - s s"
+morph = "neg sm om om root - suf suf"
+out = ". . . H . . . ."
+linked = ". . . H . . . ."
+kind = "applies"
+note = "Input H: negative prefix, syllable after the radical. Graph: Figure 4, p. 12, which has the subject tu."
+
+[[form]]
+id = "8l-refl"
+page = 10
+gloss = "present negative, 'cook', 1 object marker"
+printed = "nti b ii téek er a"
+tone = "H . . . . H ."
+syllable = "s s - s - s s"
+morph = "neg sm om root - suf suf"
+out = ". . . H . . ."
+kind = "applies"
+note = "Input H: negative prefix, syllable after the radical. Reflexive. The two moras of b-ii are entered as subject and object marker, one each, since the subject's vowel is lost and the i is long."
+
+[[form]]
+id = "F4-3"
+page = 12
+gloss = "present negative, 'cook', 3 object markers"
+printed = "nti tu ki há mu teek er a"
+tone = "H . . . . . . H ."
+syllable = "s s s s s s - s s"
+morph = "neg sm om om om root - suf suf"
+out = ". . . H . . . . ."
+linked = ". . . H . . . . ."
+kind = "applies"
+note = "Input H: negative prefix, syllable after the radical. From Figure 4 only; table (8) has no such row. The accent is read off the graph."
+
+[[form]]
+id = "10L-0"
+page = 13
+gloss = "inceptive negative, 'cultivate'"
+printed = "nti ba ráa rim a"
+tone = "H . H . . ."
+syllable = "s s s - s s"
+morph = "neg sm tm - root suf"
+out = ". . H . . ."
+kind = "applies"
+note = "Input H: negative prefix, tense marker."
+
+[[form]]
+id = "10L-1"
+page = 13
+gloss = "inceptive negative, 'cultivate', 1 object marker"
+printed = "nti ba ráa ha rim a"
+tone = "H . H . . . ."
+syllable = "s s s - s s s"
+morph = "neg sm tm - om root suf"
+out = ". . H . . . ."
+kind = "applies"
+note = "Input H: negative prefix, tense marker."
+
+[[form]]
+id = "10L-2"
+page = 13
+gloss = "inceptive negative, 'cultivate', 2 object markers"
+printed = "nti ba ráa bi ha rim a"
+tone = "H . H . . . . ."
+syllable = "s s s - s s s s"
+morph = "neg sm tm - om om root suf"
+out = ". . H . . . . ."
+kind = "applies"
+note = "Input H: negative prefix, tense marker."
+
+[[form]]
+id = "10L-3"
+page = 13
+gloss = "inceptive negative, 'cultivate', 3 object markers"
+printed = "nti ba ráa bi ha mu rim er a"
+tone = "H . H . . . . . . ."
+syllable = "s s s - s s s s s s"
+morph = "neg sm tm - om om om root suf suf"
+out = ". . H . . . . . . ."
+kind = "applies"
+note = "Input H: negative prefix, tense marker."
+
+[[form]]
+id = "10Hs-0"
+page = 13
+gloss = "inceptive negative, 'see'"
+printed = "nti ba ráa bón a"
+tone = "H . H . H ."
+syllable = "s s s - s s"
+morph = "neg sm tm - root suf"
+out = ". . H . H ."
+linked = ". . H . H ."
+kind = "applies"
+note = "Input H: negative prefix, tense marker, radical. Graph: Figure 6a, p. 15. The H of nti- is drawn unlinked."
+
+[[form]]
+id = "10Hs-1"
+page = 13
+gloss = "inceptive negative, 'see', 1 object marker"
+printed = "nti ba ráa ha bón a"
+tone = "H . H . . H ."
+syllable = "s s s - s s s"
+morph = "neg sm tm - om root suf"
+out = ". . H . . H ."
+linked = ". . H . . H ."
+kind = "applies"
+note = "Input H: negative prefix, tense marker, radical. Graph: Figure 6b, p. 15, which has bi for ha. The H of nti- is drawn unlinked."
+
+[[form]]
+id = "10Hs-2"
+page = 13
+gloss = "inceptive negative, 'see', 2 object markers"
+printed = "nti ba ráa bi há bon a"
+tone = "H . H . . . H ."
+syllable = "s s s - s s s s"
+morph = "neg sm tm - om om root suf"
+out = ". . H . . H . ."
+linked = ". . H . . H . ."
+kind = "applies"
+note = "Input H: negative prefix, tense marker, radical. Graph: Figure 6c, p. 15. The H of nti- is drawn unlinked."
+
+[[form]]
+id = "10Hs-3"
+page = 13
+gloss = "inceptive negative, 'see', 3 object markers"
+printed = "nti ba ráa bi há mú bón er a"
+tone = "H . H . . . . H . ."
+syllable = "s s s - s s s s s s"
+morph = "neg sm tm - om om om root suf suf"
+out = ". . H . . H H H . ."
+linked = ". . H . . H - - . ."
+kind = "applies"
+note = "Input H: negative prefix, tense marker, radical. Graph: Figure 6d, p. 15, which has ki for bi. The H of nti- is drawn unlinked."
+
+[[form]]
+id = "10Hl-0"
+page = 13
+gloss = "inceptive negative, 'cook'"
+printed = "nti ba ráa téek a"
+tone = "H . H . H . ."
+syllable = "s s s - s - s"
+morph = "neg sm tm - root - suf"
+out = ". . H . H . ."
+kind = "applies"
+note = "Input H: negative prefix, tense marker, radical."
+
+[[form]]
+id = "10Hl-1"
+page = 13
+gloss = "inceptive negative, 'cook', 1 object marker"
+printed = "nti ba ráa ha téek a"
+tone = "H . H . . H . ."
+syllable = "s s s - s s - s"
+morph = "neg sm tm - om root - suf"
+out = ". . H . . H . ."
+kind = "applies"
+note = "Input H: negative prefix, tense marker, radical."
+
+[[form]]
+id = "10Hl-2"
+page = 13
+gloss = "inceptive negative, 'cook', 2 object markers"
+printed = "nti ba ráa bi há teek a"
+tone = "H . H . . . H . ."
+syllable = "s s s - s s s - s"
+morph = "neg sm tm - om om root - suf"
+out = ". . H . . H . . ."
+kind = "applies"
+note = "Input H: negative prefix, tense marker, radical."
+
+[[form]]
+id = "10Hl-3"
+page = 13
+gloss = "inceptive negative, 'cook', 3 object markers"
+printed = "nti ba ráa bi há mú téek er a"
+tone = "H . H . . . . H . . ."
+syllable = "s s s - s s s s - s s"
+morph = "neg sm tm - om om om root - suf suf"
+out = ". . H . . H H H . . ."
+kind = "applies"
+note = "Input H: negative prefix, tense marker, radical."
+
+[[form]]
+id = "F5b"
+page = 14
+gloss = "inceptive negative, 'see'"
+printed = "nti ba ráa bón er a"
+tone = "H . H . H . ."
+syllable = "s s s - s s s"
+morph = "neg sm tm - root suf suf"
+out = ". . H . H . ."
+linked = ". . H . H . ."
+kind = "applies"
+note = "Input H: negative prefix, tense marker, radical. From Figure 5b, 'observed', only. The accents are read off the graph. The H of nti- is drawn unlinked."
+
+[[form]]
+id = "11-0"
+page = 14
+gloss = "future affirmative, 'cultivate'"
+printed = "ba zaa rim a"
+tone = ". . . . ."
+syllable = "s s - s s"
+morph = "sm tm - root suf"
+out = ". . . . ."
+kind = "control"
+note = "No input H."
+
+[[form]]
+id = "11-1"
+page = 14
+gloss = "future affirmative, 'cultivate', 1 object marker"
+printed = "ba zaa ha rim a"
+tone = ". . . . . ."
+syllable = "s s - s s s"
+morph = "sm tm - om root suf"
+out = ". . . . . ."
+kind = "control"
+note = "No input H."
+
+[[form]]
+id = "11-2"
+page = 14
+gloss = "future affirmative, 'cultivate', 2 object markers"
+printed = "ba zaa bi ha rim a"
+tone = ". . . . . . ."
+syllable = "s s - s s s s"
+morph = "sm tm - om om root suf"
+out = ". . . . . . ."
+kind = "control"
+note = "No input H."
+
+[[form]]
+id = "11-3"
+page = 14
+gloss = "future affirmative, 'cultivate', 3 object markers"
+printed = "ba zaa bi ha mu rim ir a"
+tone = ". . . . . . . . ."
+syllable = "s s - s s s s s s"
+morph = "sm tm - om om om root suf suf"
+out = ". . . . . . . . ."
+kind = "control"
+note = "No input H."
+
+[[form]]
+id = "14-0"
+page = 16
+gloss = "far past, not focused, 'cultivate'"
+printed = "ba á rim aga"
+tone = ". H . . ."
+syllable = "s s s s s"
+morph = "sm tm root suf suf"
+out = ". H . . ."
+kind = "control"
+note = "Input H: tense marker. Table (22) has no row for this tense; the input is inferred from the surface."
+
+[[form]]
+id = "14-1"
+page = 16
+gloss = "far past, not focused, 'cultivate', 1 object marker"
+printed = "ba á ha rim aga"
+tone = ". H . . . ."
+syllable = "s s s s s s"
+morph = "sm tm om root suf suf"
+out = ". H . . . ."
+kind = "control"
+note = "Input H: tense marker. Table (22) has no row for this tense; the input is inferred from the surface."
+
+[[form]]
+id = "14-2"
+page = 16
+gloss = "far past, not focused, 'cultivate', 2 object markers"
+printed = "ba á bi ha rim aga"
+tone = ". H . . . . ."
+syllable = "s s s s s s s"
+morph = "sm tm om om root suf suf"
+out = ". H . . . . ."
+kind = "control"
+note = "Input H: tense marker. Table (22) has no row for this tense; the input is inferred from the surface."
+
+[[form]]
+id = "14-3"
+page = 16
+gloss = "far past, not focused, 'cultivate', 3 object markers"
+printed = "ba á bi ha mu rim ir aga"
+tone = ". H . . . . . . ."
+syllable = "s s s s s s s s s"
+morph = "sm tm om om om root suf suf suf"
+out = ". H . . . . . . ."
+kind = "control"
+note = "Input H: tense marker. Table (22) has no row for this tense; the input is inferred from the surface."
+
+[[form]]
+id = "15s-0"
+page = 16
+gloss = "far past, focused, 'cultivate'"
+printed = "ba ára rím aga"
+tone = ". H . H . ."
+syllable = "s s s s s s"
+morph = "sm tm - root suf suf"
+out = ". H . H . ."
+kind = "control"
+note = "Input H: tense marker, radical. Low radical, but table (22) gives every radical an H here."
+
+[[form]]
+id = "15s-1"
+page = 16
+gloss = "far past, focused, 'cultivate', 1 object marker"
+printed = "ba ára ha rím aga"
+tone = ". H . . H . ."
+syllable = "s s s s s s s"
+morph = "sm tm - om root suf suf"
+out = ". H . . H . ."
+kind = "control"
+note = "Input H: tense marker, radical. Low radical, but table (22) gives every radical an H here."
+
+[[form]]
+id = "15s-2"
+page = 16
+gloss = "far past, focused, 'cultivate', 2 object markers"
+printed = "ba ára bi há rim aga"
+tone = ". H . . . H . ."
+syllable = "s s s s s s s s"
+morph = "sm tm - om om root suf suf"
+out = ". H . . H . . ."
+kind = "applies"
+note = "Input H: tense marker, radical. Low radical, but table (22) gives every radical an H here."
+
+[[form]]
+id = "15s-3"
+page = 16
+gloss = "far past, focused, 'cultivate', 3 object markers"
+printed = "ba ára bi há mu rim ir aga"
+tone = ". H . . . . H . . ."
+syllable = "s s s s s s s s s s"
+morph = "sm tm - om om om root suf suf suf"
+out = ". H . . H . . . . ."
+kind = "applies"
+note = "Input H: tense marker, radical. Low radical, but table (22) gives every radical an H here. The H is on the second object marker alone, where 5H-3 and 10Hs-3 have it on three moras."
+
+[[form]]
+id = "15l-0"
+page = 16
+gloss = "far past, focused, 'go'"
+printed = "ba ára géend aga"
+tone = ". H . H . . ."
+syllable = "s s s s - s s"
+morph = "sm tm - root - suf suf"
+out = ". H . H . . ."
+kind = "control"
+note = "Input H: tense marker, radical. Low radical, but table (22) gives every radical an H here."
+
+[[form]]
+id = "15l-1"
+page = 16
+gloss = "far past, focused, 'go', 1 object marker"
+printed = "ba ára ha géend aga"
+tone = ". H . . H . . ."
+syllable = "s s s s s - s s"
+morph = "sm tm - om root - suf suf"
+out = ". H . . H . . ."
+kind = "control"
+note = "Input H: tense marker, radical. Low radical, but table (22) gives every radical an H here."
+
+[[form]]
+id = "15l-2"
+page = 16
+gloss = "far past, focused, 'go', 2 object markers"
+printed = "ba ára bi há geend an aga"
+tone = ". H . . . H . . . ."
+syllable = "s s s s s s - s s s"
+morph = "sm tm - om om root - suf suf suf"
+out = ". H . . H . . . . ."
+kind = "applies"
+note = "Input H: tense marker, radical. Low radical, but table (22) gives every radical an H here."
+
+[[form]]
+id = "15l-3"
+page = 16
+gloss = "far past, focused, 'go', 3 object markers"
+printed = "ba ára bi há mu geend an ir aga"
+tone = ". H . . . . H . . . . ."
+syllable = "s s s s s s s - s s s s"
+morph = "sm tm - om om om root - suf suf suf suf"
+out = ". H . . H . . . . . . ."
+kind = "applies"
+note = "Input H: tense marker, radical. Low radical, but table (22) gives every radical an H here. The H is on the second object marker alone, where 5H-3 and 10Hs-3 have it on three moras."
+
+[[form]]
+id = "16-0"
+page = 17
+gloss = "far past negative, 'cultivate'"
+printed = "nti ba á rim aga"
+tone = ". . H . . ."
+syllable = "s s s s s s"
+morph = "neg sm tm root suf suf"
+out = ". . H . . ."
+kind = "control"
+note = "Input H: tense marker. Table (22) gives nti- no H in this tense."
+
+[[form]]
+id = "16-1"
+page = 17
+gloss = "far past negative, 'cultivate', 1 object marker"
+printed = "nti ba á ha rim aga"
+tone = ". . H . . . ."
+syllable = "s s s s s s s"
+morph = "neg sm tm om root suf suf"
+out = ". . H . . . ."
+kind = "control"
+note = "Input H: tense marker. Table (22) gives nti- no H in this tense."
+
+[[form]]
+id = "16-2"
+page = 17
+gloss = "far past negative, 'cultivate', 2 object markers"
+printed = "nti ba á bi ha rim aga"
+tone = ". . H . . . . ."
+syllable = "s s s s s s s s"
+morph = "neg sm tm om om root suf suf"
+out = ". . H . . . . ."
+kind = "control"
+note = "Input H: tense marker. Table (22) gives nti- no H in this tense."
+
+[[form]]
+id = "16-3"
+page = 17
+gloss = "far past negative, 'cultivate', 3 object markers"
+printed = "nti ba á bi ha mu rim ir aga"
+tone = ". . H . . . . . . ."
+syllable = "s s s s s s s s s s"
+morph = "neg sm tm om om om root suf suf suf"
+out = ". . H . . . . . . ."
+kind = "control"
+note = "Input H: tense marker. Table (22) gives nti- no H in this tense."
+
+[[form]]
+id = "18-0"
+page = 17
+gloss = "recent past, not focused, 'cultivate'"
+printed = "ba a rim aga"
+tone = ". . . . ."
+syllable = "s s s s s"
+morph = "sm tm root suf suf"
+out = ". . . . ."
+kind = "control"
+note = "No input H. Not in table (22); the text says the tense marker is low."
+
+[[form]]
+id = "18-1"
+page = 17
+gloss = "recent past, not focused, 'cultivate', 1 object marker"
+printed = "ba a ha rim aga"
+tone = ". . . . . ."
+syllable = "s s s s s s"
+morph = "sm tm om root suf suf"
+out = ". . . . . ."
+kind = "control"
+note = "No input H. Not in table (22); the text says the tense marker is low."
+
+[[form]]
+id = "18-2"
+page = 17
+gloss = "recent past, not focused, 'cultivate', 2 object markers"
+printed = "ba a bi ha rim aga"
+tone = ". . . . . . ."
+syllable = "s s s s s s s"
+morph = "sm tm om om root suf suf"
+out = ". . . . . . ."
+kind = "control"
+note = "No input H. Not in table (22); the text says the tense marker is low."
+
+[[form]]
+id = "18-3"
+page = 17
+gloss = "recent past, not focused, 'cultivate', 3 object markers"
+printed = "ba a bi ha mu rim ir aga"
+tone = ". . . . . . . . ."
+syllable = "s s s s s s s s s"
+morph = "sm tm om om om root suf suf suf"
+out = ". . . . . . . . ."
+kind = "control"
+note = "No input H. Not in table (22); the text says the tense marker is low."
+
+[[form]]
+id = "19L-0"
+page = 18
+gloss = "recent past, focused, 'cultivate'"
+printed = "ba aa rim aga"
+tone = ". . . . . ."
+syllable = "s s - s s s"
+morph = "sm tm - root suf suf"
+out = ". . . . . ."
+kind = "control"
+note = "No input H. Table (22) also lists an H (áa), but the text (p. 17) says the tense marker is low and the forms are printed without it."
+
+[[form]]
+id = "19L-1"
+page = 18
+gloss = "recent past, focused, 'cultivate', 1 object marker"
+printed = "ba aa ha rim aga"
+tone = ". . . . . . ."
+syllable = "s s - s s s s"
+morph = "sm tm - om root suf suf"
+out = ". . . . . . ."
+kind = "control"
+note = "No input H. Table (22) also lists an H (áa), but the text (p. 17) says the tense marker is low and the forms are printed without it."
+
+[[form]]
+id = "19L-2"
+page = 18
+gloss = "recent past, focused, 'cultivate', 2 object markers"
+printed = "ba aa bi ha rim aga"
+tone = ". . . . . . . ."
+syllable = "s s - s s s s s"
+morph = "sm tm - om om root suf suf"
+out = ". . . . . . . ."
+kind = "control"
+note = "No input H. Table (22) also lists an H (áa), but the text (p. 17) says the tense marker is low and the forms are printed without it."
+
+[[form]]
+id = "19L-3"
+page = 18
+gloss = "recent past, focused, 'cultivate', 3 object markers"
+printed = "ba aa bi ha mu rim ir aga"
+tone = ". . . . . . . . . ."
+syllable = "s s - s s s s s s s"
+morph = "sm tm - om om om root suf suf suf"
+out = ". . . . . . . . . ."
+kind = "control"
+note = "No input H. Table (22) also lists an H (áa), but the text (p. 17) says the tense marker is low and the forms are printed without it."
+
+[[form]]
+id = "19Hs-0"
+page = 18
+gloss = "recent past, focused, 'see'"
+printed = "ba aa bón aga"
+tone = ". . . H . ."
+syllable = "s s - s s s"
+morph = "sm tm - root suf suf"
+out = ". . . H . ."
+kind = "control"
+note = "Input H: radical. Table (22) also lists an H (áa), but the text (p. 17) says the tense marker is low and the forms are printed without it."
+
+[[form]]
+id = "19Hs-1"
+page = 18
+gloss = "recent past, focused, 'see', 1 object marker"
+printed = "ba aa ha bón aga"
+tone = ". . . . H . ."
+syllable = "s s - s s s s"
+morph = "sm tm - om root suf suf"
+out = ". . . . H . ."
+kind = "control"
+note = "Input H: radical. Table (22) also lists an H (áa), but the text (p. 17) says the tense marker is low and the forms are printed without it."
+
+[[form]]
+id = "19Hs-2"
+page = 18
+gloss = "recent past, focused, 'see', 2 object markers"
+printed = "ba aa bi há bon aga"
+tone = ". . . . . H . ."
+syllable = "s s - s s s s s"
+morph = "sm tm - om om root suf suf"
+out = ". . . . H . . ."
+kind = "applies"
+note = "Input H: radical. Table (22) also lists an H (áa), but the text (p. 17) says the tense marker is low and the forms are printed without it."
+
+[[form]]
+id = "19Hs-3"
+page = 18
+gloss = "recent past, focused, 'see', 3 object markers"
+printed = "ba aa bi há mu bon er aga"
+tone = ". . . . . . H . . ."
+syllable = "s s - s s s s s s s"
+morph = "sm tm - om om om root suf suf suf"
+out = ". . . . H . . . . ."
+kind = "applies"
+note = "Input H: radical. Table (22) also lists an H (áa), but the text (p. 17) says the tense marker is low and the forms are printed without it. The H is on the second object marker alone, where 5H-3 and 10Hs-3 have it on three moras."
+
+[[form]]
+id = "19Hl-0"
+page = 18
+gloss = "recent past, focused, 'cook'"
+printed = "ba aa téek aga"
+tone = ". . . H . . ."
+syllable = "s s - s - s s"
+morph = "sm tm - root - suf suf"
+out = ". . . H . . ."
+kind = "control"
+note = "Input H: radical. Table (22) also lists an H (áa), but the text (p. 17) says the tense marker is low and the forms are printed without it."
+
+[[form]]
+id = "19Hl-1"
+page = 18
+gloss = "recent past, focused, 'cook', 1 object marker"
+printed = "ba aa ha téek aga"
+tone = ". . . . H . . ."
+syllable = "s s - s s - s s"
+morph = "sm tm - om root - suf suf"
+out = ". . . . H . . ."
+kind = "control"
+note = "Input H: radical. Table (22) also lists an H (áa), but the text (p. 17) says the tense marker is low and the forms are printed without it."
+
+[[form]]
+id = "19Hl-2"
+page = 18
+gloss = "recent past, focused, 'cook', 2 object markers"
+printed = "ba aa bi há teek aga"
+tone = ". . . . . H . . ."
+syllable = "s s - s s s - s s"
+morph = "sm tm - om om root - suf suf"
+out = ". . . . H . . . ."
+kind = "applies"
+note = "Input H: radical. Table (22) also lists an H (áa), but the text (p. 17) says the tense marker is low and the forms are printed without it."
+
+[[form]]
+id = "19Hl-3"
+page = 18
+gloss = "recent past, focused, 'cook', 3 object markers"
+printed = "ba aa bi há mu teek er aga"
+tone = ". . . . . . H . . . ."
+syllable = "s s - s s s s - s s s"
+morph = "sm tm - om om om root - suf suf suf"
+out = ". . . . H . . . . . ."
+kind = "applies"
+note = "Input H: radical. Table (22) also lists an H (áa), but the text (p. 17) says the tense marker is low and the forms are printed without it. The H is on the second object marker alone, where 5H-3 and 10Hs-3 have it on three moras."
+
+[[form]]
+id = "20-0"
+page = 18
+gloss = "recent past negative, 'cultivate'"
+printed = "nti ba a rim aga"
+tone = ". . . . . ."
+syllable = "s s s s s s"
+morph = "neg sm tm root suf suf"
+out = ". . . . . ."
+kind = "control"
+note = "No input H. Table (22) gives nti- no H in this tense."
+
+[[form]]
+id = "20-1"
+page = 18
+gloss = "recent past negative, 'cultivate', 1 object marker"
+printed = "nti ba a ha rim aga"
+tone = ". . . . . . ."
+syllable = "s s s s s s s"
+morph = "neg sm tm om root suf suf"
+out = ". . . . . . ."
+kind = "control"
+note = "No input H. Table (22) gives nti- no H in this tense."
+
+[[form]]
+id = "20-2"
+page = 18
+gloss = "recent past negative, 'cultivate', 2 object markers"
+printed = "nti ba a bi ha rim aga"
+tone = ". . . . . . . ."
+syllable = "s s s s s s s s"
+morph = "neg sm tm om om root suf suf"
+out = ". . . . . . . ."
+kind = "control"
+note = "No input H. Table (22) gives nti- no H in this tense."
+
+[[form]]
+id = "20-3"
+page = 18
+gloss = "recent past negative, 'cultivate', 3 object markers"
+printed = "nti ba a bi ha mu rim ir aga"
+tone = ". . . . . . . . . ."
+syllable = "s s s s s s s s s s"
+morph = "neg sm tm om om om root suf suf suf"
+out = ". . . . . . . . . ."
+kind = "control"
+note = "No input H. Table (22) gives nti- no H in this tense."
+
+[[form]]
+id = "23s-0"
+page = 19
+gloss = "subjunctive, 'cultivate'"
+printed = "ba rim é"
+tone = ". . H"
+syllable = "s s s"
+morph = "sm root suf"
+out = ". . H"
+linked = ". . H"
+kind = "control"
+note = "Input H: syllable after the radical. Not in table (22); the text calls this the suffixal H. Graph: Figure 7, p. 21, 'correct' panel."
+
+[[form]]
+id = "23s-1"
+page = 19
+gloss = "subjunctive, 'cultivate', 1 object marker"
+printed = "ba ha rim é"
+tone = ". . . H"
+syllable = "s s s s"
+morph = "sm om root suf"
+out = ". . . H"
+linked = ". . . H"
+kind = "control"
+note = "Input H: syllable after the radical. Not in table (22); the text calls this the suffixal H. Graph: Figure 7, p. 21, 'correct' panel."
+
+[[form]]
+id = "23s-2"
+page = 19
+gloss = "subjunctive, 'cultivate', 2 object markers"
+printed = "ba bi há rim e"
+tone = ". . . . H"
+syllable = "s s s s s"
+morph = "sm om om root suf"
+out = ". . H . ."
+linked = ". . H . ."
+kind = "applies"
+note = "Input H: syllable after the radical. Not in table (22); the text calls this the suffixal H. Graph: Figure 7, p. 21, 'correct' panel."
+
+[[form]]
+id = "23s-3"
+page = 19
+gloss = "subjunctive, 'cultivate', 3 object markers"
+printed = "ba bi há mu rim ir e"
+tone = ". . . . . H ."
+syllable = "s s s s s s s"
+morph = "sm om om om root suf suf"
+out = ". . H . . . ."
+linked = ". . H . . . ."
+kind = "applies"
+note = "Input H: syllable after the radical. Not in table (22); the text calls this the suffixal H. Graph: Figure 7, p. 21, 'correct' panel."
+
+[[form]]
+id = "23l-0"
+page = 19
+gloss = "subjunctive, 'go'"
+printed = "ba geend é"
+tone = ". . . H"
+syllable = "s s - s"
+morph = "sm root - suf"
+out = ". . . H"
+kind = "control"
+note = "Input H: syllable after the radical. Not in table (22); the text calls this the suffixal H."
+
+[[form]]
+id = "23l-1"
+page = 19
+gloss = "subjunctive, 'go', 1 object marker"
+printed = "ba ha geénd e"
+tone = ". . . . H"
+syllable = "s s s - s"
+morph = "sm om root - suf"
+out = ". . . H ."
+kind = "applies"
+note = "Input H: syllable after the radical. Not in table (22); the text calls this the suffixal H. The H is on the second mora of the long vowel."
+
+[[form]]
+id = "23l-2"
+page = 19
+gloss = "subjunctive, 'go', 2 object markers"
+printed = "ba bi há geend e"
+tone = ". . . . . H"
+syllable = "s s s s - s"
+morph = "sm om om root - suf"
+out = ". . H . . ."
+kind = "applies"
+note = "Input H: syllable after the radical. Not in table (22); the text calls this the suffixal H."
+
+[[form]]
+id = "23l-3"
+page = 19
+gloss = "subjunctive, 'go', 3 object markers"
+printed = "ba bi há mu geend an ir e"
+tone = ". . . . . . H . ."
+syllable = "s s s s s - s s s"
+morph = "sm om om om root - suf suf suf"
+out = ". . H . . . . . ."
+kind = "applies"
+note = "Input H: syllable after the radical. Not in table (22); the text calls this the suffixal H."
+
+[[form]]
+id = "24-0"
+page = 19
+gloss = "negative subjunctive, 'cultivate'"
+printed = "nti bá rim e"
+tone = "H . . ."
+syllable = "s s s s"
+morph = "neg sm root suf"
+out = ". H . ."
+kind = "applies"
+note = "Input H: negative prefix. Not in table (22). The source analyses the H on the subject marker as part of nti-."
+
+[[form]]
+id = "24-1"
+page = 19
+gloss = "negative subjunctive, 'cultivate', 1 object marker"
+printed = "nti bá ha rim e"
+tone = "H . . . ."
+syllable = "s s s s s"
+morph = "neg sm om root suf"
+out = ". H . . ."
+kind = "applies"
+note = "Input H: negative prefix. Not in table (22). The source analyses the H on the subject marker as part of nti-."
+
+[[form]]
+id = "24-2"
+page = 19
+gloss = "negative subjunctive, 'cultivate', 2 object markers"
+printed = "nti bá bi ha rim e"
+tone = "H . . . . ."
+syllable = "s s s s s s"
+morph = "neg sm om om root suf"
+out = ". H . . . ."
+kind = "applies"
+note = "Input H: negative prefix. Not in table (22). The source analyses the H on the subject marker as part of nti-."
+
+[[form]]
+id = "24-3"
+page = 19
+gloss = "negative subjunctive, 'cultivate', 3 object markers"
+printed = "nti bá bi ha mu rim ir e"
+tone = "H . . . . . . ."
+syllable = "s s s s s s s s"
+morph = "neg sm om om om root suf suf"
+out = ". H . . . . . ."
+kind = "applies"
+note = "Input H: negative prefix. Not in table (22). The source analyses the H on the subject marker as part of nti-."

@@ -82,6 +82,7 @@ figcaption { font-weight: 600; margin-bottom: 4px; }
 svg { display: block; font: 13px system-ui, sans-serif; }
 svg text { fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
 svg .side { fill: var(--ink-2); font-size: 12px; text-anchor: start; }
+svg .owner { fill: var(--ink-2); font-size: 11px; text-anchor: start; }
 .plate { fill: var(--surface); }
 .node { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; }
 .slot { fill: var(--page); stroke: var(--axis); stroke-width: 1.5; }

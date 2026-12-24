@@ -15,11 +15,13 @@ Updated 2026-12-23.
 - Graph fragments are now the representation for tone and laryngeal data (SPEC 6), run against `evidence/` (SPEC 7). See "Evidence so far".
 - A side question: when no ranking fits, how hard is it to find one believable constraint that repairs it? NP-complete if the constraint bans one natural class and the feature list is part of the input (C-009, proof reviewed once by a fresh agent). Easy for a fixed feature list or a ban on one string of segments. The hardness is known in substance from multiple-instance learning; which constraint classes make repair tractable is open.
 
-C-002, C-004, C-005, C-006, C-007, C-009 and C-010 have each been reviewed once, by a fresh agent and not by a person. C-001 is known. Lamont and Emerson may already have the finite-state part of C-002.
+C-002, C-004, C-005, C-006, C-007, C-009, C-010 and C-011 have each been reviewed once, by a fresh agent and not by a person. C-001 is known. Lamont and Emerson may already have the finite-state part of C-002.
 
 ## Evidence so far
 
-Ten languages are entered, Tlingit from two sources: 328 forms, of which 324 can be modelled now that a slot can hold a contour (SPEC 6). Western Bade 26e and Copperbelt Bemba BK13-25d need slot loss, and Paraguayan Guarani E20-41l and E20-42c need suffix-specific allomorphy. Western Bade and Paraguayan Guarani have two models each, Itunyoso Triqui, Tsonga, Fuzhou, Copperbelt Bemba and each Tlingit set one; San Martín Peras Mixtec, Taiwanese and Xiamen have none yet. All ten models agree with an independent enumeration, on the data and on 60 random inputs each. It covers every output graph, except that Bemba forms over 8 moras are checked only against graphs that satisfy `keep`.
+Eleven languages are entered, Tlingit from two sources: 422 forms, of which 418 can be modelled now that a slot can hold a contour (SPEC 6). Western Bade 26e and Copperbelt Bemba BK13-25d need slot loss, and Paraguayan Guarani E20-41l and E20-42c need suffix-specific allomorphy. Western Bade and Paraguayan Guarani have two models each, Itunyoso Triqui, Tsonga, Fuzhou, Copperbelt Bemba, Kinyarwanda and each Tlingit set one; San Martín Peras Mixtec, Taiwanese and Xiamen have none yet. Kinyarwanda (94 forms) is the first set to keep the source's own tone graphs, 21 of them; its inputs are constructed from the source's tables. All eleven models agree with an independent enumeration, on the data and on at least 60 random inputs each. It covers every output graph, except that Bemba forms over 8 moras are checked only against graphs that satisfy `keep`, and Kinyarwanda forms only against graphs where each input H is at most one H and none is new. The random Kinyarwanda words, up to 4 moras, are checked against every graph.
+
+**Kinyarwanda (exhaustive over the 94 forms).** The 2018 thesis grammar, whose constraints read strings, gets none of the 46 forms that change under any of its 120 rankings. A grammar whose constraints read graphs with owner links (SPEC 6) gets 90 of 94, 42 of those 46, and all 21 printed graphs link for link. It was built by looking at these forms, with 13 constraints, so this is a fit and not a prediction; `suffix_not_early` rests on two forms. The four misses are tenses in *-aga* with three object markers, which keep the H on one mora. The tiers do not mark *-aga*, and no ranking of these constraints fits 10Hl-3 and 19Hl-3 together. It has not been shown that owner links are necessary. The grammar is too large to build whole, so whether its map is finite-state is not settled.
 
 | Western Bade analysis | Fit | Finite-state? |
 |---|---|---|
@@ -97,7 +99,7 @@ C-005 does not cover contour tiers, so it says nothing about the Tsonga model. T
 
 ## Next
 
-1. Decide the angle. The general theorem is the part most likely to be taken. The open ground is the boundary: which finite-state constraints keep HG finite-state, and can that be decided from the grammar? C-005 gives a decidable sufficient condition; whether it is close to necessary is open.
+1. Decide the angle. The general theorem is the part most likely to be taken. The open ground is the boundary: which finite-state constraints keep HG finite-state, and can that be decided from the grammar? C-005 gives a decidable sufficient condition; whether it is close to necessary is open. C-011 (proof reviewed once by a fresh agent) answers the second half for HG with rational weights and substitution only: yes, given a published theorem on min-plus automata that we have not checked, but with no program and no running time. For OT it stays open.
 2. Read the items at the end of `lit/novelty.md`.
 3. Use the bounded gap in place of the missing pruning in SPEC 5, so that `closure` can settle fragment grammars like Triqui. Also find Triqui forms where spreading fails.
 4. Find Schuh's Bade material to settle how ɗɡ counts.
