@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fsot tiers in 3D</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --surface: #fff; --page: #f9f9f9; --ink: #191919; --ink-2: #666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --wash: #cce3fd; --wash-ink: #0e3d7e; --core: #3d3d3d; --core-ink: #fff;
+  --t0: #1f6fcb; --t1: #b8510b; --t2: #0a7a67; --t3: #8245c7;
+  --ipa: "Charis SIL", "Gentium Plus", "Times New Roman", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #191919; --page: #0b0b0b; --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --wash: #0e3d7e; --wash-ink: #cce3fd; --core: #d6d6d6; --core-ink: #111;
+    --t0: #62a8f7; --t1: #f0944d; --t2: #3fc4a8; --t3: #bb90f2;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: grid; grid-template-columns: 290px minmax(0, 1fr);
+  background: var(--page); color: var(--ink); font: 14px/1.5 system-ui, sans-serif; }
+:focus-visible { outline: 2px solid var(--t0); outline-offset: 2px; }
+button, select, input { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--axis);
+  border-radius: 6px; padding: 5px 9px; min-width: 0; }
+button { cursor: pointer; }
+button:hover { border-color: var(--ink-2); }
+button[aria-pressed=true] { background: var(--wash); color: var(--wash-ink); border-color: transparent; }
+aside { display: flex; flex-direction: column; min-height: 0; background: var(--surface); border-right: 1px solid var(--grid); }
+.controls { display: grid; gap: 8px; padding: 14px 12px 10px; border-bottom: 1px solid var(--grid); }
+.controls label { display: grid; grid-template-columns: 62px 1fr; align-items: center; color: var(--ink-2); }
+.controls select { color: var(--ink); }
+#list { overflow: auto; padding: 0 8px 12px; min-height: 0; }
+#list h2 { position: sticky; top: 0; background: var(--surface); margin: 0; padding: 12px 6px 6px; font-size: 13px; display: flex; justify-content: space-between; }
+#list h2 span { color: var(--ink-2); font-weight: 400; }
+#list button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 5px 6px; }
+#list button:hover { background: var(--page); }
+#list button[aria-current] { background: var(--wash); color: var(--wash-ink); }
+#list small { display: block; font-size: 12px; color: var(--ink-2); }
+#list [aria-current] small { color: inherit; }
+main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+header { padding: 14px 20px 0; }
+h1 { margin: 0; font-size: 20px; line-height: 1.3; text-wrap: balance; }
+.printed { font: 18px/1.4 var(--ipa); margin: 2px 0 0; overflow-wrap: anywhere; }
+a { color: inherit; text-decoration-color: var(--axis); text-underline-offset: 3px; }
+.muted { color: var(--ink-2); }
+.why { margin: 8px 0 0; max-width: 80ch; }
+.why button { padding: 0 6px; font-size: 13px; }
+.bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px 0; align-items: center; }
+.bar .gap { flex: 1; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.off { opacity: .55; }
+#stage { flex: 1; min-height: 260px; position: relative; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+canvas:active { cursor: grabbing; }
+footer { padding: 0 20px 14px; display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: end; }
+.scroll { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; font-size: 13px; }
+th { text-align: left; font-weight: 500; padding: 2px 14px 2px 0; white-space: nowrap; }
+td { text-align: center; min-width: 34px; padding: 2px 6px; border-left: 1px solid var(--grid); }
+td.new { font-weight: 700; background: var(--wash); color: var(--wash-ink); }
+.note { margin: 0; font-size: 12px; max-width: 46ch; color: var(--ink-2); }
+@media (max-width: 760px) {
+  body { grid-template-columns: 1fr; height: auto; }
+  aside { border-right: 0; border-bottom: 1px solid var(--grid); max-height: 42vh; }
+  #stage { flex: none; height: 360px; }
+  canvas { touch-action: pan-y; }
+}
+</style>
+</head>
+<body>
+<aside>
+  <div class="controls">
+    <input id="find" type="search" placeholder="Search gloss, form or id" aria-label="Search forms">
+    <label>Sort by <select id="sort">
+      <option value="need">Tiers forced, most first</option>
+      <option value="needUp">Tiers forced, fewest first</option>
+      <option value="lang">Language</option>
+    </select></label>
+    <label>Show <select id="lang"></select></label>
+  </div>
+  <div id="list"></div>
+</aside>
+<main>
+  <header><h1></h1><p class="printed"></p><p class="why"></p></header>
+  <div class="bar" id="bar"></div>
+  <div id="stage"><canvas role="img"></canvas></div>
+  <footer><div class="scroll"><table></table></div><p class="note"></p></footer>
+</main>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+const $ = s => document.querySelector(s)
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
+const langs = JSON.parse($('#data').textContent)
+const all = langs.flatMap(l => l.forms.map(f => ({ ...f, lang: l, needed: f.need.length ? 1 + f.need[0].length : 0 })))
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+const canvas = $('canvas'), ctx = canvas.getContext('2d')
+let cur, pick = 0, view = 'out', hide = false, orbit = false
+let yaw, pitch, roll, rollTo, zoom, touched, born
+
+// ---- list
+const plural = (n, s) => `${n} ${s}${n === 1 ? '' : 's'}`
+const SORT = {
+  need: [f => f.needed, -1], needUp: [f => f.needed || 9, 1], lang: [f => f.lang.name, 1],
+}
+function heading(f, by) {
+  if (by === 'lang') return f.lang.name
+  return f.needed ? 'At least ' + plural(f.needed, 'tier') : 'Drawn tiers are not enough'
+}
+let order = []
+function list() {
+  const by = $('#sort').value, [k, dir] = SORT[by], only = $('#lang').value, q = $('#find').value.trim().toLowerCase()
+  order = all.filter(f => (!only || f.lang.key === only) && `${f.gloss} ${f.printed} ${f.id} ${f.lang.name}`.toLowerCase().includes(q))
+    .sort((a, b) => (k(a) < k(b) ? -dir : k(a) > k(b) ? dir : 0))
+  const box = $('#list'); box.replaceChildren()
+  let last, count
+  for (const f of order) {
+    const h = heading(f, by)
+    if (h !== last) { count = el('span', { textContent: 0 }); box.append(el('h2', {}, h, count)); last = h }
+    count.textContent++
+    const b = el('button', { onclick: () => show(f) }, f.gloss, el('small', { textContent: `${f.lang.name} ${f.id}` }))
+    b.form_ = f
+    if (f === cur) b.setAttribute('aria-current', 'true')
+    box.append(b)
+  }
+  if (!order.length) box.append(el('p', { className: 'muted', textContent: 'No form matches.' }))
+}
+$('#list').onkeydown = e => {
+  const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d) return
+  e.preventDefault()
+  const next = order[order.indexOf(cur) + d]; if (next) { show(next); mark().focus() }
+}
+const mark = () => {
+  let on
+  for (const b of $('#list').querySelectorAll('button')) {
+    if (b.form_ === cur) { b.setAttribute('aria-current', 'true'); on = b } else b.removeAttribute('aria-current')
+  }
+  on?.scrollIntoView({ block: 'nearest' }); return on
+}
+
+// ---- one example
+const needs = t => t === cur.lang.tiers[0] || !cur.need.length || cur.need[pick].includes(t)
+const shown = () => cur.lang.tiers.filter(t => !hide || needs(t))
+function show(f) {
+  cur = f; pick = 0; yaw = -.42; pitch = .2; zoom = 1; touched = false; born = performance.now()
+  roll = rollTo = f.lang.tiers.length > 3 ? .4 : .12
+  history.replaceState(null, '', '#' + encodeURIComponent(f.lang.key + '/' + f.id))
+  mark(); panel()
+}
+function panel() {
+  const f = cur, s = f.lang.tiers[0], twins = f.rivals
+  $('h1').textContent = f.gloss
+  $('.printed').textContent = f.printed
+  const why = $('.why'); why.replaceChildren(el('span', { className: 'muted', textContent: `${f.lang.name} ${f.id}, p. ${f.page}. ` }))
+  const links = ids => ids.slice(0, 4).flatMap(id => [' ', el('button', { textContent: id, onclick: () => show(all.find(g => g.lang === f.lang && g.id === id)) })])
+  const listed = ids => [...links(ids), ids.length > 4 ? ` and ${ids.length - 4} more` : '']
+  if (!twins.length) why.append(f.alike
+    ? `${plural(f.alike, 'other form')} with the same ${s} input ${f.alike === 1 ? 'has' : 'all have'} the same output too, so the data do not force a second tier here.`
+    : `No other form entered has the same ${s} input, so there is nothing to compare it with. That does not show the ${s} tier is enough.`)
+  else if (f.need.length) why.append(`On the ${s} tier alone this looks the same as`, ...listed(twins),
+    `, which ${twins.length === 1 ? 'comes' : 'come'} out differently. Adding ${f.need.map(n => n.join(' and ')).join(', or ')} tells them apart.`)
+  else why.append('Even with every tier drawn, this looks the same as', ...listed(f.stuck), `, which ${f.stuck.length === 1 ? 'comes' : 'come'} out differently.`)
+  why.append(' ', el('a', { href: `dashboard.html#/corpus/${f.lang.key.split('/').map(encodeURIComponent).join('/')}/${encodeURIComponent(f.id)}`, textContent: 'Tableaux in the dashboard' }))
+  const bar = $('#bar'); bar.replaceChildren()
+  f.lang.tiers.forEach((t, i) => {
+    const b = el('button', { title: 'Turn this tier to the top', onclick: () => { orbit = false; rollTo = roll + turn(-angle(t) - roll); panel() } },
+      el('span', { className: 'dot', style: `background:var(--t${i})` }), t)
+    if (!needs(t)) { b.classList.add('off'); b.append(' (not forced)') }
+    b.disabled = !shown().includes(t); bar.append(b)
+  })
+  if (f.need.length > 1) bar.append(...f.need.map((n, i) => press(`Explain with ${n.join(' + ')}`, pick === i, () => { pick = i; panel() })))
+  bar.append(el('span', { className: 'gap' }))
+  if (f.lang.tiers.some(t => !needs(t)) || hide) bar.append(press('Only forced tiers', hide, () => { hide = !hide; panel() }))
+  bar.append(press('Input', view === 'in', () => { view = 'in'; panel() }), press('Output', view === 'out', () => { view = 'out'; panel() }),
+    press('Orbit', orbit, () => { orbit = !orbit; rollTo = roll; panel() }))
+
+  const cells = els => { const c = Array.from({ length: f.n }, () => []); for (const [l, a, b] of els) for (let k = a; k <= b; k++) c[k].push([l, k > a]); return c.map(x => x.length > 1 ? x.map(y => y[0]).join('/') : x.map(y => y[1] ? '–' : y[0]).join()) }
+  const lab = labels(f.tiers[s]), out = labels(f.out)
+  const row = (name, i, vals, cls = () => '') => el('tr', {}, el('th', {}, el('span', { className: 'dot', style: i < 0 ? '' : `background:var(--t${i})` }), name), ...vals.map((v, k) => el('td', { textContent: v, className: cls(k) })))
+  $('table').replaceChildren(row(f.lang.slot, -1, Array.from({ length: f.n }, (_, k) => k + 1)),
+    ...f.lang.tiers.map((t, i) => row(t + (i ? '' : ', input'), i, cells(f.tiers[t]))),
+    row(s + ', output', 0, cells(f.out), k => lab[k] === out[k] ? '' : 'new'))
+  $('.note').textContent = view === 'in' ? 'Showing the input. Drag to turn, scroll to zoom.' :
+    `Showing the output: thick lines are new, dashed lines were lost. ${{ source: 'The source draws these links.', model: 'These links come from our model, which gets this form right.', labels: 'Only the label on each ' + f.lang.slot + ' is known here, so links are not grouped.' }[f.how]}`
+  canvas.setAttribute('aria-label', `${f.gloss}: ${plural(f.n, f.lang.slot)} on the axis, with the tiers ${shown().join(', ')} around it. The table below has the same content.`)
+}
+const press = (text, on, onclick) => { const b = el('button', { textContent: text, onclick }); b.setAttribute('aria-pressed', on); return b }
+const labels = els => Array.from({ length: cur.n }, (_, k) => els.filter(e => e[1] <= k && k <= e[2]).map(e => e[0]).join('/'))
+const angle = t => { const s = shown(); return Math.max(0, s.indexOf(t)) / s.length * 2 * Math.PI }
+const turn = a => Math.atan2(Math.sin(a), Math.cos(a))
+
+// ---- drawing: painter's algorithm on a 2D canvas
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim()
+function draw(now) {
+  requestAnimationFrame(draw)
+  const w = canvas.clientWidth, h = canvas.clientHeight, dpr = devicePixelRatio || 1
+  if (!cur || !w || !h) return
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr) }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h)
+  const dt = Math.min(.05, (now - (draw.last || now)) / 1000); draw.last = now
+  if (orbit) rollTo = roll += dt * .5; else roll += still ? rollTo - roll : (rollTo - roll) * Math.min(1, dt * 7)
+  const sway = still || touched ? 0 : .16 * Math.sin((now - born) / 1900)
+  const grow = still ? 1 : 1 - (1 - Math.min(1, (now - born) / 600)) ** 3
+
+  const n = cur.n, R = Math.min(2.9, Math.max(1.3, n * .26)), L = n - 1, D = 3.2 * Math.max(L + 2, 2 * R)
+  const S = zoom * Math.min(w * .8 / (L + 2.4), h * .8 / (2 * R + .3))
+  const [cy, sy, cp, sp] = [Math.cos(yaw + sway), Math.sin(yaw + sway), Math.cos(pitch), Math.sin(pitch)]
+  const pt = (x, r, a) => {
+    x -= L / 2; const y = r * grow * Math.cos(a + roll), z = r * grow * Math.sin(a + roll)
+    const X = x * cy + z * sy, Z = z * cy - x * sy, Y = y * cp - Z * sp, d = y * sp + Z * cp, k = D / (D - d)
+    return { x: w / 2 + X * k * S, y: h / 2 - Y * k * S, d, k }
+  }
+  const col = { ink: css('--ink'), ink2: css('--ink-2'), axis: css('--axis'), surface: css('--surface'), core: css('--core'), coreInk: css('--core-ink') }
+  const items = [], add = (d, f) => items.push([d, f])
+  const fade = d => Math.max(.45, Math.min(1, .8 + d / (R * 3.2)))
+  const line = (p, q, color, width, alpha = 1, dash = []) => add((p.d + q.d) / 2 - .05, () => {
+    ctx.globalAlpha = alpha * fade((p.d + q.d) / 2); ctx.strokeStyle = color; ctx.lineWidth = width * (p.k + q.k) / 2; ctx.setLineDash(dash)
+    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); ctx.setLineDash([]) })
+  const text = (s, p, color, size, alpha = 1, align = 'center', halo = false) => {
+    ctx.globalAlpha = alpha; ctx.font = `600 ${size}px system-ui, sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle'
+    if (halo) { ctx.strokeStyle = css('--page'); ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeText(s, p.x, p.y) }
+    ctx.fillStyle = color; ctx.fillText(s, p.x, p.y) }
+
+  // hoops of the cylinder
+  for (const x of [-.6, L + .6]) for (let i = 0; i < 48; i++) line(pt(x, R, i / 48 * 2 * Math.PI), pt(x, R, (i + 1) / 48 * 2 * Math.PI), col.axis, 1, .8)
+  // the core: a rod with one bead per slot
+  for (let k = -1; k < n; k++) line(pt(k < 0 ? -.6 : k, 0, 0), pt(k === n - 1 ? L + .6 : k + 1, 0, 0), col.core, 3)
+  const bead = Math.min(17 * zoom, Math.max(11, S * .17), S * .42)
+  for (let k = 0; k < n; k++) { const p = pt(k, 0, 0); add(p.d + 1, () => {
+    ctx.globalAlpha = 1; ctx.fillStyle = col.core; ctx.beginPath(); ctx.arc(p.x, p.y, bead * p.k, 0, 7); ctx.fill(); text(k + 1, p, col.coreInk, Math.max(9, bead * .95)) }) }
+  // where a link from (x, R, a) meets the edge of bead k
+  const foot = (x, a, k) => { const u = bead / S / Math.hypot(x - k, R); return pt(k + (x - k) * u, R * u, a) }
+  const p0 = pt(-.75, 0, 0); add(9, () => text(cur.lang.slot + 's', p0, col.ink, 12, 1, 'right', true))
+
+  for (const t of shown()) {
+    const a = angle(t), on = needs(t), color = css('--t' + cur.lang.tiers.indexOf(t)), dim = on ? 1 : .3
+    const corners = [pt(-.6, 0, 0), pt(-.6, R, a), pt(L + .6, R, a), pt(L + .6, 0, 0)]
+    if (on) add(corners.reduce((s, p) => s + p.d, 0) / 4 - .4, () => {
+      ctx.globalAlpha = .09; ctx.fillStyle = color; ctx.beginPath(); corners.forEach(p => ctx.lineTo(p.x, p.y)); ctx.fill() })
+    line(corners[1], corners[2], color, 1.5, dim * .7)
+    const surf = t === cur.lang.tiers[0]
+    const name = pt(-.75, R, a); add(9, () => text(t + (cur.tiers[t].length || (surf && view === 'out' && cur.out.length) ? '' : ' (empty)'), name, color, 13, on ? 1 : .6, 'right', true))
+
+    const input = cur.tiers[t], els = surf && view === 'out' ? cur.out : input
+    const was = labels(input), is = labels(els), has = (cell, l) => cell.split('/').includes(l)
+    const place = es => { const xs = es.map(e => (e[1] + e[2]) / 2); for (let i = 1; i < xs.length; i++) if (xs[i] - xs[i - 1] < .42) { const m = (xs[i] + xs[i - 1]) / 2; xs[i - 1] = m - .21; xs[i] = m + .21 } return xs }
+    const size = Math.min(17 * zoom, Math.max(11, S * .16))
+    const node = (x, label, alpha, ghost) => { const p = pt(x, R, a); add(p.d + 1, () => {
+      ctx.font = `600 ${size}px system-ui, sans-serif`
+      const half = Math.max(size, ctx.measureText(label).width / 2 + 6) * p.k, r = size * p.k
+      ctx.globalAlpha = 1; ctx.fillStyle = col.surface; ctx.beginPath(); ctx.roundRect(p.x - half, p.y - r, 2 * half, 2 * r, r); ctx.fill()
+      ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash(ghost ? [3, 3] : [])
+      if (!ghost) { ctx.fillStyle = color; ctx.fill() } ctx.stroke(); ctx.setLineDash([])
+      text(label, p, ghost ? color : col.surface, size * .95, ghost ? alpha : Math.max(alpha, .7)) }); return p }
+    const xs = place(els)
+    els.forEach(([l, from, to], i) => { const p = node(xs[i], l, dim)
+      for (let k = from; k <= to; k++) line(p, foot(xs[i], a, k), color, surf && view === 'out' && !has(was[k], l) ? 5 : 1.8, dim) })
+    // what the output lost
+    if (surf && view === 'out') { const gx = place(input), off = Math.min(.5, 2.4 * size / S); input.forEach(([l, from, to], i) => {
+      const gone = []; for (let k = from; k <= to; k++) if (!has(is[k], l)) gone.push(k)
+      if (!gone.length) return
+      const alive = els.findIndex(e => e[0] === l && e[1] <= to && e[2] >= from)
+      let p, px = alive >= 0 ? xs[alive] : gx[i] - off
+      if (alive >= 0) p = pt(px, R, a)
+      else { const q = pt(px, R, a); p = q; add(q.d + .12, () => { ctx.globalAlpha = 1; ctx.fillStyle = col.surface; ctx.strokeStyle = col.ink2; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(q.x, q.y, size * .85, 0, 7); ctx.fill(); ctx.stroke(); ctx.setLineDash([]); text(l, q, col.ink2, size * .85) }) }
+      for (const k of gone) line(p, foot(px, a, k), col.ink2, 1.5, .9, [4, 4]) }) }
+  }
+  items.sort((a, b) => a[0] - b[0]).forEach(i => i[1]()); ctx.globalAlpha = 1
+}
+
+canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); canvas.at = [e.clientX, e.clientY]; if (orbit) { orbit = false; panel() } touched = true }
+canvas.onpointermove = e => { if (!canvas.at) return; const [x, y] = canvas.at; canvas.at = [e.clientX, e.clientY]
+  yaw = Math.max(-1.3, Math.min(1.3, yaw + (e.clientX - x) * .006)); rollTo = roll += (e.clientY - y) * .009 }
+canvas.onpointerup = canvas.onpointercancel = () => canvas.at = null
+canvas.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(.5, Math.min(3, zoom * Math.exp(-e.deltaY * .0015))) }, { passive: false })
+
+$('#lang').append(new Option('All languages', ''), ...langs.map(l => new Option(`${l.name} (${l.forms.length})`, l.key)))
+$('#sort').onchange = $('#lang').onchange = $('#find').oninput = () => { list(); if (order.length && !order.includes(cur)) show(order[0]); else mark() }
+list()
+const linked = () => { const id = decodeURIComponent(location.hash.slice(1)); return all.find(f => f.lang.key + '/' + f.id === id) }
+addEventListener('hashchange', () => { const f = linked(); if (f && f !== cur) show(f) })
+show(linked() || order.find(f => f.needed === 3) || order[0])
+requestAnimationFrame(draw)
+</script>
+</body>
+</html>
