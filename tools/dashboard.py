@@ -1,16 +1,19 @@
-"""Build the dashboard: one self-contained page from the models, evidence/, claims/ and lit/.
+"""Build the dashboard from the models, evidence/, claims/ and lit/.
 
-usage: dashboard.py [output file]     (default: build/dashboard.html)
-Also writes the 3D tier viewer (tools/tiers.py) as tiers.html next to it, since the two pages link to each other.
-Everything shown is computed or read here at build time, so rebuild after a change.
+usage: dashboard.py [output file]     (default: build/dashboard.html, one self-contained page)
+       dashboard.py --site            (the same page as separate files in site/, which is what gets deployed)
+Everything shown is computed or read here at build time, so rebuild after a change. The prose records are written by
+hand in dashboard/choices.toml and dashboard/notes.toml. The slow parts run in four processes.
 """
 
+import functools
 import importlib.util
 import json
 import re
 import subprocess
 import sys
 import tomllib
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,7 +23,9 @@ import evidence  # noqa: E402
 import tiers  # noqa: E402
 from fsot import examples, ot  # noqa: E402
 from fsot.fragments import EDGE, LINK, PerSlot, marks  # noqa: E402
-from fsot.models import models  # noqa: E402
+from fsot.models import models as build_models  # noqa: E402
+
+models = functools.cache(build_models)  # building them takes seconds, so once per process
 
 # One line per constraint. A test fails if a constraint has no line here.
 ABOUT = {
@@ -289,7 +294,16 @@ def tableau(analysis, form, surface):
     ]
 
 
-def language(folder, analyses):
+def tableaux(folder, ids):
+    """{form id: {analysis: tableau}} for some forms of one language."""
+    lang, forms = evidence.load(ROOT / "evidence" / folder / "forms.toml")
+    analyses = models().get(folder, {})
+    return {f["id"]: {n: tableau(a, f, lang["surface"]) for n, a in analyses.items()} for f in forms if f["id"] in ids}
+
+
+def language(name):
+    """One language, without its tableaux."""
+    folder, analyses = ROOT / "evidence" / name, models().get(name, {})
     lang, forms = evidence.load(folder / "forms.toml")
     usable = [f for f in forms if "fragment" in f]
     unit = re.search(r"\(page = ([^)]+)\)", lang["source"])
@@ -314,7 +328,6 @@ def language(folder, analyses):
         row = {k: f.get(k) for k in ("id", "page", "gloss", "printed", "kind", "needs", "note")}
         if "fragment" in f:
             row["input"], row["target"] = graph(f["fragment"]), f["target"]
-            row["tableaux"] = {n: tableau(a, f, lang["surface"]) for n, a in analyses.items()}
         out["forms"].append(row)
     return out
 
@@ -387,17 +400,86 @@ def revision():
         return "unknown revision"
 
 
+def script(path):
+    """A script outside tools/ as a module."""
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def deletions(folders):
+    """What lit/economy/drop.py finds: words any grammar must miss with only the surface tier, and with every tier."""
+    drop = script(ROOT / "lit" / "economy" / "drop.py")
+    rows = []
+    for folder in folders:
+        m = drop.measure(folder)
+        rows.append({"lang": folder.name, "name": m["name"], "forms": m["forms"], "alone": m["miss"][m["kept"][0]],
+                     "all": m["floor"], "least": [list(k[1:]) for k in m["least"]]})  # fmt: skip
+    return sorted(rows, key=lambda r: -(r["alone"] - r["all"]))
+
+
+def prose(name):
+    return tomllib.loads((ROOT / "dashboard" / name).read_text(encoding="utf-8"))
+
+
+def slugs(languages):
+    """Give every form an address of ASCII letters, digits and hyphens: the only kind a published page passes on."""
+    taken = set()
+    for l in languages:
+        for f in l["forms"]:
+            base = slug = "word-" + re.sub(r"[^A-Za-z0-9]+", "-", f"{l['id']}-{f['id']}").strip("-")
+            n = 1
+            while slug in taken:
+                n += 1
+                slug = f"{base}-{n}"
+            taken.add(slug)
+            f["slug"] = slug
+
+
+def parts(folders):
+    """(languages, string and language grammars): the slow work, split over four processes."""
+    with ProcessPoolExecutor(4) as pool:
+        ids = {p.name: [f["id"] for f in evidence.load(p / "forms.toml")[1] if "fragment" in f] for p in folders}
+        chunks = [(name, all_[i : i + 8]) for name, all_ in ids.items() for i in range(0, len(all_), 8)]
+        machines, forced = pool.submit(grammars), pool.submit(tiers.collect)
+        tables = [(name, pool.submit(tableaux, name, chunk)) for name, chunk in chunks]
+        languages = list(pool.map(language, ids))
+        found = {}
+        for name, job in tables:
+            found.setdefault(name, {}).update(job.result())
+        need = {l["key"]: {f["id"]: f for f in l["forms"]} for l in forced.result()}
+        for l in languages:
+            for f in l["forms"]:
+                if "input" in f:
+                    f["tableaux"] = found[l["id"]][f["id"]]
+                    f |= {k: need[l["id"]][f["id"]][k] for k in ("out", "how", "need", "rivals", "stuck", "alike")}
+        return languages, machines.result()
+
+
 def collect():
-    known = models()
     folders = sorted(p for p in (ROOT / "evidence").iterdir() if p.is_dir())
-    languages = [language(p, known.get(p.name, {})) for p in folders]
+    languages, machines = parts(folders)
     languages.sort(key=lambda l: -len(l["forms"]))
+    slugs(languages)
+    notes = prose("notes.toml")
     cards = [tomllib.loads(p.read_text(encoding="utf-8")) for p in sorted(ROOT.glob("claims/*/card.toml"))]
     return {
         "revision": revision(),
-        "grammars": grammars(),
+        "grammars": machines,
         "languages": languages,
-        "claims": {c["id"]: {k: c[k] for k in ("title", "kind", "status")} for c in cards},
+        "claims": {
+            c["id"]: {
+                **{k: c[k] for k in ("title", "kind", "status", "statement", "novelty")},
+                "plain": notes["plain"][c["id"]],
+                "reviews": len(c.get("reviews", [])),
+                "tests": [{k: r.get(k) for k in ("result", "tested")} for r in c.get("kill_runs", [])],
+            }
+            for c in cards
+        },
+        "choices": prose("choices.toml")["choice"],
+        "notes": notes["note"],
+        "deletions": deletions(folders),
         "novelty": table("lit/novelty.md", "Novelty table"),
         "background": table("lit/novelty.md", "Background"),
         "candidates": table("SPEC.md", "Candidate languages"),
@@ -414,12 +496,32 @@ def page(data):
     return html
 
 
+def site(data):
+    """The same page as separate files, by name."""
+    html = (ROOT / "dashboard" / "index.html").read_text(encoding="utf-8")
+    for old, new in (
+        ("<style>/*STYLE*/</style>", '<link rel="stylesheet" href="style.css">'),
+        ('<script id="data" type="application/json">/*DATA*/</script>', '<script src="data.js"></script>'),
+        ("<script>/*APP*/</script>", '<script src="app.js"></script>'),
+    ):
+        before, after = html.split(old)
+        html = before + new + after
+    files = {name: (ROOT / "dashboard" / name).read_text(encoding="utf-8") for name in ("style.css", "app.js")}
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    return files | {"index.html": html, "data.js": f"window.FSOT = {text};\n"}
+
+
 def main(args):
+    if args == ["--site"]:
+        (ROOT / "site").mkdir(exist_ok=True)
+        for name, text in site(collect()).items():
+            (ROOT / "site" / name).write_text(text, encoding="utf-8")
+        print(ROOT / "site")
+        return 0
     out = Path(args[0]) if args else ROOT / "build" / "dashboard.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page(collect()), encoding="utf-8")
     print(f"{out} ({out.stat().st_size // 1024} KB)")
-    tiers.write(out.with_name("tiers.html"))
     return 0
 
 

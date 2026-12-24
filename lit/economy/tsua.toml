@@ -1,0 +1,99 @@
+# Tsua tonal depression: published counts and printed root forms.
+#
+# NOT evidence in the sense of SPEC 7. Each root has one tone pattern, so nothing alternates and
+# every underlying form is inferred. Read by lit/economy/tsua.py.
+#
+# Sources, both read from page images:
+#   2014  Mathes, "Tonal depressor effects in Tsua", TAL 2014, pages of the PDF
+#   2015  Mathes, Consonant-Tone Interaction in the Khoisan Language Tsua, NYU dissertation,
+#         printed page numbers, https://ling.auf.net/lingbuzz/002725
+#
+# Coding decisions:
+# - Melody labels are those of 2015: HH HM HL MM MH ML, and DH-M, DH-L for lowered roots.
+#   The 2014 labels L-H and L-L are not used.
+# - `form` is the printed segments and tone marks. A lowered root is given without its tone marks
+#   and its melody is the printed label.
+# - `melody` is read off the printed tone marks for unlowered roots, unless the page gives a label.
+# - The forms are the author's examples, not a sample. No rate may be taken from them.
+# - The full root list (Mathes & Chebanne 2013, Tsua Lexicon) is unpublished and not seen.
+# - Cognates and loan status are history. The script never reads them to pick or price an analysis.
+
+[counts.2014]                       # Table 2, p. 4
+exceptions = { voiced = 33, aspirated = 4, h = 4 }
+expected = { voiced = 112, aspirated = 88, h = 14 }    # exceptions included
+
+[counts.2015]                       # Table 22, p. 122
+exceptions = { voiced = 33, aspirated = 4, h = 4 }
+expected = { voiced = 112, aspirated = 88, h = 12 }    # exceptions included; note /h/ 12, not 14
+
+[melodies.unlowered]                # Table 23, p. 122
+voiced = { HH = 8, HM = 13, HL = 12 }
+aspirated = { HH = 1, HM = 3, HL = 0 }
+h = { HH = 2, HM = 1, HL = 1 }
+
+[melodies.lowered]                  # Table 24, p. 122. Note 23: no evidence of a DH-H melody
+voiced = { HH = 0, HM = 46, HL = 33 }
+aspirated = { HH = 0, HM = 56, HL = 28 }
+h = { HH = 0, HM = 4, HL = 4 }
+
+[forms]
+# Table 25, pp. 124-125: voiced, not lowered, and (history) with nasal cognates in Kua or Gǀui.
+exceptions = [
+  { form = "ɡǁúá", gloss = "rock; stone", melody = "HH" },
+  { form = "ɡǁúì", gloss = "oil", melody = "HL" },
+  { form = "ɡǁóē", gloss = "moon", melody = "HM" },
+  { form = "ɡǁúì", gloss = "fat", melody = "HL" },
+  { form = "ɡǁóò rì", gloss = "nephew; niece", melody = "HL", note = "melody taken from the first two vowels" },
+  { form = "ɡǁáò", gloss = "old; to age", melody = "HL" },
+  { form = "ɡǁálò", gloss = "to carry on the shoulder", melody = "HL" },
+  { form = "ɡǁáé", gloss = "to count; to read", melody = "HH" },
+  { form = "ɡǀéè", gloss = "there (demonstrative)", melody = "HL" },
+  { form = "ɡóō", gloss = "to be silent", melody = "HM" },
+  { form = "ɡúù", gloss = "far; to go far away", melody = "HL" },
+  { form = "ɡárò", gloss = "chameleon", melody = "HL" },
+  { form = "ɡóē", gloss = "porcupine", melody = "HM" },
+  { form = "ɡárō", gloss = "to clot; to freeze", melody = "HM" },
+  { form = "ɡúrī", gloss = "to spoil", melody = "HM" },
+  { form = "ɡáò", gloss = "to hide; to bury", melody = "HL" },
+  { form = "ɡáé", gloss = "to pass by", melody = "HH" },
+  { form = "dzúū", gloss = "hut", melody = "HM" },
+  { form = "ɟúú", gloss = "black", melody = "HH" },
+  { form = "ɟórō", gloss = "back; backbone", melody = "HM" },
+  { form = "ɟúē", gloss = "to deny", melody = "HM" },
+]
+
+# Roots that begin with a nasal click today and with H.
+surviving = [
+  { form = "ŋǁáḿ", gloss = "to scrape", melody = "HH", page = "2015, Table 27, p. 129" },
+  { form = "ŋǁúm̄", gloss = "nighthawk", melody = "HM", page = "2015, Table 27, p. 129" },
+  { form = "ŋǁáù", gloss = "to spray liquid", melody = "HL", page = "2015, Table 27, p. 129" },
+  { form = "ŋǁaa", gloss = "horn", melody = "HL", page = "2014, list (3), p. 2", note = "tone from the list's heading" },
+]
+
+# Nasal and voiced roots that are not H-initial, or whose tone is not printed with the form.
+other = [
+  { form = "ŋǁāí", gloss = "game stick", melody = "MH", page = "2015, Table 27, p. 129" },
+  { form = "ŋǁūm̄", gloss = "cloud", melody = "MM", page = "2015, Table 27, p. 129" },
+  { form = "ŋǃau", gloss = "frog", melody = "", page = "2015, Table 11, p. 40" },
+  { form = "ŋǂau", gloss = "to chase", melody = "", page = "2015, Table 11, p. 40" },
+  { form = "ɡǁai", gloss = "to sing", melody = "", page = "2015, Table 26, p. 127" },
+]
+
+# Lowered roots after a voiced obstruent.
+lowered = [
+  { form = "ɡoo", gloss = "aardvark", melody = "DH-L", page = "2015, Table 28, p. 130" },
+  { form = "ɡam", gloss = "to throw", melody = "DH-L", page = "2015, Table 28, p. 130" },
+  { form = "ɡari", gloss = "to thatch", melody = "DH-L", page = "2015, Table 28, p. 130" },
+  { form = "ɡum", gloss = "to blow", melody = "DH-L", page = "2015, Table 28, p. 130" },
+  { form = "dua", gloss = "kudu", melody = "DH-L", page = "2015, Table 28, p. 130" },
+  { form = "duu", gloss = "eland", melody = "DH-L", page = "2015, Table 28, p. 130" },
+  { form = "ɡãĩ", gloss = "steenbok", melody = "DH-M", page = "2015, Table 28, p. 130" },
+  { form = "ɡui", gloss = "rope; trapping string", melody = "DH-M", page = "2015, Table 28, p. 130" },
+  { form = "ɡǁam", gloss = "thorn", melody = "DH-M", page = "2015, Table 28, p. 130" },
+  { form = "ɡǁuu", gloss = "chest", melody = "DH-M", page = "2015, Table 28, p. 130" },
+  { form = "ɡǀaa", gloss = "Silver tree", melody = "DH-L", page = "2015, list (24), p. 112" },
+  { form = "ɟoa", gloss = "ash", melody = "DH-L", page = "2015, list (24), p. 112" },
+  { form = "ɡǀaa", gloss = "to put in smoothly", melody = "DH-M", page = "2015, list (25), p. 113" },
+  { form = "dam", gloss = "tongue", melody = "DH-M", page = "2015, list (33), p. 141" },
+  { form = "dao", gloss = "to burn (transitive)", melody = "DH-L", page = "2015, list (34), p. 143" },
+]

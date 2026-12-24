@@ -1,6 +1,6 @@
 # Prompt: price the Tsua depression exceptions
 
-Written 2026-12-23. Not run yet. Paste everything below the line into a new session in this repository. The reasons behind it are in `strata.md`.
+Written 2026-12-23. Run 2026-12-23 as far as step 3; the result is in `tsua.md`, and the root list is still missing. To run it again, paste everything below the line into a new session in this repository. The reasons behind it are in `strata.md`.
 
 ---
 

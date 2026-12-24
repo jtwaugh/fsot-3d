@@ -73,6 +73,6 @@ Read 2026-12-23. The proof was followed by hand, by one reader; nothing here was
 - DeLanda 1997, part 3, and Lecercle 2002, before saying that nobody has applied Deleuze and Guattari's strata to phonological constraints. A subagent's web search found no such paper.
 - Adriaans & Kager 2010, Pizzo 2013 and Pater 2014, cited by Moreton 2020 for learning constraints by patching errors (C-009).
 - For `strata.md`: Goldsmith's chapter on empiricism (`empiricism.pdf` on his Chicago page; the site could not be reached), and Deleuze & Guattari, *A Thousand Plateaus*, chapter 3. Both are discussed there without having been read.
-- Mathes 2015 (NYU dissertation) for a Tsua root list, and Wellstood 2026 (Berkeley dissertation) for Cua forms.
-- Lindblad 1990 and Hahn 1991 on abstract /ɯ/ in Uyghur, and Mayer 2025 (*Phonology* 42) on its exceptions.
-- Traill 1990, "Depression without depressors", on siSwati, and Brugman 2009 on Khoekhoe tone.
+- Mathes & Chebanne 2013, *Tsua Lexicon* (unpublished), for the Tsua root list; Mathes 2015 has counts and examples only, and its section 5.5.3 already weighs marked exceptions against extra tone contours and leaves it open (`tsua.md`). Wellstood 2026 (Berkeley dissertation) and Collins & Wellstood 2025 (*A Grammatical Sketch of Cua*) for Cua forms.
+- Lindblad 1990 and Hahn 1991 on abstract /ɯ/ in Uyghur; Mayer 2021 (UCLA dissertation), chapter 4, for counts of neutral roots; and Mayer, Major & Yakup 2022, against a hidden vowel. Mayer 2025 (*Phonology* 42), read in part, is about raising and gives no such counts.
+- Traill 1990, "Depression without depressors", on siSwati, and Haacke 1993 (UCL thesis) and Brugman 2009 on Khoekhoe tone.
