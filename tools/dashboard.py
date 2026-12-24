@@ -10,7 +10,6 @@ import functools
 import importlib.util
 import json
 import re
-import subprocess
 import sys
 import tomllib
 from concurrent.futures import ProcessPoolExecutor
@@ -390,16 +389,6 @@ def table(path, heading):
     return {"header": found[0][1], "rows": found[0][2]}
 
 
-def revision():
-    def git(*args):
-        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
-
-    try:
-        return git("rev-parse", "--short", "HEAD") + (" + uncommitted changes" if git("status", "--porcelain") else "")
-    except (OSError, subprocess.CalledProcessError):
-        return "unknown revision"
-
-
 def script(path):
     """A script outside tools/ as a module."""
     spec = importlib.util.spec_from_file_location(path.stem, path)
@@ -465,7 +454,6 @@ def collect():
     notes = prose("notes.toml")
     cards = [tomllib.loads(p.read_text(encoding="utf-8")) for p in sorted(ROOT.glob("claims/*/card.toml"))]
     return {
-        "revision": revision(),
         "grammars": machines,
         "languages": languages,
         "claims": {
