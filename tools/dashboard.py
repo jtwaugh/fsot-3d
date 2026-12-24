@@ -1,6 +1,7 @@
 """Build the dashboard: one self-contained page from the models, evidence/, claims/ and lit/.
 
 usage: dashboard.py [output file]     (default: build/dashboard.html)
+Also writes the 3D tier viewer (tools/tiers.py) as tiers.html next to it, since the two pages link to each other.
 Everything shown is computed or read here at build time, so rebuild after a change.
 """
 
@@ -16,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
 
 import evidence  # noqa: E402
+import tiers  # noqa: E402
 from fsot import examples, ot  # noqa: E402
 from fsot.fragments import EDGE, LINK, PerSlot, marks  # noqa: E402
 from fsot.models import models  # noqa: E402
@@ -417,6 +419,7 @@ def main(args):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page(collect()), encoding="utf-8")
     print(f"{out} ({out.stat().st_size // 1024} KB)")
+    tiers.write(out.with_name("tiers.html"))
     return 0
 
 

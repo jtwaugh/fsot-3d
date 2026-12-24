@@ -290,7 +290,8 @@ function formDetail(lang, f) {
   return [
     h("h2", {}, `${f.id} · ${f.gloss}`),
     h("p", { class: "ipa" }, f.printed),
-    h("p", { class: "muted" }, `${title(f.kind)} · ${lang.name} · `, h("a", { href: link("citations", lang.id) }, cite(lang, f))),
+    h("p", { class: "muted" }, `${title(f.kind)} · ${lang.name} · `, h("a", { href: link("citations", lang.id) }, cite(lang, f)),
+      f.needs ? null : [" · ", h("a", { href: "tiers.html#" + encodeURIComponent(`${lang.id}/${f.id}`) }, "Tiers in 3D")]),
     f.note ? h("p", {}, f.note) : null, box,
   ];
 }

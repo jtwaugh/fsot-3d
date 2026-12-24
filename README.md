@@ -63,6 +63,12 @@ Constraints, corpus (with graphs and tableaux) and citations in one page. This w
 python3 tools/dashboard.py
 ```
 
+It also writes `build/tiers.html`, which draws each form in 3D: the slots on an axis and the tiers around it. Forms are sorted by how many tiers the data force, the fewest that tell a form apart from every form of its language with a different output. That is a lower bound for the forms as coded. To rebuild only this page:
+
+```bash
+python3 tools/tiers.py
+```
+
 ## Where things are
 
 | Path | Contents |
@@ -72,7 +78,7 @@ python3 tools/dashboard.py
 | `evidence/` | Published forms, one folder per language |
 | `claims/` | One folder per claim, with a `card.toml` |
 | `lit/novelty.md` | Each claim against the closest published result |
-| `dashboard/` | The page, style and script that `tools/dashboard.py` fills with data |
+| `dashboard/` | The pages that `tools/dashboard.py` and `tools/tiers.py` fill with data |
 | `src/fsot/` | The engine, `fragments.py` and the language models in `models.py` |
 | `rust/` | The Rust port of the engine, called through `src/fsot/native.py` |
 | `checker/` | Brute force over strings and graphs, sharing no code with the engine |
