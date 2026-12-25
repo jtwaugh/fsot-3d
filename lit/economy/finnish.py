@@ -1,11 +1,14 @@
-"""What a harmony tier is worth on Goldsmith and Riggle's (2012) Finnish list, in bits.
+"""What a harmony tier is worth on the Kotus list of Finnish words, in bits.
 
     python3 lit/economy/finnish.py
 
-Every model is their bigram model with weights added for vowels that follow a non-adjacent vowel on
-a tier. Unlike theirs, it is renormalised after each segment, so no partition function is needed."""
+Every model is the bigram model of Goldsmith and Riggle (2012) with weights added for vowels that
+follow a non-adjacent vowel on a tier. Unlike theirs, it is renormalised after each segment, so no
+partition function is needed. The version that ran on their own list is in the git history before 2026-12-24."""
 
 import random
+import re
+import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from itertools import product
 from math import exp, log, log2
@@ -19,8 +22,14 @@ BITS = 16  # Goldsmith and Riggle's price for one parameter
 
 
 def load():
-    path = Path(__file__).parent / "finnish/finnish-44040.txt"
-    return path.read_bytes().decode("latin-1").lower().split()  # three words have a capital Ö
+    """{word: whether it has an inflection number}. Kotus leaves the number off most compounds.
+    Affixes, phrases and anything else not written in Finnish letters alone are left out."""
+    out = {}
+    for entry in ET.parse(Path(__file__).parent / "kotus/kotus-sanalista_v1.xml").getroot():
+        word = entry.findtext("s").lower()
+        if re.fullmatch("[a-zåäöšž]+", word):
+            out[word] = out.get(word, False) or entry.find("t") is not None
+    return out
 
 
 def bigram(words, add=0.0, symbols=None):
@@ -136,6 +145,7 @@ def agree(tier):
 KINDS = {
     "8 vowels, a weight per pair": (VOWELS, lambda s, x: (s, x) if x in VOWELS else None),
     "6 vowels, a weight per pair": (HARMONY, lambda s, x: (s, x) if x in HARMONY else None),
+    "6 vowels, also predicting i and e": (HARMONY, lambda s, x: (s, x) if x in VOWELS else None),
     "2 classes, a weight per class and vowel": (HARMONY, lambda s, x: (HARMONY[s], x) if x in HARMONY else None),
     "2 classes, a weight per class": (HARMONY, lambda s, x: HARMONY[s] if x in HARMONY and HARMONY[s] != HARMONY[x] else None),
     "2 classes, one weight": (HARMONY, agree(HARMONY)),
@@ -181,41 +191,6 @@ def shuffled(words, seed):
     return ["".join(next(it) if x in HARMONY else x for x in w) for w in words]
 
 
-def published(words):
-    """Unigram, bigram and Boltzmann totals, to compare with (16) on p. 884 of the paper."""
-    uni = Counter("".join(w + "#" for w in words))
-    total = sum(uni.values())
-    u = {x: c / total for x, c in uni.items()}
-    b = bigram(words)
-    unigram = -sum(c * log2(u[x]) for x, c in uni.items())
-    big = -sum(c * log2(b[p][x]) for (p, _, x), c in contexts(words, "").items())
-    pairs = Counter()
-    for w in words:
-        vs = [x for x in w if x in VOWELS]
-        pairs.update(zip(vs, vs[1:]))
-    n = sum(pairs.values())
-    left, right = Counter(), Counter()
-    for (v, x), c in pairs.items():
-        left[v] += c
-        right[x] += c
-    mi = {(v, x): log2(c * n / left[v] / right[x]) for (v, x), c in pairs.items()}
-    far = contexts(words, VOWELS)
-    score = big - sum(c * mi[s, x] for (_, s, x), c in far.items() if s and x in VOWELS)
-    # Z: total weight of all strings, by iterating the product of the bigram and the last vowel.
-    mass, z = {("#", "", False): 1.0}, 0.0
-    for _ in range(400):
-        new = defaultdict(float)
-        for (p, v, near), m in mass.items():
-            for x, q in b[p].items():
-                k = m * q * (2 ** mi.get((v, x), 0) if v and not near and x in VOWELS else 1)
-                if x == "#":
-                    z += k
-                else:
-                    new[(x, x, True) if x in VOWELS else (x, v, False)] += k
-        mass = new
-    return uni, unigram, big, score + len(words) * log2(z), z
-
-
 def search(job):
     """Every way to put these vowels, all on the tier, in two classes: (gain with one weight, F, B)."""
     words, base, on = job
@@ -251,12 +226,16 @@ def held_out(job):
 
 
 def main():
-    words = load()
+    numbered = load()
+    words = list(numbered)
     base = bigram(words)
-    uni, unigram, big, boltz, z = published(words)
-    print(f"{len(words)} words, {len(set(words))} distinct, {sum(uni.values())} segments, {len(uni)} symbols")
+    uni = Counter("".join(w + "#" for w in words))
+    size = sum(uni.values())
+    unigram = -sum(c * log2(c / size) for c in uni.values())
+    big = -sum(c * log2(base[p][x]) for (p, _, x), c in contexts(words, "").items())
+    print(f"{len(words)} words, {len(set(words))} distinct, {size} segments, {len(uni)} symbols")
     print("counts:", " ".join(f"{x}{c}" for x, c in uni.most_common()))
-    print(f"unigram {unigram:.0f}, bigram {big:.0f}, Boltzmann {boltz:.0f} with Z = {z:.4f}")
+    print(f"unigram {unigram:.0f}, bigram {big:.0f}")
 
     labels = len(uni) * log2(3)
     print(f"\nlabels for one tier (front, back or off, for {len(uni)} symbols): {labels:.0f} bits")
@@ -283,6 +262,14 @@ def main():
     g = m.fit(t).gain(t)
     print(f"  check: {g:.3f} here, {check(words, base, m.w['disagree']):.3f} segment by segment")
     print("  harmonic vowels shuffled over the list:", *(f"{one_weight(w, bigram(w), HARMONY):.0f}" for w in (shuffled(words, k) for k in range(3))))
+
+    for name, part in (("with", [w for w in words if numbered[w]]), ("without", [w for w in words if not numbered[w]])):
+        b = bigram(part)
+        print(f"  net gain on the {len(part)} words {name} an inflection number:")
+        for kind, (tier, key) in KINDS.items():
+            m = Model(b, key)
+            t, _ = m.tables(contexts(part, tier))
+            print(f"      {kind}: {m.fit(t).gain(t) - BITS * len(m.w) - labels:.0f}")
 
     # Second use of the tier: before any harmonic vowel, but after i or e, is front the default?
     n = Counter()

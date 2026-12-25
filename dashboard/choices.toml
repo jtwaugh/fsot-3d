@@ -40,43 +40,43 @@ picked = "loses"
 
 [[choice]]
 id = "finnish"
-title = "Vowel harmony in 44,040 Finnish words"
+title = "Vowel harmony in 91,636 Finnish words"
 question = "Finnish words mostly avoid mixing front vowels (ä ö y) with back ones (a o u). Does a separate layer for vowels save more than it costs to state?"
 status = "measurement"
 unit = "bits saved"
 verdict = "Yes, by a factor of several hundred."
 body = """
-The plainest version of the layer has one weight. It costs 60 bits to state and saves 22,258 bits over the word list. A richer version with 36 weights saves the most. The savings hold on words the weights were not fitted to, and nearly vanish (201 to 247 bits) when the vowels are shuffled.
+The plainest version of the layer has one weight. It costs 67 bits to state and saves 33,529 bits over a list of dictionary words. A richer version, with 64 weights and all eight vowels on the layer, saves the most. Among words that are mostly not compounds, leaving i and e off the layer does better. The savings hold on words the weights were not fitted to, and nearly vanish (298 to 344 bits) when the vowels are shuffled.
 
-There is a catch. A machine that remembers the last vowel, with no separate layer, costs only 89 bits more. So this shows that harmony pays for itself. It does not show that a layer beats a memory.
+There is a catch. A machine that remembers the last vowel, with no separate layer, costs only 101 bits more. So this shows that harmony pays for itself. It does not show that a layer beats a memory.
 
 This is a probability model with weights, not one of the ranked grammars in this database, and Finnish is not one of its languages.
 """
 source = "lit/finnish.md"
 words = []
 [[choice.options]]
-name = "36 weights, i and e left off the layer"
+name = "64 weights, all eight vowels"
 detail = "best net saving"
-lo = 26203
-hi = 26203
+lo = 47739
+hi = 47739
 picked = "wins"
 [[choice.options]]
+name = "48 weights, i and e left off the layer but still predicted"
+detail = "best for words that are mostly not compounds"
+lo = 46203
+hi = 46203
+picked = ""
+[[choice.options]]
 name = "One weight"
-detail = "costs 60 bits, saves 22,258"
-lo = 22198
-hi = 22198
+detail = "costs 67 bits, saves 33,529"
+lo = 33462
+hi = 33462
 picked = ""
 [[choice.options]]
-name = "64 weights, all eight vowels"
-detail = ""
-lo = 21458
-hi = 21458
-picked = ""
-[[choice.options]]
-name = "One weight, with 4,411 exceptions flagged"
-detail = "the flags cost more than they save"
-lo = 11779
-hi = 11779
+name = "One weight, with 14,900 exceptions flagged"
+detail = "the flags cost almost as much as they save"
+lo = 1973
+hi = 1973
 picked = ""
 
 [[choice]]

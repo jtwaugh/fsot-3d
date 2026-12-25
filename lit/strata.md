@@ -10,7 +10,7 @@ Written 2026-12-23. Follows `economy.md`. This is a **proposal** from a discussi
 
 Two limits come with it:
 
-- **Economy justifies distinctions, and only sometimes tiers.** Finnish picks the members of the harmony tier clearly, but tier against states differs by 89 bits (`finnish.md`). In Kinyarwanda syllables or morphemes would each do, and *-aga* against counting suffix moras is a tie (`economy.md`). The same should hold for underlying forms.
+- **Economy justifies distinctions, and only sometimes tiers.** Finnish picks the two harmony classes clearly, but tier against states differs by 101 bits (`finnish.md`). In Kinyarwanda syllables or morphemes would each do, and *-aga* against counting suffix moras is a tie (`economy.md`). The same should hold for underlying forms.
 - **Economy filters; it is not a source.** It sees only present-day forms. History supplies the differences. Economy decides which are kept.
 
 This does not say what the universal constraints are.

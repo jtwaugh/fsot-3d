@@ -165,9 +165,9 @@ th, td { text-align: left; vertical-align: top; }
 
 /* Bars live in table cells, beside their numbers */
 .bars { width: 100%; }
-.bars .track { display: flex; align-items: center; min-width: 200px; min-height: 24px; }
+.bars .track { display: flex; align-items: center; min-width: 240px; min-height: 24px; }
 .bars .track { padding-right: 24px; }
-.bars i { flex-shrink: 1; height: 16px; background: var(--t0); }
+.bars i { flex-shrink: 0; height: 16px; background: var(--t0); }
 .bars i:last-of-type { border-radius: 0 4px 4px 0; }
 .bars .range { background: repeating-linear-gradient(45deg, var(--t0) 0 2px, transparent 2px 6px); }
 .bars span { flex: none; white-space: nowrap; margin-left: 8px; font-variant-numeric: tabular-nums; }

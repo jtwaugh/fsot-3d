@@ -593,14 +593,15 @@ function ruleRecord(c) {
   });
 }
 
-// Bars drawn inside a table, so that every number is also text.
+// Bars drawn inside a table, so that every number is also text. Every bar leaves the same room for its
+// label, so a longer label never shortens a bar.
 function bars(rows, unit, head) {
   const max = Math.max(...rows.flatMap((r) => [r.hi, r.b || 0]));
-  const num = (v) => v.toLocaleString("en-US");
+  const num = (v) => v.toLocaleString("en-US"), width = (v) => `width:calc((100% - 124px) * ${v / max})`;
   return h("div", { class: "scroll" }, h("table", { class: "bars" },
     h("thead", {}, h("tr", {}, h("th", { scope: "col" }, head), h("th", { scope: "col" }, title(unit)))),
     h("tbody", {}, rows.map((r) => h("tr", { class: r.picked || "" }, h("th", { scope: "row" }, r.name, r.detail ? h("small", {}, r.detail) : null),
-      h("td", {}, h("div", { class: "track" }, h("i", { style: `width:${r.lo / max * 78}%` }), r.hi > r.lo ? h("i", { class: "range", style: `width:${(r.hi - r.lo) / max * 78}%` }) : null,
+      h("td", {}, h("div", { class: "track" }, h("i", { style: width(r.lo) }), r.hi > r.lo ? h("i", { class: "range", style: width(r.hi - r.lo) }) : null,
         h("span", {}, r.hi > r.lo ? `${num(r.lo)} to ${num(r.hi)}` : num(r.lo), r.picked ? h("em", {}, { tie: "tied", wins: "best", loses: "loses" }[r.picked]) : null))))))));
 }
 function choiceFigure(c) {

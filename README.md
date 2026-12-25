@@ -69,7 +69,7 @@ The site at [fsot.jtwaugh.com](https://fsot.jtwaugh.com) is the same page as sep
 python3 tools/dashboard.py --site
 ```
 
-`tools/push_public.sh` pushes `main` to the public repository, and Vercel deploys `site/` from there. Use it instead of `git push`: it leaves out the Finnish word list, which has no licence.
+`tools/push_public.sh` pushes `main` to the public repository, and Vercel deploys `site/` from there. Use it instead of `git push`: it leaves out an old Finnish word list, which has no licence and is no longer used.
 
 Each word has its tableaux, its layers drawn flat and in 3D, and how many layers the data force: the fewest that tell it apart from every form of its language with a different output. That is a lower bound for the forms as coded. `tools/tiers.py` works it out.
 
@@ -90,4 +90,4 @@ The guide's essays are in `dashboard/notes.toml`. The comparisons between gramma
 | `rust/` | The Rust port of the engine, called through `src/fsot/native.py` |
 | `checker/` | Brute force over strings and graphs, sharing no code with the engine |
 
-MIT licence, copyright James Waugh.
+MIT licence, copyright James Waugh. The Finnish word list in `lit/economy/kotus/` is from Kotus, under the GNU LGPL.

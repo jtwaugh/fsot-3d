@@ -56,7 +56,7 @@ Think of the plural of *ox*. You could write a rule for it, or list *oxen* as an
 
 The idea is old. Chomsky proposed in the 1950s that simplicity should help choose between grammars, and Rasin and Katzir scored Optimality Theory grammars by length in 2016. What we add is a few worked cases.
 
-In one, [four Kinyarwanda verbs](#choice-aga) come out wrong. Listing them costs 41 to 56 bits. They share an ending, and a rule that mentions the ending costs 12 to 19, so the rule is the better buy. In another, [a rule about Finnish vowels](#choice-finnish) costs 60 bits and saves 22,258.
+In one, [four Kinyarwanda verbs](#choice-aga) come out wrong. Listing them costs 41 to 56 bits. They share an ending, and a rule that mentions the ending costs 12 to 19, so the rule is the better buy. In another, [a rule about Finnish vowels](#choice-finnish) costs 67 bits and saves 33,529.
 
 Notice that this judge adds up. Small costs count, and enough exceptions will pay for a rule. Inside a ranking they never do.
 
@@ -74,7 +74,7 @@ kind = "argument"
 body = """
 For predicting the next sound, probably. Rich Sutton's “bitter lesson” is that general methods with more computing power keep beating hand-built knowledge, and speech recognition is one of his examples. Small neural models already pick up vowel harmony, where the vowels of a word have to match, from lists of roughly a thousand words.
 
-What a prediction does not give you is a statement: something short enough to read, measure and prove things about. Take a list of 44,040 Finnish words, which is separate from the words on this site. One added rule about vowels [costs 60 bits to write down and saves 22,258](#choice-finnish) in describing the list. ([What a bit is](#note-economy).) You can read that rule, argue with it, and look for the words that break it. Most of this site does the same for ranked grammars.
+What a prediction does not give you is a statement: something short enough to read, measure and prove things about. Take a list of 91,636 Finnish words, which is separate from the words on this site. One added rule about vowels [costs 67 bits to write down and saves 33,529](#choice-finnish) in describing the list. ([What a bit is](#note-economy).) You can read that rule, argue with it, and look for the words that break it. Most of this site does the same for ranked grammars.
 
 The lesson could still bite. A model might find rules like these for itself, and nothing here rules that out. We have not compared these grammars with a language model.
 """
