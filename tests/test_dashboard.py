@@ -1,3 +1,4 @@
+import itertools
 import json
 import re
 import sys
@@ -55,6 +56,31 @@ class Dashboard(unittest.TestCase):
                     f["id"] for f in lang["forms"] if "tableaux" in f and not f["tableaux"][analysis["id"]][0]["attested"]
                 ]
                 self.assertEqual(wrong, analysis["misses"])
+
+    def test_english_plurals_on_the_first_page(self):
+        plural = self.data["plural"]
+        marks = [{c["say"]: c["marks"] for c in w["candidates"]} for w in plural["words"]]
+        hiss, consonants, buzz = set("sz"), set("bcdgkpstz"), set("bdgz")
+        for word, candidates in zip(plural["words"], marks):
+            stem = word["word"]
+            for say, counted in candidates.items():
+                ending = say.removeprefix(stem + "-")
+                a, b = stem[-1], ending[0]
+                self.assertEqual(
+                    counted,
+                    [
+                        int(a in hiss and b in hiss),
+                        int(b in consonants and (a in buzz) != (b in buzz)),
+                        int(ending == "iz"),
+                        int(ending == "s"),
+                    ],
+                    say,
+                )
+        orders = list(itertools.permutations(range(4)))
+        results = [tuple(min(c, key=lambda k: [c[k][r] for r in order]) for c in marks) for order in orders]
+        self.assertEqual(results[0], ("cat-s", "dog-z", "bus-iz"))
+        self.assertEqual((results.count(results[0]), len(set(results))), (3, 5))
+        self.assertFalse(any(r[0] == "cat-iz" and r[2] == "bus-s" for r in results))
 
     def test_machines_count_violations(self):
         cases = {

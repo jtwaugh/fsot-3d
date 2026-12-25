@@ -1,18 +1,82 @@
 # Short arguments and plain-language lines for the dashboard.
-# kind: argument (rests on records here) or reading (an interpretation).
+# kind: argument (rests on records here), reading (an interpretation) or guide (how to use the site).
 # Links to records are written [text](#slug). `hook` is the line shown on the first page.
+
+# The English plurals on the first page. Rules are in the order that opens the page, which gives English.
+# marks: breaks of each rule, in that order. Only the three candidates listed are compared.
+[plural]
+[[plural.rules]]
+name = "No double hiss"
+about = "Two hissing sounds, s or z, may not stand side by side."
+[[plural.rules]]
+name = "Match"
+about = "Two consonants side by side must both buzz, or neither."
+[[plural.rules]]
+name = "Add nothing"
+about = "Put in no new sounds."
+[[plural.rules]]
+name = "Change nothing"
+about = "A sound that buzzes goes on buzzing, and one that does not stays that way."
+[[plural.words]]
+word = "cat"
+candidates = [{ say = "cat-z", marks = [0, 1, 0, 0] }, { say = "cat-s", marks = [0, 0, 0, 1] }, { say = "cat-iz", marks = [0, 0, 1, 0] }]
+[[plural.words]]
+word = "dog"
+candidates = [{ say = "dog-z", marks = [0, 0, 0, 0] }, { say = "dog-s", marks = [0, 1, 0, 1] }, { say = "dog-iz", marks = [0, 0, 1, 0] }]
+[[plural.words]]
+word = "bus"
+candidates = [{ say = "bus-z", marks = [1, 1, 0, 0] }, { say = "bus-s", marks = [1, 0, 0, 1] }, { say = "bus-iz", marks = [0, 0, 1, 0] }]
+
+[[note]]
+id = "reading"
+hook = "What the stars, numbers, letters and layers on a word’s page mean."
+title = "How to read a word’s record"
+kind = "guide"
+body = """
+Open [‘I help’](#word-paraguayan-guarani-CS23-14b), the Guarani word from the first page. Its table is the same kind you have already used, with a number where the first page had stars. Rules run from left to right, most important first. The names are shorter: “Ident” is “Change nothing”, “Keep stressed” is “Leave the stressed syllable alone”, and “Spread from vowel” is “No oral syllable right before a nasal vowel”.
+
+Candidates are written as a row of labels, one for each syllable, or for whatever unit the language counts in. In Guarani N means nasal and a dot means oral, so N N N N is nasal all the way. A small d marks where a word or a suffix begins. In some languages the pitch of a syllable is part of the word, and there H is a high pitch. The spelling in brackets or after an arrow is a phonetic alphabet. You can ignore it and still follow the table.
+
+A word has several **layers**: the nasal sounds are one, the stress another. Some rules must look at more than one. “Layers needed” says how many it takes to tell this word apart from the others we entered. With more words entered, the number could go up.
+
+A thin line between a label and a syllable shows which syllables share one nasal stretch or one tone. Sometimes the same sounds can be drawn with different lines, and the rules do not care which. Those are listed as tied. They are said the same way.
+
+“Right” means that the grammar’s winner is the form in the source. Some languages have two grammars, because we tried two sets of rules, and both verdicts are shown. For Guarani they disagree about which oral syllables may not stand before a nasal vowel: any of them, or only the unstressed ones.
+"""
+
+[[note]]
+id = "economy"
+hook = "Two sets of rules can fit the same words. One way to choose is to ask which is shorter to write down."
+title = "Who judges the grammars?"
+kind = "argument"
+body = """
+Rules choose between candidates. Something also has to choose between sets of rules, since more than one can fit the same words.
+
+Think of the plural of *ox*. You could write a rule for it, or list *oxen* as an exception. For one word, a list is shorter. If a hundred words did it, the rule would be. So count everything you have to write down, rules and exceptions together, and prefer the shortest total. We call that **economy**. The length is counted in bits, the number of yes-or-no answers it takes to spell something out.
+
+The idea is old. Chomsky proposed in the 1950s that simplicity should help choose between grammars, and Rasin and Katzir scored Optimality Theory grammars by length in 2016. What we add is a few worked cases.
+
+In one, [four Kinyarwanda verbs](#choice-aga) come out wrong. Listing them costs 41 to 56 bits. They share an ending, and a rule that mentions the ending costs 12 to 19, so the rule is the better buy. In another, [a rule about Finnish vowels](#choice-finnish) costs 60 bits and saves 22,258.
+
+Notice that this judge adds up. Small costs count, and enough exceptions will pay for a rule. Inside a ranking they never do.
+
+Economy did not choose the grammars on this site. Those were written by hand. It is a proposal about how one could choose.
+"""
+[[note.links]]
+title = "Rasin and Katzir 2016, scoring Optimality Theory grammars by length"
+url = "https://dspace.mit.edu/handle/1721.1/106917"
 
 [[note]]
 id = "models"
-hook = "For prediction, probably. For saying what was learned, no."
+hook = "For prediction, probably. For saying what was learned, we think not."
 title = "Will language models make this pointless?"
 kind = "argument"
 body = """
 For predicting the next sound, probably. Rich Sutton's “bitter lesson” is that general methods with more computing power keep beating hand-built knowledge, and speech recognition is one of his examples. Small neural models already pick up vowel harmony, where the vowels of a word have to match, from lists of roughly a thousand words.
 
-What a prediction does not give you is a statement: something short enough to read, price and prove things about. In a list of 44,040 Finnish words, one added rule about vowels [costs 60 bits to write down and saves 22,258](#choice-finnish). You can read that rule, argue with it, and look for the words that break it. Most of this site does the same for ranked grammars.
+What a prediction does not give you is a statement: something short enough to read, measure and prove things about. Take a list of 44,040 Finnish words, which is separate from the words on this site. One added rule about vowels [costs 60 bits to write down and saves 22,258](#choice-finnish) in describing the list. ([What a bit is](#note-economy).) You can read that rule, argue with it, and look for the words that break it. Most of this site does the same for ranked grammars.
 
-The lesson could still bite. A learner might find these layers without being told, and nothing here rules that out. We have not compared these grammars with a language model.
+The lesson could still bite. A model might find rules like these for itself, and nothing here rules that out. We have not compared these grammars with a language model.
 """
 [[note.links]]
 title = "Sutton, The Bitter Lesson (2019)"
@@ -30,7 +94,7 @@ hook = "Grammars can compete on simplicity. That was his idea, and we have tried
 title = "Chomsky is still right, suck it"
 kind = "argument"
 body = """
-Language models were supposed to have refuted him. But one of his oldest ideas, from the 1950s, is that a theory of language needs a way to score rival grammars, and that simplicity should be part of the score. That is what [the choices here](#choice-aga) do, with the simplicity counted in bits.
+Language models were supposed to have refuted him. But one of his oldest ideas, from the 1950s, is that a theory of language needs a way to score rival grammars, and that simplicity should be part of the score. That is what [economy](#note-economy) does here, with the simplicity counted in bits.
 
 He is right about the scoreboard. We are still arguing about the players. Nothing here shows that grammar is innate. Optimality Theory is Prince and Smolensky's, not his. He has himself called counting symbols too crude. And scoring by length is a general way to learn from data, which his critics can claim too.
 
@@ -48,15 +112,15 @@ url = "https://dspace.mit.edu/handle/1721.1/106917"
 
 [[note]]
 id = "machines"
-hook = "Some grammars run on a small fixed memory and some provably cannot. Which is which is a matter of proof, not scale."
+hook = "Some grammars run on a fixed memory, however long the word. Others need more memory without end."
 title = "There are machines in here"
 kind = "argument"
 body = """
-Some of these grammars can be run by a machine with a fixed, finite memory that reads a word once from left to right. The [Tsonga grammar](#claim-c-006) runs on 915 memory states and the [Bemba one](#claim-c-007) on 150, however long the word. Smaller machines may exist.
+Some of these grammars can be run by a machine that reads a word once, from left to right, and has a fixed memory. A memory is measured in states, the number of different situations it can tell apart. A light switch has two. The [Tsonga grammar](#claim-c-006) runs on 915 states and the [Bemba one](#claim-c-007) on 150. Whether that is large or small matters less than that it is one number for words of every length. Smaller machines may exist.
 
-Not every grammar can. Two ordinary rules, “neighbours should match” and “change as little as possible”, ranked strictly, make the winner depend on [which kind of sound is in the majority](#claim-c-001). No fixed memory can count that high. With weights instead of a ranking, and rules that look only at a small window, [the trouble goes away](#claim-c-002).
+Not every grammar can. Two ordinary rules, “neighbours should match” and “change as little as possible”, ranked strictly, make the winner depend on [which kind of sound is in the majority](#claim-c-001). Whatever the memory, some word is too long for it to count. With points instead of a ranking, and rules that look only at a small window, [the trouble goes away](#claim-c-002).
 
-These are theorems about grammars, and the proof of the one about majorities is still a draft. They do not say that a brain runs these machines.
+These are statements about grammars. They do not say that a brain runs these machines. The one about majorities has long been known, and only our own write-up of it is a draft. Each claim’s page says how far its proof has been checked.
 """
 
 [[note]]

@@ -46,7 +46,7 @@ code { font: 0.92em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
 .brand { display: flex; align-items: center; gap: 10px; padding-right: 28px; min-height: 52px; font-size: 14px; }
 .brand b { font: 700 24px/1 var(--words); }
 .brand span { color: #b9cbc3; }
-.bar nav { display: flex; overflow-x: auto; }
+.bar nav { display: flex; overflow-x: auto; position: relative; }
 .bar nav a { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 14px; border-bottom: 4px solid transparent; border-top: 4px solid transparent; font-weight: 500; white-space: nowrap; }
 .bar nav a span { font-size: 13px; color: #b9cbc3; font-variant-numeric: tabular-nums; }
 .bar nav a:hover { background: #ffffff1a; }
@@ -103,6 +103,7 @@ header > .ipa { font-size: 22px; margin: 4px 0 0; }
 .tabs a:hover { background: var(--tint); }
 .tabs a[aria-current] { border-bottom-color: var(--accent); color: var(--accent); }
 .finding { font: 18px/1.55 var(--words); }
+[hidden] { display: none !important; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .pill, .tool { font: 500 15px var(--ui); color: var(--ink); background: var(--paper); border: 1px solid var(--edge); border-radius: 3px; min-height: 44px; min-width: 44px; padding: 0 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 .pill:hover, .tool:hover { background: var(--tint); }
@@ -113,7 +114,7 @@ header > .ipa { font-size: 22px; margin: 4px 0 0; }
 .why dd { margin: 2px 0 0; max-width: 68ch; }
 
 /* Tables */
-.scroll { overflow-x: auto; margin: 14px 0; }
+.scroll { overflow-x: auto; position: relative; margin: 14px 0; }
 table { border-collapse: collapse; }
 th, td { text-align: left; vertical-align: top; }
 .record th, .record td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--line); }
@@ -146,6 +147,21 @@ th, td { text-align: left; vertical-align: top; }
 .syllables .nasal { background: light-dark(#9c2057, #f08fb7); color: light-dark(#fff, #2c0d1c); border-bottom-color: transparent; }
 .record .trial .winner { background: var(--accent-tint); }
 .record .trial .winner th { box-shadow: inset 7px 0 var(--accent); padding-left: 22px; }
+
+/* The first page */
+.guide h2 { margin-top: 52px; }
+.guide li { margin-bottom: 8px; }
+.guide .why { margin-top: 0; }
+.demo { margin: 20px 0 0; }
+.step { margin: 0; }
+.ranking { list-style: none; counter-reset: rank; padding: 0; margin: 8px 0 18px; }
+.record .ranking li { counter-increment: rank; display: flex; align-items: center; gap: 12px; margin: 0; padding: 6px 0; min-height: 57px; border-bottom: 1px solid var(--line); font: 16px/1.4 var(--ui); }
+.ranking li::before { content: counter(rank); font: 700 22px var(--words); color: var(--accent); min-width: 18px; }
+.ranking li span { flex: 1; }
+.ranking .pill { flex: none; }
+.vowels th, .vowels td { font: 20px var(--words); white-space: nowrap; }
+.record .vowels thead th { font: 500 14px var(--ui); }
+.record .vowels th, .record .vowels td { padding-right: 32px; }
 
 /* Bars live in table cells, beside their numbers */
 .bars { width: 100%; }

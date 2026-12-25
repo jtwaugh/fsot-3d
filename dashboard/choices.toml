@@ -9,13 +9,13 @@ title = "Four Kinyarwanda verbs the grammar gets wrong"
 question = "Our grammar for Kinyarwanda, the language of Rwanda, gets 90 of 94 verbs right. Is it shorter to list the other four as exceptions, or to add to the rules?"
 status = "measurement"
 unit = "bits"
-verdict = "Listing loses. The two ways of adding to the rules tie."
+verdict = "Labelling the ending beats listing. Between the label and extra memory, the count cannot decide."
 body = """
 The ranked grammar gets 90 of 94 Kinyarwanda verbs right. All four misses end in -aga. Listing them as exceptions costs 41 to 56 bits. Labelling the ending so that a rule can see it costs 12 to 19. Giving the machine that checks the rule a few more things to remember costs 15, if the extra memory can be described in a short phrase, or 52 if it has to be written out as a table.
 
 Both additions get all 94 verbs right, so the score cannot separate them. A tense without -aga, with a high-toned root, three object prefixes and at least three syllable beats of suffix, would.
 
-The codes used to count bits were chosen by hand. The gap between listing and adding a rule is wide enough to trust. The order of the two additions is not.
+The codes used to count bits were chosen by hand. The gap between listing and labelling is wide enough to trust. Extra memory beats listing only if a short phrase can describe it. As a table, its 52 bits fall inside the range for listing.
 """
 source = "lit/economy.md"
 words = ["kinyarwanda/15s-3", "kinyarwanda/15l-3", "kinyarwanda/19Hs-3", "kinyarwanda/19Hl-3"]

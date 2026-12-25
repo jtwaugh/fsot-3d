@@ -467,6 +467,7 @@ def collect():
         },
         "choices": prose("choices.toml")["choice"],
         "notes": notes["note"],
+        "plural": notes["plural"],
         "deletions": deletions(folders),
         "novelty": table("lit/novelty.md", "Novelty table"),
         "background": table("lit/novelty.md", "Background"),

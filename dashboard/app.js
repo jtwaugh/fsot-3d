@@ -651,71 +651,174 @@ function sourceRecord(x) {
 
 const noteRecord = (n) => record({ name: n.title, badges: [title(n.kind)], body: [prose(n.body), further(n.links)] });
 
-// ---- the first page
+// ---- the first page: each heading is a question the last answer raises
+
+const table = (head, rows, cls = "prose") => h("div", { class: "scroll" }, h("table", { class: cls },
+  h("thead", {}, h("tr", {}, head.map((t) => h("th", { scope: "col" }, t)))),
+  h("tbody", {}, rows.map(([k, ...v]) => h("tr", {}, h("th", { scope: "row" }, k), v.map((x) => h("td", {}, x)))))));
+const stars = (n, fatal) => ["✱".repeat(n), h("span", { class: "sr" }, n ? "" : "none"), fatal ? h("b", {}, "!") : null];
+const say = (text) => h("i", {}, text);
+
+// English plurals under any order of four rules. The marks are in notes.toml, where a test reads them too.
+const PLURAL = DATA.plural;
+const orders = (list) => (list.length ? list.flatMap((x) => orders(list.filter((y) => y !== x)).map((rest) => [x, ...rest])) : [[]]);
+const inOrder = (order, marks) => order.map((r) => marks[r]);
+const beats = (a, b) => { const i = firstDifference(a, b); return i >= 0 && a[i] < b[i]; };
+const spoken = (word, order) => word.candidates.reduce((best, c) => (beats(inOrder(order, c.marks), inOrder(order, best.marks)) ? c : best));
+const plurals = (order) => PLURAL.words.map((w) => spoken(w, order).say);
+
+function plural3() {
+  const english = PLURAL.rules.map((_, i) => i), target = plurals(english).join(), box = h("div", { class: "demo" });
+  let order = english, word = PLURAL.words[0];
+  const button = (key, attrs, ...kids) => h("button", { class: "pill", "data-key": key, ...attrs }, ...kids);
+  const paint = (focus) => {
+    const win = spoken(word, order), best = inOrder(order, win.marks), all = plurals(order), isEnglish = all.join() === target;
+    box.replaceChildren(
+      h("p", { class: "step" }, "The rules, most important first"),
+      h("ol", { class: "ranking" }, order.map((r, i) => h("li", {}, h("span", {}, h("b", {}, PLURAL.rules[r].name), h("small", {}, PLURAL.rules[r].about)),
+        i ? button("up" + r, { "aria-label": `Move “${PLURAL.rules[r].name}” up`, onclick: () => { order = [...order]; [order[i - 1], order[i]] = [order[i], order[i - 1]]; paint("up" + r); } }, "Move up") : null))),
+      h("p", { class: "step" }, "The plural of"), h("div", { class: "row", role: "group", "aria-label": "The plural of" }, PLURAL.words.map((w) =>
+        button(w.word, { "aria-pressed": String(w === word), onclick: () => { word = w; paint(w.word); } }, w.word))),
+      h("div", { class: "scroll" }, h("table", { class: "tableau trial" },
+        h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Candidates"), order.map((r) => h("th", { scope: "col" }, PLURAL.rules[r].name)))),
+        h("tbody", {}, word.candidates.map((c) => {
+          const marks = inOrder(order, c.marks), fatal = firstDifference(marks, best);
+          return h("tr", { class: c === win ? "winner" : "" }, h("th", { scope: "row" }, h("span", { class: "cand" }, c.say), c === win ? h("small", {}, h("b", {}, "Winner")) : null),
+            marks.map((n, i) => h("td", { class: fatal >= 0 && i > fatal ? "past" : i === fatal ? "fatal" : "" }, stars(n, i === fatal))));
+        })))),
+      h("p", { class: "finding", "aria-live": "polite" }, "In this order the three plurals are ", h("b", {}, cap(all)), isEnglish ? ". That is English." : ". That is not English."),
+      h("p", { class: "row", hidden: order.join() === english.join() ? "" : null }, button("reset", { onclick: () => { order = english; paint(PLURAL.words[0].word); } }, "Put the first order back")));
+    if (focus) (box.querySelector(`[data-key="${focus}"]`) || box.querySelector(`[data-key="${word.word}"]`)).focus();
+  };
+  paint();
+  return [box, h("p", { class: "key" }, "Each ✱ is one break of the rule above it. ", h("b", {}, "!"), " marks the break that knocks a candidate out. Shaded cells come too late to matter.")];
+}
 
 // One real word, judged two ways. The rows and counts are read from the data, so this cannot drift from the record.
 function worked() {
   const f = wordOf("paraguayan-guarani", "CS23-14b"), g = grammars.find((x) => x.id === "paraguayan-guarani/unstressed-target");
   const rows = f.tableaux[g.analysis], use = g.rules.filter((_, i) => rows.some((r) => r.profile[i]));
-  const SYLLABLES = ["ai", "py", "ty", "võ"], RULES = { keep_stressed: "Leave the stressed syllable alone", spread_from_vowel: "No oral syllable before a nasal vowel", ident: "Change nothing" };
-  const SAY = { "1111": "Nasal all the way", "0001": "Nasal at the end only", "0000": "No nasal at all" };
-  const box = h("div"), sum = (r) => r.profile.reduce((a, b) => a + b);
+  const SYLLABLES = ["ai", "py", "ty", "võ"], RULES = { keep_stressed: "Leave the stressed syllable alone", spread_from_vowel: "No oral syllable right before a nasal vowel", ident: "Change nothing" };
+  const SAY = { "1111": "Nasal all the way", "0001": "Nasal at the end only, as it started", "0000": "No nasal at all" };
+  const box = h("div", { class: "demo" }), sum = (r) => r.profile.reduce((a, b) => a + b);
   let ranked = true;
   const paint = (focus) => {
     const win = ranked ? rows[0] : [...rows].sort((a, b) => sum(a) - sum(b))[0];
     box.replaceChildren(
-      h("div", { class: "row", role: "group", "aria-label": "How to judge" }, [["Judge by rank", true], ["Just count the marks", false]].map(([text, on]) =>
+      h("div", { class: "row", role: "group", "aria-label": "How to judge" }, [["Judge by rank", true], ["One point per mark", false]].map(([text, on]) =>
         h("button", { class: "pill", "aria-pressed": String(ranked === on), onclick: () => { ranked = on; paint(text); } }, text))),
       h("div", { class: "scroll" }, h("table", { class: "tableau trial" },
-        h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Ways to say it"), use.map((r) => h("th", { scope: "col" }, RULES[r.name] || ruleName(r.name))), ranked ? null : h("th", { scope: "col" }, "Total"))),
+        h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Candidates"), use.map((r) => h("th", { scope: "col" }, RULES[r.name] || ruleName(r.name))), ranked ? null : h("th", { scope: "col" }, "Points against"))),
         h("tbody", {}, rows.map((r) => {
           const nasal = surfaceLabels(f.lang, r.outputs[0]).map((v) => (v ? 1 : 0)), fatal = ranked ? firstDifference(r.profile, rows[0].profile) : -1;
           return h("tr", { class: r === win ? "winner" : "" },
             h("th", { scope: "row" }, h("span", { class: "syllables" }, nasal.map((on, i) => h("span", { class: on ? "nasal" : "" }, i === 3 && !on ? "vo" : SYLLABLES[i]))), h("small", {}, SAY[nasal.join("")], r === win ? h("b", {}, ". Winner") : null)),
-            use.map((c) => { const i = c.rank - 1, n = r.profile[i]; return h("td", { class: fatal >= 0 && i > fatal ? "past" : i === fatal ? "fatal" : "" }, "✱".repeat(n), h("span", { class: "sr" }, n ? "" : "none"), i === fatal ? h("b", {}, "!") : ""); }),
+            use.map((c) => { const i = c.rank - 1; return h("td", { class: fatal >= 0 && i > fatal ? "past" : i === fatal ? "fatal" : "" }, stars(r.profile[i], i === fatal)); }),
             ranked ? null : h("td", { class: "n" }, sum(r)));
         })))),
       h("p", { class: "finding", "aria-live": "polite" }, ranked
-        ? "The winner has three marks and beats a rival with one. Its marks are all on the least important rule, so they never get a hearing. This is what speakers say."
-        : "Now the form with one mark wins, and it is not what speakers say. Counting every rule equally fails here. Giving the important rules much bigger weights would work, and how ranking and weights differ is one of the questions behind this database."));
+        ? "The winner has three marks and beats a rival with one, because its marks are all on the least important rule. That is also what speakers say, according to the grammar we copied it from."
+        : "Now the candidate with one mark wins, and that is not what speakers say."));
     if (focus) [...box.querySelectorAll("button")].find((b) => b.textContent === focus).focus();
   };
   paint();
-  const next = wordOf("paraguayan-guarani", "CS23-47a");
-  return [box,
-    h("p", { class: "key" }, "Highlighted syllables are nasal: air goes through the nose. Each ✱ is one broken rule. ", h("b", {}, "!"), " marks the break that knocks a candidate out, and shaded cells no longer matter. Which sounds start out nasal is worked out from the analysis, not heard."),
-    h("p", {}, go(f.slug, "Open this word’s record"), " or compare ", go(next.slug, `“${next.gloss}”`), ". It also ends in a nasal syllable, but there the nasality stays put, because a stressed syllable stands in the way.")];
+  return [box, h("p", { class: "key" }, "Highlighted syllables are nasal. ", g.rules.length > use.length ? "The full grammar has one more rule, which none of these candidates breaks. " : "", go(f.slug, "Open this word’s record"), ".")];
+}
+
+// Neighbours should match, then change as little as possible: all 2^n candidates are tried.
+function levelled(input, points) {
+  let best = null;
+  for (let k = 0; k < 2 ** input.length; k++) {
+    const out = [...input].map((_, i) => (k >> i & 1 ? "i" : "a"));
+    const clash = out.filter((v, i) => i && v !== out[i - 1]).length, change = out.filter((v, i) => v !== input[i]).length;
+    const cost = points ? [points * clash + change] : [clash, change];
+    if (!best || beats(cost, best.cost)) best = { cost, out: out.join(" ") };
+  }
+  return best.out;
 }
 
 function start() {
-  const aga = choices.find((c) => c.id === "aga"), built = grammars.filter((g) => g.run).length;
+  const built = grammars.filter((g) => g.run), tongues = (langs) => new Set(langs.map((l) => l.name.split(",")[0].replace(/ \(.*/, ""))).size;
+  const all = orders(PLURAL.rules.map((_, i) => i)), patterns = new Set(all.map((o) => plurals(o).join())), conceivable = PLURAL.words.reduce((n, w) => n * w.candidates.length, 1);
+  const english = all.filter((o) => plurals(o).join() === plurals(all[0]).join()).length;
+  const next = (id) => notes.find((n) => n.id === id), why = (list) => h("dl", { class: "why" }, list.map(([link, text]) => [h("dt", {}, link), h("dd", {}, text)]));
   return [
-    h("header", {}, h("h1", { tabindex: "-1" }, "Every word is a verdict"),
-      h("p", { class: "lead" }, `Languages reshape words as they build them, and the rules they follow get in each other’s way. This is a database of how the conflicts come out: ${words.length} words from eleven languages, and for eight of those languages a grammar that says which rule decided nearly every word.`),
-      h("p", { class: "lead" }, "A language model can learn to produce these words without telling you any of that. ", go("note-models", "Does that make the telling pointless?"), " For prediction, probably. If you want to know what was learned, no.")),
-    h("div", { class: "body" },
-      h("h2", {}, "One word on trial"),
-      h("p", {}, "In Paraguayan Guarani, “I help” is written ", h("i", {}, "aipytyvõ"), ". Only the last vowel is written as nasal, but speakers say the whole word through the nose. Why? Three rules disagree about it."),
+    h("header", {}, h("h1", { tabindex: "-1" }, "What the hell is Optimality Theory, and why do we care?"),
+      h("p", { class: "lead" }, "You can say words you have never heard before. Optimality Theory is a guess about how: you carry a short list of rules, in order of importance, and you break a rule only when a more important one makes you."),
+      h("p", { class: "lead" }, "We care because the guess is exact enough to be wrong. It says some ways of speaking should not exist, and it lets us ask how much you must keep in mind, from one sound to the next, to say a word. No linguistics needed. We start with English plurals.")),
+    h("div", { class: "body guide" },
+      h("h2", {}, "What do I know that nobody taught me?"),
+      h("p", {}, "Here is one wug. Now there are two of them. There are two… Say it aloud. Then do the same with one blick, and with one niss."),
+      h("p", {}, "If you speak English you probably said ", say("wug-z"), ", ", say("blick-s"), " and ", say("niss-iz"), ". That is three different endings, on words you had never met. In 1958 Jean Berko tried made-up words on children of four to seven. They mostly managed the first two kinds. The ", say("-iz"), " kind was still hard for them."),
+      h("p", {}, "You had never heard those plurals, so you were not repeating them. You were working them out. What you worked them out with is what linguists call your ", h("b", {}, "grammar"), ". It is not the school kind, with its split infinitives, and this site deals only with the part of it that handles sounds."),
+
+      h("h2", {}, "What could I have been working from?"),
+      h("p", {}, "Say the ending starts out as ", say("z"), ", which is what you hear when nothing gets in its way, as in ", say("bees"), ". Something turns it into ", say("s"), " after ", say("cat"), " and into ", say("iz"), " after ", say("bus"), "."),
+      h("p", {}, "Put a finger on your throat and say ", say("zzz"), ", then ", say("sss"), ". The first buzzes and the second does not. In the same way ", say("b, d, g"), " buzz and ", say("p, t, k"), " do not. Now suppose you had these four rules:"),
+      h("ul", {}, PLURAL.rules.map((r) => h("li", {}, h("b", {}, r.name + "."), " " + r.about))),
+      h("p", {}, "The first two are about how the result sounds. The last two protect what you started with. Sometimes you cannot keep all four. In ", say("cat-z"), " the ", say("t"), " does not buzz and the ", say("z"), " does, so “Match” is broken. Turn the z into s, or put an i before it, and one of the last two is broken instead."),
+      h("p", {}, "This is a small model. “Match” is about sounds like the ones just listed. The ", say("n"), " of ", say("dance"), " buzzes beside an ", say("s"), ", and nobody minds. We also leave out dropping a sound or changing the noun itself, which would need rules of their own."),
+
+      h("h2", {}, "When the rules conflict, which one wins?"),
+      h("p", {}, "The more important one. That is the answer Alan Prince and Paul Smolensky gave in 1993, and it is Optimality Theory. Take several ways of saying the word, called ", h("b", {}, "candidates"), ". Compare them on the top rule, and throw out any that break it more than they have to. Do the same with the next rule, until one is left. That one is what you say, whatever it breaks further down."),
+      h("p", {}, "Try it. Look at all three words, then move a rule and see what happens to them. Some moves change nothing: two rules matter to each other only when a word sets them against each other."),
+      plural3(),
+      h("h3", {}, "Who decided the order?"),
+      h("p", {}, `The words did. You look for an order that gives what people say. Of the ${all.length} ways to order these four rules, ${english} give English, choosing among the three candidates we list for each word. If these are the rules, a child learning English has to end up with one of those.`),
+      h("h3", {}, "If you can pick the order, can’t you explain anything?"),
+      h("p", {}, `No. Three words with three candidates each could come out in ${conceivable} different ways. The ${all.length} orders give only ${patterns.size} of them. You will never get `, say("cat-iz"), " together with ", say("bus-s"), ", for example: the first needs “Change nothing” above “Add nothing”, and the second needs the reverse. A language that did both, from the same starting point, would show that these four rules are wrong or not enough."),
+
+      h("h2", {}, "Is that why languages differ?"),
+      h("p", {}, "It is the theory’s best idea about it. Languages can want the same things and rank them differently. Take two rules: no buzzing consonant at the end of a word, and change nothing."),
+      table(["More important", "Word", "Starts as", "Comes out as"], [
+        ["No buzz at the end", ["German ", say("Rad"), ", “wheel”"], ["d, which you can still hear in ", say("Räder"), ", “wheels”"], ["t. It sounds just like ", say("Rat"), ", “advice”"]],
+        ["Change nothing", ["English ", say("rod")], "d", ["d. It may fade a little, but it does not turn into ", say("rot")]],
+      ]),
+      h("p", {}, "The boldest version says that every language has the very same rules and only the order is learned. That is a hypothesis. We do not test it here, and each grammar on this site has its own list of rules."),
+
+      h("h2", {}, "What did people do before 1993?"),
+      h("p", {}, "Mostly they wrote step-by-step instructions. For our plurals: first, if the word ends in a hiss, put an ", say("i"), " before the ending. Second, if the sound before the ending does not buzz, turn ", say("z"), " into ", say("s"), ". That works. Swap the steps, though, and ", say("bus"), " comes out as ", say("bus-is"), "."),
+      h("p", {}, "The trouble is what the instructions leave out. Both steps get rid of consonants that sit badly together, and nothing in them says so. In 1970 Charles Kisseberth showed a language, Yawelmani, in which several separate instructions all served one goal, as if by conspiracy. Optimality Theory makes the goals themselves the rules."),
+      h("p", {}, "It did not win on every point. Sometimes a later change hides the reason for an earlier one. Many Americans say the ", say("i"), " of ", say("writer"), " short, as before the ", say("t"), " of ", say("write"), ", although that ", say("t"), " has turned into something like a ", say("d"), ". Steps describe that easily, and plain Optimality Theory has a hard time with it."),
+
+      h("h2", {}, "So why do we care?"),
+      h("ul", {},
+        h("li", {}, h("b", {}, "It is about something you know and cannot say."), " You used the plural rules before you read them."),
+        h("li", {}, h("b", {}, "It can lose."), " A list of rules in a fixed order says which candidates may win for each word, and no order of those rules gives certain other languages, as with ", say("cat-iz"), " and ", say("bus-s"), ". Both can be checked."),
+        h("li", {}, h("b", {}, "It is exact enough to do mathematics on."), " Words have no greatest length, and heads are finite. Can rules like these be followed with a fixed amount of memory? Not always. Which ones can is the question this site is about, and the next two sections lead up to it.")),
+
+      h("h2", {}, "Why rank the rules, and not give them points?"),
+      h("p", {}, "You could. Each break costs points, important rules cost more, and the lowest total wins. This rival is called Harmonic Grammar, and it is older. The difference is whether small costs can add up. Here is a real word where that matters."),
+      h("p", {}, "In Paraguayan Guarani “I help” is ", say("aipytyvõ"), ", with the stress on the last syllable. We assume, to explain where the nasal sound comes from, that only the last vowel starts out ", h("b", {}, "nasal"), ", with air going through the nose. The other syllables start out ", h("b", {}, "oral"), ", with air through the mouth alone. Yet the whole word is said through the nose."),
       worked(),
-      h("h2", {}, "What you just used"),
-      h("p", {}, "That is Optimality Theory, proposed by Alan Prince and Paul Smolensky in 1993. Its claim is that a grammar is a list of rules in order of importance. Every rule can be broken. The best form is the one that does least badly, starting from the top of the list."),
-      h("p", {}, "It matters because it explains why languages with the same pressures sound different: put the same rules in another order and other words win. It also makes a grammar something you can check. Give it a word, and it is right or wrong."),
-      h("h2", {}, "Two kinds of judgment"),
-      h("p", {}, "Rules pick between ways to say a word. Something also has to pick between sets of rules. Our proposal is economy: prefer the grammar that takes the least writing down, counting its exceptions. The length is measured in bits, the number of yes-or-no answers needed to spell it out."),
-      h("div", { class: "scroll" }, h("table", { class: "prose" },
-        h("thead", {}, h("tr", {}, ["", "A grammar judges words", "Economy judges grammars"].map((t) => h("th", { scope: "col" }, t)))),
-        h("tbody", {}, [
-          ["What competes", "Ways to say one word", "Ways to write the rules for a whole language"],
-          ["What counts against it", "Broken rules", "Length, in bits: every rule and every exception adds to it"],
-          ["Do small costs add up?", "No. One break higher up outweighs any number lower down", "Yes. Enough exceptions will pay for a new rule"],
-          ["Where to see it", h("span", {}, go("words", "Words"), " and ", go("grammars", "Grammars")), go("choices", "Choices")],
-          ["Where it stands", `${built} grammars, each built to fit its words. That checks they hang together; it does not predict new words`, "A proposal, with only a few cases priced"],
-        ].map(([k, ...v]) => h("tr", {}, h("th", { scope: "row" }, k), v.map((x) => h("td", {}, x))))))),
-      h("p", {}, "Economy did not choose the grammars in this database. Those were written by hand, with the words in view. The idea is that it could. Here is a small case, where it rules out one option and cannot choose between the other two."),
-      h("h3", {}, aga.question), bars(aga.options, aga.unit, "Option"),
-      h("p", {}, aga.verdict + " ", go(aga.slug, "Open this choice")),
-      h("h2", {}, "Who cares?"),
-      h("dl", { class: "why" }, notes.map((n) => [h("dt", {}, go(n.slug, n.title)), h("dd", {}, n.hook)])),
+      h("p", {}, "One point each is too crude, of course. Charge more for the important rules and points get this word right as well. But fix the prices, and a long enough word will have enough cheap marks to outvote a dear one. In a ranking that never happens."),
+      h("p", {}, "This word does not show that ranking is right. Its nasal sound reaches back three syllables, and a grammar of the language says it is not heard further than that. Our ranking would carry it back through any number, so on longer words that report counts against us. Simple points do not give a limit of three either."),
+
+      h("h2", {}, "What can go wrong with a ranking?"),
+      h("p", {}, "It can ask for too much counting. Imagine a language with two rules. The more important is that neighbouring vowels should match. The other is to change as few vowels as possible. Rank them, or charge 3 points for a mismatch and 1 for a change:"),
+      table(["Starts as", "By rank", "By points"], ["aaaaaiiii", "aaaaiiiii"].map((w) => [[...w].join(" "), levelled(w), levelled(w, 3)]), "vowels"),
+      h("p", {}, "By rank, all the vowels must match, and the cheapest way is to change whichever kind there are fewer of. So you have to know which kind is in the majority. In a long word that means counting high, and for any fixed amount of memory there is a word that is too long. The usual view is that no language works like this, though Margit Bowler has argued that Warlpiri, in Australia, sometimes does."),
+      h("p", {}, "By points, once there are more than three of each kind, it is cheaper to put up with the mismatch. A mismatch has a fixed price, so there is a limit to how high you ever have to count."),
+      h("p", {}, "A device with a fixed memory is called ", h("b", {}, "finite-state"), ", and that is where our name comes from: fsot is finite-state optimality theory. A ranking cannot be outvoted, but it can demand endless counting. Points can be outvoted, but when the rules look only at near neighbours a fixed memory is enough. That last part is our own result, and it has ", go("claim-c-002", "conditions"), ". So which rankings are safe? That is what the rest of this site works on."),
+
+      h("h2", {}, "What is known, and what is only ours?"),
+      table(["", ""], [
+        ["Long known", "Optimality Theory and Harmonic Grammar. Also that a ranking can demand counting, which Robert Frank and Giorgio Satta showed in 1998."],
+        ["Ours", [`${words.length} words from ${tongues(DATA.languages)} languages, copied from published sources and coded by us. ${built.length} grammars for ${tongues(built.map((g) => g.lang))} of those languages, and ${grammars.length - built.length} made-up ones to test claims. `, go("claims", "Claims"), " about which grammars a fixed memory can run, each marked with how far it has been checked. No person has refereed them."]],
+        ["Not shown", "That our grammars predict anything. They were written by hand with the words in view, so a good fit only shows that the rules hang together. Nor do we know whether real languages rank or add up."],
+      ]),
+
+      h("h2", {}, "Where next?"),
+      why([[go("note-reading", next("reading").title), next("reading").hook], [go("words", "Browse the words"), "Real words, with the candidates each one beat."], [go("note-economy", next("economy").title), next("economy").hook], [go("note-machines", next("machines").title), next("machines").hook]]),
+      h("h3", {}, "Arguments, once you know your way around"),
+      why(["models", "chomsky", "deleuze"].map((id) => [go("note-" + id, next(id).title), next(id).hook])),
+      further([
+        { title: "Jean Berko 1958, the study with wugs", url: "https://doi.org/10.1080/00437956.1958.11659661" },
+        { title: "Optimality Theory, an overview", url: "https://en.wikipedia.org/wiki/Optimality_theory" },
+        { title: "German Rad and Rat, and other final consonants that stop buzzing", url: "https://en.wikipedia.org/wiki/Final-obstruent_devoicing" },
+        { title: "Eric Baković 2011, on changes whose reasons are hidden", url: "https://linguistics.ucla.edu/people/hayes/201A/BakovicOnOpacity2011.pdf" },
+        { title: "Andrew Lamont 2021, on rankings that have to count", url: "https://www.cambridge.org/core/product/FED28F38483DEEA3ADA5160048297D2F/core-reader" },
+      ]),
     )];
 }
 
@@ -799,7 +902,7 @@ function route() {
     h("h1", { tabindex: "-1" }, "No such record"), h("p", {}, `Nothing here has the address “${address}”. It may have been renamed since the link was made. Look for it under `, go("words", "Words"), " or go to the ", go("start", "guide"), "."),
   ])].filter(Boolean).flat());
   const name = pane.querySelector("h1");
-  document.title = current.slug === "start" ? "Every word is a verdict" : name.textContent;
+  document.title = name.textContent;
   if (!same) { pane.scrollTop = 0; scrollTo(0, 0); if (moved && !section && !(browsing && sameSection && index.offsetParent)) name.focus({ preventScroll: true }); }
   else if (tab) { const t = pane.querySelector(".tabs [aria-current]"); if (t) t.focus({ preventScroll: true }); }
 }
