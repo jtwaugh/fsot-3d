@@ -32,7 +32,7 @@ The Python engine stays the reference. `tests/test_native.py` compares the two, 
 ## Checks
 
 ```bash
-python3 -m unittest discover tests
+python3 tools/test.py
 ```
 
 ```bash
