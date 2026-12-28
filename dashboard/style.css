@@ -152,6 +152,16 @@ th, td { text-align: left; vertical-align: top; }
 .guide h2 { margin-top: 52px; }
 .guide li { margin-bottom: 8px; }
 .guide .why { margin-top: 0; }
+.deeper { margin: 22px 0; border-left: 3px solid var(--line); padding: 2px 0 2px 16px; max-width: 68ch; }
+.deeper[open] { border-left-color: var(--accent); padding-bottom: 8px; }
+.deeper summary { cursor: pointer; font: 600 15px/1.4 var(--ui); color: var(--accent); min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
+.deeper summary::-webkit-details-marker { display: none; }
+.deeper summary::before { content: "▸"; font-size: 13px; transition: transform 0.15s; }
+.deeper[open] summary::before { transform: rotate(90deg); }
+.deeper summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.deeper > p, .deeper > ul { font: 17px/1.55 var(--words); margin: 10px 0; }
+.deeper > ul { padding-left: 22px; }
+.deeper .scroll { max-width: 100%; }
 .demo { margin: 20px 0 0; }
 .step { margin: 0; }
 .ranking { list-style: none; counter-reset: rank; padding: 0; margin: 8px 0 18px; }

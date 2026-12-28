@@ -125,15 +125,19 @@ These are statements about grammars. They do not say that a brain runs these mac
 
 [[note]]
 id = "deleuze"
-hook = "The layers inside words look like sediment: what is left when a live difference stops being heard."
-title = "What Deleuze has to do with it"
+hook = "Strata, Saussure, chromatic linguistics, and why Deleuze and Guattari would still object to half of this site."
+title = "What Deleuze and Guattari have to do with it"
 kind = "reading"
 body = """
-In [Tsua, ‘moon’ keeps a high tone](#choice-tsua) where ‘chest’ loses it. On one reconstruction, that is because ‘moon’ once began with a nasal consonant that has since gone. A difference that was once active in the sounds has settled into the grammar. Deleuze and Guattari have a word for settled layers, strata, and a habit of asking what process laid them down.
+The guide’s opening page sketches the short version through [Tsua’s vanished nasal click](#choice-tsua): history creates a tonal split, and [economy](#note-economy) keeps only the compressed residue. Here is the closer look at the three philosophical ideas behind that reading, and where the fit breaks down.
 
-So here is the reading: the measure is general, but the layers are not. History deposits distinctions, and a grammar keeps the ones that pay for themselves. Economy filters. It does not create.
+**1. Difference before static opposition (*Difference and Repetition*).** As commentator Andrade (2021) traces, Deleuze credits Saussure with seeing that language works through relational difference rather than standalone essences—and even treats early phonological differential elements sympathetically—before attacking the slide from live, generative difference into static negative opposition. Later formal phonology hardened that slide into a fixed universal table of `+`/`−` switches. In phonology, static oppositions look less like starting axioms than like the cooled-down residue of phonetic and historical processes once a contrast detaches from its physical trigger.
 
-They would object. *A Thousand Plateaus* attacks Chomsky's linguistics, trees and constants included, and this page scores grammars the way he proposed. Their “machinic” does not mean a finite-state machine either. This is a way of looking at the results, not a result, and we have worked from commentary on the book, not from the book.
+**2. Double articulation and strata (*A Thousand Plateaus*, ch. 3).** Deleuze and Guattari borrow *strata* from geology for what they call double articulation: sorting unstable material into layers (sedimentation) and locking those layers into repeatable code (folding). Phonological features, marks, and tiers act like strata in that limited sense—settled deposits that persist because they organize a lexicon cheaply. Where the analogy bends matters too: in *The Geology of Morals*, stratification is also capture and rigidification, not benign information compression.
+
+**3. Chromatic variation vs. discrete machines (*A Thousand Plateaus*, ch. 4).** In *Postulates of Linguistics*, Deleuze and Guattari reject tree-like grammars anchored in hardcoded universal constants and call for a **chromatic linguistics** of continuous variation—drawn from prosody, dialect continua, and pragmatic shifts rather than a single standard constant. The transducers on this site are already discrete and symbolic, so they are not literal chromatic linguistics. What [claim C-010](#claim-c-010) adds is a sharp structural echo inside symbolic optimization: even when you replace strict rankings with continuously varying trade-off weights, fixed memory forces any single finite-state grammar’s weights onto discrete rational ratios over unbounded word lengths. (Since rational numbers are dense in the reals, weights can still be arbitrarily fine on finite words; the wall bites asymptotically.)
+
+**Where they would push back.** *A Thousand Plateaus* attacks Chomsky’s formal linguistics—constants, trees, and formal rule-systems alike—while this site scores grammars with an information-theoretic descendant of Chomsky’s own 1950s simplicity metric ([Chomsky is still right](#note-chomsky)). Nor does their word “machinic” (an assemblage that produces effects) mean a finite-state automaton. This is an interpretive lens on the measurements, not a theorem, and much of our reading of *A Thousand Plateaus* and *Difference and Repetition* rests on secondary commentary rather than line-by-line exegesis of the primary texts.
 """
 [[note.links]]
 title = "From Structure to Machine: Deleuze and Guattari's Philosophy of Linguistics"
@@ -145,7 +149,7 @@ url = "https://doi.org/10.31977/grirfi.v21i2.2397"
 # One plain sentence for each claim card.
 [plain]
 C-001 = "Two everyday rules, strictly ranked, can demand counting that no fixed memory can do."
-C-002 = "Give the same rules weights, let each see only a small window, and a fixed memory is enough."
+C-002 = "Give the same rules rational weights, let each see only a small window, and a fixed memory is enough."
 C-003 = "Weights are not a cure-all: one rule with a three-state memory of its own brings the problem back."
 C-004 = "Even when a fixed memory is enough, it may have to be enormous."
 C-005 = "The result for weights also holds for words drawn as layers with links, if rules carry only so much along."
