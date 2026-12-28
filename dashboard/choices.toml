@@ -6,16 +6,16 @@
 [[choice]]
 id = "aga"
 title = "Four Kinyarwanda verbs the grammar gets wrong"
-question = "Our grammar for Kinyarwanda, the language of Rwanda, gets 90 of 94 verbs right. Is it shorter to list the other four as exceptions, or to add to the rules?"
+question = "Our strictly ranked pitch (tone) grammar for Kinyarwanda, the language of Rwanda, gets 90 of 94 verbs right. Measured in bits (yes-or-no answers), is it shorter to list the other four as exceptions, or to add to the rules?"
 status = "measurement"
 unit = "bits"
 verdict = "Labelling the ending beats listing. Between the label and extra memory, the count cannot decide."
 body = """
-The ranked grammar gets 90 of 94 Kinyarwanda verbs right. All four misses end in -aga. Listing them as exceptions costs 41 to 56 bits. Labelling the ending so that a rule can see it costs 12 to 19. Giving the machine that checks the rule a few more things to remember costs 15, if the extra memory can be described in a short phrase, or 52 if it has to be written out as a table.
+Our strictly ranked pitch (tone) grammar—where a higher-priority rule can never be outvoted—gets 90 of 94 Kinyarwanda verbs right. All four missed verbs end in the suffix *-aga*. We compare three ways to fix those misses by counting total description length in **bits** (yes-or-no answers): listing the four verbs individually as exceptions costs 41 to 56 bits; tagging the *-aga* ending so a rule can see it costs 12 to 19 bits; and giving the rule’s simple checking machine extra memory states (distinct situations it can remember) to count how many timing beats follow the root costs 15 bits if the extra memory can be stated as a short phrase, or 52 bits if it has to be written out as a full table listing every memory state and every next step.
 
-Both additions get all 94 verbs right, so the score cannot separate them. A tense without -aga, with a high-toned root, three object prefixes and at least three syllable beats of suffix, would.
+Both additions get all 94 verbs right, so these forms cannot separate them. A verb tense without *-aga* that has a high-pitched root, three object-marking prefixes on the verb, and at least three timing beats in its ending would settle the tie: the label predicts high pitch spreads, while counting predicts it stays on one beat.
 
-The codes used to count bits were chosen by hand. The gap between listing and labelling is wide enough to trust. Extra memory beats listing only if a short phrase can describe it. As a table, its 52 bits fall inside the range for listing.
+The coding schemes used to count bits were chosen by hand. The gap between listing exceptions and tagging *-aga* is wide enough to trust. Extra memory beats listing only if a short phrase can describe it; written as a full state-by-state table, its 52 bits fall inside the range for listing exceptions.
 """
 source = "lit/economy.md"
 words = ["kinyarwanda/15s-3", "kinyarwanda/15l-3", "kinyarwanda/19Hs-3", "kinyarwanda/19Hl-3"]
@@ -41,16 +41,16 @@ picked = "loses"
 [[choice]]
 id = "finnish"
 title = "Vowel harmony in 91,636 Finnish words"
-question = "Finnish words mostly avoid mixing front vowels (ä ö y) with back ones (a o u). Does a separate layer for vowels save more than it costs to state?"
+question = "Finnish words mostly avoid mixing front vowels (ä, ö, y, made toward the front of the mouth) with back ones (a, o, u, made toward the back). Does a separate vowel layer save more bits than it costs to state?"
 status = "measurement"
 unit = "bits saved"
 verdict = "Yes, by a factor of several hundred."
 body = """
-The plainest version of the layer has one weight. It costs 67 bits to state and saves 33,529 bits over a list of dictionary words. A richer version, with 64 weights and all eight vowels on the layer, saves the most. Among words that are mostly not compounds, leaving i and e off the layer does better. The savings hold on words the weights were not fitted to, and nearly vanish (298 to 344 bits) when the vowels are shuffled.
+We test how much shorter a Finnish dictionary becomes (measured in **bits**, yes-or-no answers) when we add a separate parallel vowel layer—tracking only vowels while skipping intervening consonants—on top of a baseline that predicts each letter only from the immediately preceding letter. The plainest version of the layer adds a single penalty weight for front/back clashes: it costs 67 bits to state and saves 33,529 bits across the 91,636 words. A richer version, with 64 pair-specific weights across all eight Finnish vowels on the layer, saves the most overall. On dictionary entries that follow a single word-ending pattern (and are therefore mostly single, non-compound words), leaving the two “neutral” vowels *i* and *e*—which pair freely with both front and back vowels—off the layer does better. The savings hold on held-out words the weights were not fitted to, and nearly vanish (298 to 344 bits) when vowels are randomly shuffled across words.
 
-There is a catch. A machine that remembers the last vowel, with no separate layer, costs only 101 bits more. So this shows that harmony pays for itself. It does not show that a layer beats a memory.
+There is a catch. A flat machine with no separate layer that simply remembers the most recent vowel in its memory states (situations it can tell apart) makes the same predictions and costs only 101 bits more to write down. So this test proves that vowel harmony pays for itself overwhelmingly; it does not prove that a separate layer beats memory states.
 
-This is a probability model with weights, not one of the ranked grammars in this database, and Finnish is not one of its languages.
+This is a weighted probability model over a Finnish dictionary, not one of the prioritized (strictly ranked) multi-layer grammars in our 11-language database, and Finnish is not one of those 11 languages.
 """
 source = "lit/finnish.md"
 words = []
@@ -82,16 +82,16 @@ picked = ""
 [[choice]]
 id = "tiers"
 title = "Which layers can each language do without?"
-question = "If a layer is deleted from the description, do two words that behave differently become identical? Any rule must then get at least one of them wrong."
+question = "Each word in our database is split into parallel sound layers (tiers), such as pitch (tone), consonant voicing (whether a consonant buzzes), stress, and word-piece boundaries. If every extra layer is deleted, do two words with different spoken outputs collapse into the same stored starting form (input)? Any single-output grammar must then get at least one of them wrong."
 status = "measurement"
 unit = "words that must be missed"
 verdict = "Seven of the twelve word lists need at least one extra layer."
 body = """
-Each bar counts the words that any grammar must get wrong if it can see only the layer being changed. The second number is what remains when every layer is visible.
+Our database covers 11 languages in 12 word lists (Tlingit, an Indigenous language of Alaska and northwestern Canada, has two disagreeing published sources). Each bar counts the minimum number of words any single-output grammar must get wrong if it can see only the target layer being changed (for example, pitch alone). The “With every layer” column shows the unavoidable misses that still remain even when every recorded layer is visible.
 
-This was checked over every word entered, as we coded it. It is a lower limit. A language with nothing to show may simply have too few comparable words: in the last five lists only 6 of 59 words could be compared at all.
+This was checked exhaustively over every entered word, as we coded it. It is a lower bound: a language with zero forced misses may simply have too few comparable words (words sharing the exact same stored starting form on the target layer). In the last five lists, only 6 of 59 words could be compared at all.
 
-Two cautions. The Guarani nasal layer leaves out nasal consonants. The Tlingit labels were added after the words had been read, so they had a chance to fit.
+Two cautions. First, our Paraguayan Guarani nasal layer records only nasal vowels and leaves out nasal consonants, so the layer recording the consonant that starts each syllable supplies part of the nasality signal. Second, the Tlingit word-class labels (marking whether a word stem is a noun, pronoun, or determiner) were added after reading the forms, so they had a chance to fit the data.
 """
 source = "lit/economy.md"
 words = []
@@ -100,14 +100,16 @@ generated = "tiers"
 [[choice]]
 id = "ranking"
 title = "Is a ranking always cheaper to pick out than weights?"
-question = "If a ranking always cost less than a set of weights, economy would explain why grammars rank."
+question = "Some sound grammars rank rules strictly (so a higher rule can never be outvoted); others assign numerical weights (so penalties add up and the lowest total wins). If a fitting ranking always cost fewer bits (yes-or-no answers) to specify than fitting weights, economy (total description length) would explain why grammars rank."
 status = "killed"
 unit = "bits"
 verdict = "No. We believed this, tested it, and dropped it."
 body = """
-To pick one grammar out of all those its rules allow, you pay more when few of them work. Of seven grammars tested, rankings were cheaper in four and weights in two, and one was a tie. The smallest counterexample has three rules: 0.58 bits for the ranking and 0.42 for the weights.
+Given a fixed set of rules, picking one fitting ordering—or one fitting set of weights—out of all possibilities costs `−log₂(p)` bits (yes-or-no answers), where `p` is the share of rankings or weightings that get the words right (for example, 1 in 4 costs 2 bits, and 1 in 8 costs 3 bits). The smaller that share, the more bits you pay.
 
-So economy does not explain strict ranking on its own. The weights here were sampled with 300,000 random draws, and two larger grammars were not run.
+Our database holds 11 hand-written language grammars across 8 languages, including 2 deliberately weaker test variants that fail to fit (for Western Bade and Guarani). Of the remaining 9 main grammars (leaving aside the few known out-of-scope misses in Bemba, Kinyarwanda, and Tlingit), we tested 7 and left out the two largest (Copperbelt Bemba and Kinyarwanda). Strict rankings took fewer bits in four grammars, numerical weights took fewer in two, and one was a tie. The smallest counterexample has just three rules: 0.58 bits for the ranking against 0.42 bits for the weights, because two weaker rules can team up under weighting.
+
+So economy (description length) does not explain strict ranking on its own. Weight shares were estimated from 300,000 random draws per grammar.
 """
 source = "lit/economy.md"
 words = []
@@ -136,18 +138,18 @@ values = [6.98, 4.92]
 [[choice]]
 id = "tsua"
 title = "Why does ‘moon’ keep its high tone in Tsua?"
-question = "In Tsua, a click language of Botswana, some consonants lower the tone after them. Of 214 roots where lowering is expected, 41 do not have it. List them, or posit a difference you cannot hear?"
+question = "In Tsua, a click language of Botswana (a separate test case outside our 11-language database), certain consonants lower a following high pitch (tone). Of 212 base words (roots) where lowering is expected, 41 resist it. Should a learner store a tone directly, attach a plain dictionary mark saying “do not lower”, or memorize a vanished sound nobody hears?"
 status = "measurement"
 unit = "bits"
-verdict = "Partly settled. Storing a tone and storing a plain mark tie. A hidden nasal consonant costs more."
+verdict = "Partly settled. Storing a tone and storing a plain dictionary mark tie. A hidden nasal consonant costs more."
 body = """
-‘Moon’, ɡǁóē, keeps its high tone. ‘Chest’, ɡǁuu, is lowered. The two begin with the same consonant today. On Mathes's reconstruction ‘moon’ once began with a nasal sound, which did not lower tone, and ‘chest’ with a voiced one, which did. The sound that made the difference is gone and the difference is still there.
+In modern Tsua, ‘moon’ (`ɡǁóē`) keeps its high pitch, while ‘chest’ (`ɡǁuu`) has its pitch lowered. (Here `ǁ` is a lateral click consonant, `ɡ` means voiced/buzzing, `ó` is high pitch, `ē` is mid pitch, and unmarked `uu` is low.) Both words begin with the exact same voiced click today. Comparing Tsua with closely related click languages (Gǀui and Kua), linguist Timothy Mathes (2014, 2015) reconstructed that ‘moon’ once began with a *nasal* click (spoken with air through the nose)—which did not lower tone—whereas ‘chest’ began with a voiced click, which did. The consonant difference vanished, yet the tonal difference survived.
 
-A learner could store the difference as a tone, as a plain mark saying “do not lower”, or as a nasal consonant nobody hears. All three store the same yes-or-no choice for each root, so they differ only in the rule that goes with it. The bars show the length of that rule in two ways of counting. In both, the nasal is longest, because it needs a further rule to remove the nasal again. The tone and the mark are too close to call: we wrote each rule by hand, and a small rewording could swap them.
+Across the 212 base words (roots) in Mathes’s 2015 counts where lowering is expected (41 unlowered), a modern learner could store the difference in three ways: directly as a stored tone, as a plain dictionary mark saying “do not lower”, or as a hidden nasal consonant nobody hears aloud. All three pay the same bits to record the yes-or-no split across the 212 roots, so they differ only in the rule needed to accompany it. The bars show that rule’s length in **bits** (yes-or-no answers) under two hand-designed coding schemes—one writing rules as symbol strings, the other as tables of on/off sound properties (features such as buzzing or nasal). In both schemes, the hidden nasal costs the most because it requires an extra rule to erase the nasal before speaking. Storing a tone and storing a plain mark are too close to call: we wrote each rule by hand, and a small rewording could swap them.
 
-So history explains where the difference came from, and that does not oblige a speaker to store the history.
+So history explains where the split came from, without obliging a modern speaker to store the vanished sound.
 
-Eleven of the 41 are predictable, since roots with two high tones are never lowered. Whether the other 30 follow from the rest of the root is unknown, because the full list of roots is unpublished. We worked from published counts.
+Eleven of the 41 exceptions are predictable, because roots with two high tones are never lowered. Whether the other 30 follow from the rest of the root is unknown, since the full root list is unpublished; we worked from Mathes’s published counts. Tsua is a separate test case outside our 11-language database.
 """
 source = "lit/tsua.md"
 words = []

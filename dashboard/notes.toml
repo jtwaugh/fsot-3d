@@ -29,19 +29,19 @@ candidates = [{ say = "bus-z", marks = [1, 1, 0, 0] }, { say = "bus-s", marks = 
 
 [[note]]
 id = "reading"
-hook = "What the stars, numbers, letters and layers on a word’s page mean."
+hook = "What the numbers, letters, thin lines, and layers on a word’s page mean."
 title = "How to read a word’s record"
 kind = "guide"
 body = """
-Open [‘I help’](#word-paraguayan-guarani-CS23-14b), the Guarani word from the first page. Its table is the same kind you have already used, with a number where the first page had stars. Rules run from left to right, most important first. The names are shorter: “Ident” is “Change nothing”, “Keep stressed” is “Leave the stressed syllable alone”, and “Spread from vowel” is “No oral syllable right before a nasal vowel”.
+Open [‘I help’](#word-paraguayan-guarani-CS23-14b), a word in Paraguayan Guarani. Its table compares competing pronunciations (**candidates**, one per row) against a prioritized list of sound goals (**constraints**, often shortened to **rules** on this site). Columns run from left to right, most important rule first. A number in a cell counts how many times that candidate breaks the rule above it (whereas the introductory guide’s interactive tables, under “Start here”, draw stars instead of numbers). Candidates are judged strictly from left to right: on the first rule where two candidates differ, the one with fewer breaks knocks the other out (marked with **!**), and nothing in the shaded cells to the right matters. The column names are shortened: “Ident” (short for *identity*) means “Change nothing”, “Keep stressed” means “Leave the stressed syllable alone”, and “Spread from vowel” means “No oral syllable right before a nasal vowel”.
 
-Candidates are written as a row of labels, one for each syllable, or for whatever unit the language counts in. In Guarani N means nasal and a dot means oral, so N N N N is nasal all the way. A small d marks where a word or a suffix begins. In some languages the pitch of a syllable is part of the word, and there H is a high pitch. The spelling in brackets or after an arrow is a phonetic alphabet. You can ignore it and still follow the table.
+Candidates are written as a row of labels, one for each syllable, or for whatever timing unit the language counts in (such as a **mora**, where a short vowel counts as one beat and a long vowel as two). In Guarani, `N` means nasal (air through the nose) and a dot (`·`) means oral (air only through the mouth), so `N N N N` is nasal all the way. A small `d` (for *domain*) marks where a word or suffix boundary begins. In tonal languages, the pitch of a syllable distinguishes words, and there `H` stands for high pitch and `L` for low pitch. The phonetic spelling in brackets or after an arrow uses the International Phonetic Alphabet; you can ignore it and still follow the table.
 
-A word has several **layers**: the nasal sounds are one, the stress another. Some rules must look at more than one. “Layers needed” says how many it takes to tell this word apart from the others we entered. With more words entered, the number could go up.
+A word has several parallel **layers** (linguists call them **tiers**): nasal sounds are one layer, syllable stress another. Some rules must look at more than one layer at once. “Layers needed” reports the fewest layers required to tell this word apart from every other word entered for that language that behaves differently. If more words were added, that minimum could go up.
 
-A thin line between a label and a syllable shows which syllables share one nasal stretch or one tone. Sometimes the same sounds can be drawn with different lines, and the rules do not care which. Those are listed as tied. They are said the same way.
+In the graph drawings on a word’s page, a thin line connecting a label to a syllable shows which syllables share a single nasal stretch or a single tone. Sometimes the exact same spoken sounds can be grouped with different linking lines, and the rules do not care which grouping is used. Those pronunciations are listed as tied—they are spoken the same way.
 
-“Right” means that the grammar’s winner is the form in the source. Some languages have two grammars, because we tried two sets of rules, and both verdicts are shown. For Guarani they disagree about which oral syllables may not stand before a nasal vowel: any of them, or only the unstressed ones.
+“Right” means the grammar’s winning candidate matches the pronunciation reported in the published linguistic source. Some languages have two grammars because we tested two rival sets of rules, and both verdicts are shown. For Guarani, the two grammars disagree over whether *any* oral syllable before a nasal vowel breaks the spreading rule, or only an *unstressed* one.
 """
 
 [[note]]
@@ -50,17 +50,17 @@ hook = "Two sets of rules can fit the same words. One way to choose is to ask wh
 title = "Who judges the grammars?"
 kind = "argument"
 body = """
-Rules choose between candidates. Something also has to choose between sets of rules, since more than one can fit the same words.
+Inside a grammar, sound rules choose among competing pronunciations (**candidates**). Something also has to choose among rival grammars, since more than one set of rules can fit the exact same list of words.
 
-Think of the plural of *ox*. You could write a rule for it, or list *oxen* as an exception. For one word, a list is shorter. If a hundred words did it, the rule would be. So count everything you have to write down, rules and exceptions together, and prefer the shortest total. We call that **economy**. The length is counted in bits, the number of yes-or-no answers it takes to spell something out.
+Think of the English plural of *ox*. You could write a special rule for it, or simply list *oxen* as an exception. For one word, a list is shorter. If a hundred words formed plurals that way, the rule would be shorter. So count everything you have to write down—rules, categories, and remaining exceptions together—and prefer the shortest total. Information theorists call this **Minimum Description Length**; on this site we also call it **economy**. Length is measured in **bits**, the number of yes-or-no answers needed to spell something out.
 
-The idea is old. Chomsky proposed in the 1950s that simplicity should help choose between grammars, and Rasin and Katzir scored Optimality Theory grammars by length in 2016. What we add is a few worked cases.
+The idea goes back to the 1950s, when linguist Noam Chomsky proposed that linguistic theory needs an explicit evaluation score—with simplicity as a key ingredient—to choose among competing grammars that fit the same language data. In 2016, linguists Ezer Rasin and Roni Katzir formalized that proposal for **Optimality Theory** (the framework that ranks conflicting sound rules in strict priority order), showing that minimizing total grammar-plus-data length in bits can pick both the rules and their ranking from examples. What we add here is a handful of worked comparisons.
 
-In one, [four Kinyarwanda verbs](#choice-aga) come out wrong. Listing them costs 41 to 56 bits. They share an ending, and a rule that mentions the ending costs 12 to 19, so the rule is the better buy. In another, [a rule about Finnish vowels](#choice-finnish) costs 67 bits and saves 33,529.
+In our 94-verb pitch (tone) grammar for Kinyarwanda (the language of Rwanda), [four verbs ending in -aga](#choice-aga) come out wrong. Listing them one by one as exceptions costs 41 to 56 bits; tagging the *-aga* ending so a rule can see it costs 12 to 19 bits, so the rule is the better buy. On a separate dictionary of 91,636 Finnish words—where front vowels (*ä, ö, y*) and back vowels (*a, o, u*) avoid mixing inside a word (**vowel harmony**)—adding [a separate vowel layer with a single penalty weight for front/back clashes](#choice-finnish) (tracking vowels across intervening consonants) costs 67 bits to state and saves 33,529 bits over a baseline that predicts each letter only from its immediate neighbour.
 
-Notice that this judge adds up. Small costs count, and enough exceptions will pay for a rule. Inside a ranking they never do.
+Notice how this judge behaves: small costs add up, so enough exceptions will eventually pay for a new rule. Inside a strictly ranked grammar, by contrast, lower-ranked rule breaks never add up to outvote a higher rule.
 
-Economy did not choose the grammars on this site. Those were written by hand. It is a proposal about how one could choose.
+Economy did not build the grammars on this site—those were written by hand. It is a proposal for how a theory could choose among them without a preset universal menu of rules.
 """
 [[note.links]]
 title = "Rasin and Katzir 2016, scoring Optimality Theory grammars by length"
@@ -68,15 +68,17 @@ url = "https://dspace.mit.edu/handle/1721.1/106917"
 
 [[note]]
 id = "models"
-hook = "For prediction, probably. For saying what was learned, we think not."
-title = "Will language models make this pointless?"
+hook = "For prediction, probably. For explicit linguistic explanation, we think not."
+title = "Do language models make formal grammars obsolete?"
 kind = "argument"
 body = """
-For predicting the next sound, probably. Rich Sutton's “bitter lesson” is that general methods with more computing power keep beating hand-built knowledge, and speech recognition is one of his examples. Small neural models already pick up vowel harmony, where the vowels of a word have to match, from lists of roughly a thousand words.
+For predicting the next sound or word, probably. AI researcher Rich Sutton’s 2019 essay “The Bitter Lesson” argues that general-purpose learning methods scaled up with more computing power repeatedly beat systems built from hand-crafted human domain knowledge, and speech recognition is one of his prime examples. Even small neural networks already pick up vowel harmony—the pattern where a word’s vowels must match in frontness or backness—from lists of roughly a thousand words.
 
-What a prediction does not give you is a statement: something short enough to read, measure and prove things about. Take a list of 91,636 Finnish words, which is separate from the words on this site. One added rule about vowels [costs 67 bits to write down and saves 33,529](#choice-finnish) in describing the list. ([What a bit is](#note-economy).) You can read that rule, argue with it, and look for the words that break it. Most of this site does the same for ranked grammars.
+There is a deeper mismatch, though. A language model is a probability model over text: trained on a large body of text (a corpus), it estimates how likely a string of words or sounds is to appear. Grammaticality is a structural judgment, not a frequency estimate. A brand-new word like *blick-s*, or a nonsensical but well-formed sentence, has near-zero probability in past text and is still completely grammatical. Conversely, a common slip of the tongue or a borrowed word whose foreign sounds have not yet been adapted to the language can appear often and still violate the language’s sound pattern. (Our [Finnish measurement](#choice-finnish) uses probabilities to measure how tightly an explicit vowel-harmony layer compresses a dictionary, not to equate frequency with grammatical legality.)
 
-The lesson could still bite. A model might find rules like these for itself, and nothing here rules that out. We have not compared these grammars with a language model.
+What a raw prediction does not give you is an explicit statement: something short enough to read, measure, argue with, and prove theorems about. Take that dictionary of 91,636 Finnish words (separate from our 11-language database). Adding a separate parallel layer that tracks only vowels across intervening consonants—with a single penalty weight for front/back clashes—[costs 67 bits (yes-or-no answers) to write down and saves 33,529 bits](#choice-finnish) in describing the list over an adjacent-letter baseline. ([How bit-counting works](#note-economy).) You can inspect that layer, dispute it, and list the exact words that break it. Most of this site aims to provide that same kind of explicit, testable statement for grammars built from explicitly prioritized (ranked) or weighted sound rules.
+
+One objection remains open: a neural model might eventually learn to extract short, explicit rules like these on its own, and nothing here rules that out. We have not tested these grammars head-to-head against a language model.
 """
 [[note.links]]
 title = "Sutton, The Bitter Lesson (2019)"
@@ -90,15 +92,15 @@ url = "https://arxiv.org/abs/2308.03228"
 
 [[note]]
 id = "chomsky"
-hook = "Grammars can compete on simplicity. That was his idea, and we have tried it on a few cases."
-title = "Chomsky is still right, suck it"
+hook = "Grammars can compete on simplicity. That was his 1950s proposal, and we have tested it on several cases."
+title = "Where Chomsky is still right"
 kind = "argument"
 body = """
-Language models were supposed to have refuted him. But one of his oldest ideas, from the 1950s, is that a theory of language needs a way to score rival grammars, and that simplicity should be part of the score. That is what [economy](#note-economy) does here, with the simplicity counted in bits.
+Modern language models are often said to have refuted linguist Noam Chomsky. Yet one of Chomsky’s oldest ideas, from the 1950s, was that a theory of language needs an explicit **evaluation metric**—a formal scoreboard that rates competing grammars fitting the same data, with simplicity as part of the score. That is what this site calls [economy](#note-economy), implementing **Minimum Description Length**: measuring the total length of a grammar plus its exceptions in bits (yes-or-no answers).
 
-He is right about the scoreboard. We are still arguing about the players. Nothing here shows that grammar is innate. Optimality Theory is Prince and Smolensky's, not his. He has himself called counting symbols too crude. And scoring by length is a general way to learn from data, which his critics can claim too.
+He is right about needing a scoreboard, even where we disagree about what competes on it. Nothing on this site argues for **nativism** (the claim that core grammatical rules or sound categories are built into the human brain at birth). **Optimality Theory**—the framework of strictly ranked, conflicting sound goals (constraints) explored across this site—was invented by Alan Prince and Paul Smolensky in 1993, not by Chomsky. Chomsky himself later warned that simply counting symbols in hand-written rules is too crude unless the notation already captures genuine linguistic generalizations; meanwhile, scoring hypotheses by description length is a general learning principle that critics of innate grammar can adopt just as readily.
 
-Joining his simplicity score to description length is not our idea. Rasin and Katzir did it for Optimality Theory in 2016.
+Connecting Chomsky’s simplicity metric to Minimum Description Length is not our invention: linguists Ezer Rasin and Roni Katzir did it for Optimality Theory in 2016, showing that minimizing total bit length can choose both a grammar’s constraints and their ranking from language data.
 """
 [[note.links]]
 title = "Piantadosi, Modern language models refute Chomsky's approach to language"
@@ -112,32 +114,32 @@ url = "https://dspace.mit.edu/handle/1721.1/106917"
 
 [[note]]
 id = "machines"
-hook = "Some grammars run on a fixed memory, however long the word. Others need more memory without end."
-title = "There are machines in here"
+hook = "Some grammars run on fixed memory, however long the word. Others require unbounded memory."
+title = "Which grammars run on finite memory?"
 kind = "argument"
 body = """
-Some of these grammars can be run by a machine that reads a word once, from left to right, and has a fixed memory. A memory is measured in states, the number of different situations it can tell apart. A light switch has two. The [Tsonga grammar](#claim-c-006) runs on 915 states and the [Bemba one](#claim-c-007) on 150. Whether that is large or small matters less than that it is one number for words of every length. Smaller machines may exist.
+Some of the formal sound grammars on this site can be run by a machine that reads a word once, from left to right, and uses a fixed amount of memory no matter how long the word is (a **finite-state machine**). Memory size is measured in **states**—the number of distinct situations the machine can tell apart. A light switch has two states. Our strictly ranked pitch (tone) grammar—where a higher-priority rule can never be outvoted—for Tsonga (a Bantu language of southern Africa) runs on [915 states](#claim-c-006), and our ranked tone grammar for Copperbelt Bemba (a Bantu language of Zambia) runs on [150 states](#claim-c-007) for any valid multi-layer tone input (excluding meaningless code strings that do not encode a valid tone graph). Whether 150 or 915 sounds large or small matters less than that it is a single fixed number for words of every length. Smaller machines may exist.
 
-Not every grammar can. Two ordinary rules, “neighbours should match” and “change as little as possible”, ranked strictly, make the winner depend on [which kind of sound is in the majority](#claim-c-001). Whatever the memory, some word is too long for it to count. With points instead of a ranking, and rules that look only at a small window, [the trouble goes away](#claim-c-002).
+Not every grammar can run on fixed memory. Take two everyday sound rules—“neighbouring sounds should match” and “change as little as possible”—and rank them strictly so the first can never be outvoted. On a long word with both kinds of sound, the winning output must change whichever kind is in the minority ([Claim C-001](#claim-c-001)). For any fixed memory budget, some word is too long to count. Switch from strict ranking to numerical **weights** (**Harmonic Grammar**, where each rule break adds a point penalty and the pronunciation with the lowest total wins), using whole numbers or exact fractions, and restrict each rule to a small local window, and [fixed memory is always enough](#claim-c-002).
 
-These are statements about grammars. They do not say that a brain runs these machines. The one about majorities has long been known, and only our own write-up of it is a draft. Each claim’s page says how far its proof has been checked.
+These are mathematical theorems about formal grammars; they do not claim that human brains literally run finite-state machines. The majority-counting result for strict rankings has long been known (proved by Robert Frank and Giorgio Satta in 1998), and only our own write-up of it is marked “draft” (meaning not yet checked by a fresh AI reader; none of the proofs on this site has been refereed by a person). Each numbered **Claim** page states the theorem and how far its proof has been checked.
 """
 
 [[note]]
 id = "deleuze"
-hook = "Strata, Saussure, chromatic linguistics, and why Deleuze and Guattari would still object to half of this site."
-title = "What Deleuze and Guattari have to do with it"
+hook = "Strata, Saussure, chromatic linguistics, and where this formal programme departs from Deleuze and Guattari."
+title = "Deleuze, Guattari, and phonological strata"
 kind = "reading"
 body = """
-The guide’s opening page sketches the short version through [Tsua’s vanished nasal click](#choice-tsua): history creates a tonal split, and [economy](#note-economy) keeps only the compressed residue. Here is the closer look at the three philosophical ideas behind that reading, and where the fit breaks down.
+How do sound categories enter a language’s sound system (**phonology**) if they are not hardcoded in a universal menu? One concrete case is [Tsua’s vanished nasal click](#choice-tsua): in Tsua (a click language of Botswana), a consonant contrast disappeared in history while leaving behind a permanent split in vowel pitch (tone), and [economy](#note-economy) (Minimum Description Length, measured in yes-or-no answers called **bits**) keeps only the compressed residue that pays for itself. Here is a closer look at the three philosophical ideas from French philosopher Gilles Deleuze (in his 1968 book *Difference and Repetition*) and his collaboration with Félix Guattari (in their 1980 book *A Thousand Plateaus*) that illuminate that picture—and where our formal programme diverges from theirs.
 
-**1. Difference before static opposition (*Difference and Repetition*).** As commentator Andrade (2021) traces, Deleuze credits Saussure with seeing that language works through relational difference rather than standalone essences—and even treats early phonological differential elements sympathetically—before attacking the slide from live, generative difference into static negative opposition. Later formal phonology hardened that slide into a fixed universal table of `+`/`−` switches. In phonology, static oppositions look less like starting axioms than like the cooled-down residue of phonetic and historical processes once a contrast detaches from its physical trigger.
+**1. Active difference before static opposition** (*Difference and Repetition*, 1968). Early in the twentieth century, Swiss linguist Ferdinand de Saussure founded structural linguistics by arguing that sounds and words have no standalone essence: they have identity only through their relational differences from one another inside a language. As scholar Andrade’s 2021 study (linked below) traces—arguing that Deleuze oversimplifies Saussure’s own account of difference—Deleuze praises Saussure for discovering relational difference in language, and treats early phonological distinctions sympathetically, before criticizing how structuralism turned live, generative difference into static negative opposition. Later formal phonology hardened that move into a fixed universal table of on/off (`+`/`−`) switches. In actual sound systems, those static oppositions look less like timeless starting axioms than like the cooled-down residue of physical speech forces and historical shifts once a contrast outlives its original cause.
 
-**2. Double articulation and strata (*A Thousand Plateaus*, ch. 3).** Deleuze and Guattari borrow *strata* from geology for what they call double articulation: sorting unstable material into layers (sedimentation) and locking those layers into repeatable code (folding). Phonological features, marks, and tiers act like strata in that limited sense—settled deposits that persist because they organize a lexicon cheaply. Where the analogy bends matters too: in *The Geology of Morals*, stratification is also capture and rigidification, not benign information compression.
+**2. Double articulation and strata** (*A Thousand Plateaus*, ch. 3, “The Geology of Morals”). Deleuze and Guattari borrow *strata* from geology to describe what they call **double articulation**: first sorting fluid material into distinct layers (sedimentation), and then locking those layers into repeatable code (folding). Sound properties (features), dictionary tags (marks), and parallel sound layers (tiers) behave like strata in that limited sense—settled historical deposits that persist because they organize a language’s vocabulary cheaply. Where the analogy bends matters just as much: in “The Geology of Morals”, stratification is also capture and rigidification of fluid material, not merely tidy data compression.
 
-**3. Chromatic variation vs. discrete machines (*A Thousand Plateaus*, ch. 4).** In *Postulates of Linguistics*, Deleuze and Guattari reject tree-like grammars anchored in hardcoded universal constants and call for a **chromatic linguistics** of continuous variation—drawn from prosody, dialect continua, and pragmatic shifts rather than a single standard constant. The transducers on this site are already discrete and symbolic, so they are not literal chromatic linguistics. What [claim C-010](#claim-c-010) adds is a sharp structural echo inside symbolic optimization: even when you replace strict rankings with continuously varying trade-off weights, fixed memory forces any single finite-state grammar’s weights onto discrete rational ratios over unbounded word lengths. (Since rational numbers are dense in the reals, weights can still be arbitrarily fine on finite words; the wall bites asymptotically.)
+**3. Chromatic variation vs. discrete machines** (*A Thousand Plateaus*, ch. 4, “Postulates of Linguistics”). In this chapter, Deleuze and Guattari confront Noam Chomsky’s programme of building each language’s formal grammar from fixed universal constants—a paradigm that worked well enough as a scientific engine that they had to engage with it seriously across an entire chapter. Instead of tree-like models (branching hierarchies anchored in fixed universal constants at a single root), they call for a **chromatic linguistics** of continuous variation, attending to speech melody and rhythm, gradual regional dialects with no sharp borders, and shifts in how speech is used in context rather than one standard norm. The fixed-memory input-to-output machines (transducers) on this site are already discrete and symbolic, so they are not literal chromatic linguistics. What [Claim C-010](#claim-c-010) adds is a sharp mathematical echo inside symbolic grammars: even when you replace strict rankings (where higher rules cannot be outvoted) with numerical trade-off weights (where rule penalties add up), requiring fixed memory across arbitrarily long words forces any single grammar’s weights onto discrete fractions (rational ratios). Because fractions can get arbitrarily close to any real number, weights can still mimic any continuous trade-off on words up to a given length; the finite-memory wall bites only when word lengths grow without bound.
 
-**Where they would push back.** *A Thousand Plateaus* attacks Chomsky’s formal linguistics—constants, trees, and formal rule-systems alike—while this site scores grammars with an information-theoretic descendant of Chomsky’s own 1950s simplicity metric ([Chomsky is still right](#note-chomsky)). Nor does their word “machinic” (an assemblage that produces effects) mean a finite-state automaton. This is an interpretive lens on the measurements, not a theorem, and much of our reading of *A Thousand Plateaus* and *Difference and Repetition* rests on secondary commentary rather than line-by-line exegesis of the primary texts.
+**Where the reading diverges.** *A Thousand Plateaus* rejects Chomsky’s formal linguistics—constants, trees, and formal rule-systems alike—whereas this site evaluates grammars using an information-theoretic descendant of Chomsky’s own 1950s simplicity metric ([Where Chomsky is still right](#note-chomsky)). Nor does Deleuze and Guattari’s term “machinic”—a network of interacting forces that produces real-world effects—mean a finite-memory computer. This philosophical reading is an interpretive lens on our measurements, not a mathematical theorem, and much of our engagement with *A Thousand Plateaus* and *Difference and Repetition* rests on secondary commentary rather than line-by-line exegesis of the primary texts.
 """
 [[note.links]]
 title = "From Structure to Machine: Deleuze and Guattari's Philosophy of Linguistics"
@@ -148,14 +150,14 @@ url = "https://doi.org/10.31977/grirfi.v21i2.2397"
 
 # One plain sentence for each claim card.
 [plain]
-C-001 = "Two everyday rules, strictly ranked, can demand counting that no fixed memory can do."
-C-002 = "Give the same rules rational weights, let each see only a small window, and a fixed memory is enough."
-C-003 = "Weights are not a cure-all: one rule with a three-state memory of its own brings the problem back."
-C-004 = "Even when a fixed memory is enough, it may have to be enormous."
-C-005 = "The result for weights also holds for words drawn as layers with links, if rules carry only so much along."
-C-006 = "The ranked Tsonga grammar runs on 915 memory states, for words of any length."
-C-007 = "The ranked Bemba grammar runs on 150 memory states, for well-formed inputs of any length."
-C-008 = "Strict rankings are the ways of adding up costs that ignore how large the costs are."
-C-009 = "Deciding whether one extra ban can fix a broken ranking is as hard as the hardest puzzles whose answers are easy to check."
-C-010 = "Among all ways of adding up costs, weights that are whole numbers or fractions are exactly the safe ones."
-C-011 = "A simple machine can pick out the winners exactly when another can track the lowest cost without ambiguity."
+C-001 = "Two simple sound rules, ranked strictly, can demand endless counting that no fixed memory can do."
+C-002 = "With whole-number or fractional weights instead of strict rankings, rules that check only a small window always run on fixed memory."
+C-003 = "Weighted rules are not automatically fixed-memory: even one rule that looks beyond a fixed window using a three-state memory of its own can demand endless counting."
+C-004 = "Even when a weighted grammar runs on fixed memory, its smallest machine can grow exponentially huge as the banned pattern gets longer."
+C-005 = "Whole-number or fractional weights keep rules fixed-memory on multi-layer word graphs too, provided splicing two candidate halves changes rule breaks by at most a fixed bound."
+C-006 = "Our strictly ranked Tsonga pitch (tone) grammar runs on 915 memory states, for words of any length."
+C-007 = "Our strictly ranked Copperbelt Bemba pitch (tone) grammar runs on 150 memory states, for any valid multi-layer tone input of any length."
+C-008 = "Strict rankings are the only additive scoring rules (where rule breaks add up across word pieces) for which multiplying any single rule’s counts by a positive number never changes which pronunciation wins."
+C-009 = "When no ranking of sound rules fits a word list, deciding whether banning one new class of sounds repairs the grammar is as hard as classic NP-complete search puzzles."
+C-010 = "Among all ways of adding up rule breaks across a word, whole-number or fractional weights are the exact ones that guarantee fixed memory for every local-window grammar."
+C-011 = "A fixed-memory machine can pick out a grammar’s winning pronunciations exactly when another fixed-memory machine can compute each word’s lowest cost along at most one accepting path per input."
