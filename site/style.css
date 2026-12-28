@@ -158,6 +158,9 @@ th, td { text-align: left; vertical-align: top; }
 .hero .thesis { font: 20.5px/1.54 var(--words); max-width: 62ch; margin: 16px 0 0; color: var(--ink); }
 .hero .stakes { font: 17.5px/1.56 var(--words); max-width: 64ch; margin: 12px 0 0; color: var(--soft); }
 .hero .stakes strong, .hero .stakes b { color: var(--ink); font-weight: 600; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 4px; }
+.hero-actions .cta { background: var(--accent); color: light-dark(#fcfbf8, #1b1916); border-color: var(--accent); font-weight: 600; }
+.hero-actions .cta:hover { filter: brightness(1.08); background: var(--accent); }
 .explananda { list-style: none; padding: 0; margin: 22px 0 0; max-width: 68ch; border-top: 1px solid var(--line); }
 .explananda li { display: grid; grid-template-columns: 14px 1fr auto; align-items: baseline; gap: 6px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font: 17px/1.55 var(--words); color: var(--ink); }
 .explananda li::before { content: "•"; color: var(--accent); font: 700 18px/1 var(--ui); }
