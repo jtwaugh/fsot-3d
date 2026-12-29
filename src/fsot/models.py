@@ -1,5 +1,6 @@
 """Constraint models of the languages in evidence/ (SPEC 7). Data stays out of this file."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import cache
 
@@ -425,11 +426,29 @@ _KINYARWANDA = (
 )  # fmt: skip
 
 
+class _Models(Mapping):
+    """{evidence folder: {analysis name: Analysis}}. A language's grammars are built when first asked for."""
+
+    def __init__(self, builders):
+        self._builders, self._built = builders, {}
+
+    def __getitem__(self, folder):
+        if folder not in self._built:
+            self._built[folder] = self._builders[folder]()
+        return self._built[folder]
+
+    def __iter__(self):
+        return iter(self._builders)
+
+    def __len__(self):
+        return len(self._builders)
+
+
 @cache
 def models():
-    """{evidence folder: {analysis name: Analysis}}"""
-    return {
-        "western-bade": {
+    """The listed analyses, shared by everything in the process: do not change them."""
+    return _Models({
+        "western-bade": lambda: {
             "any-link": Analysis(
                 "H on a voiced onset and L on a voiceless one are always marked. A simplified "
                 "relative of Lee's (2009) analysis, not a copy of it",
@@ -441,7 +460,7 @@ def models():
                 "The same, but only tones that changed count", _bade(derived_only=True), _BADE
             ),
         },
-        "itunyoso-triqui": {
+        "itunyoso-triqui": lambda: {
             "foot": Analysis(
                 "Tone 1 spreads as far as it can, 4 only within the final foot, and 3 fills the rest. "
                 "Built here from DiCanio's description, not a published ranking",
@@ -449,7 +468,7 @@ def models():
                 _TRIQUI,
             )
         },
-        "tsonga": {
+        "tsonga": lambda: {
             "depressor": Analysis(
                 "H spreads right to the second-to-last syllable unless it would run through a depressor onset. "
                 "A simplified relative of Lee's (2009) analysis, not a copy of it",
@@ -457,7 +476,7 @@ def models():
                 _TSONGA,
             )
         },
-        "fuzhou-min": {
+        "fuzhou-min": lambda: {
             "one-step": Analysis(
                 "Inside a word, a syllable with a loose tone moves its vowel one step towards the tight end. "
                 "The steps are Jiang-King's (1996) tight and loose pairs; the constraints are ours, not hers",
@@ -465,7 +484,7 @@ def models():
                 _FUZHOU,
             )
         },
-        "copperbelt-bemba": {
+        "copperbelt-bemba": lambda: {
             "bounded": Analysis(
                 "H spreads as far right as it can. Unless it is the last H of a word that ends its phrase, "
                 "it stops at the first mora of the syllable after the next mora. An initial vowel loses its H to "
@@ -478,7 +497,7 @@ def models():
                 | frozenset("KB15-20b KB15-29b KB15-29c".split()),
             )
         },
-        "paraguayan-guarani": {
+        "paraguayan-guarani": lambda: {
             "any-target": Analysis(
                 "Any oral syllable before a trigger counts, stressed or not. Fails where a stressed oral "
                 "syllable stops the spread part of the way. Built here, not a published ranking",
@@ -493,7 +512,7 @@ def models():
                 _GUARANI,
             ),
         },
-        "tlingit": {
+        "tlingit": lambda: {
             "clash": Analysis(
                 "A suffix is not H after an H. It gives way to an ordinary stem, but a relational noun or the "
                 "pronoun á gives way to it. Built here from Crippen's forms, not a published ranking",
@@ -502,7 +521,7 @@ def models():
                 frozenset({"51a"}),  # tú- keeps its H here and loses it in 5a.
             )
         },
-        "tlingit-dictionary": {
+        "tlingit-dictionary": lambda: {
             "clash": Analysis(
                 "The same, but a suffix that ends in a consonant keeps its H even after an ordinary stem. "
                 "Built here from the dictionary's paradigms, not a published ranking",
@@ -512,7 +531,7 @@ def models():
                 frozenset({"tú-g̱áa", "tú-dé", "tú-náx̱", "áa-náx̱"}),
             )
         },
-        "kinyarwanda": {
+        "kinyarwanda": lambda: {
             "owned": Analysis(
                 "Each H is linked to the morpheme it belongs to, and constraints are stated on those links. "
                 "Built here to fit these forms, not a published ranking",
@@ -522,4 +541,4 @@ def models():
                 frozenset({"15s-3", "15l-3", "19Hs-3", "19Hl-3"}),
             )
         },
-    }
+    })

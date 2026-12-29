@@ -40,20 +40,41 @@ def _erc(a, b):
 
 
 def undominated(profiles):
-    """The profiles that are optimal under at least one ranking."""
-    profiles = set(profiles)
-    pareto = [p for p in profiles if not any(q != p and all(x <= y for x, y in zip(q, p)) for q in profiles)]
-    return {p for p in pareto if _rankable([_erc(p, q) for q in pareto if q != p])}
+    """The profiles that are optimal under at least one ranking.
+
+    Recursive constraint demotion, on many profiles at once. Rank every constraint on which no rival beats p, drop
+    the rivals that this rules out, and repeat. Profiles with the same such constraints keep the same rivals."""
+    out, todo = set(), [(list(set(profiles)),) * 2]
+    while todo:
+        rivals, asked = todo.pop()
+        if len(rivals) < 2:
+            out.update(asked)
+            continue
+        lowest = dict.fromkeys(rivals, 0)  # as a bitmask: the constraints on which this rival has the fewest
+        for k, column in enumerate(zip(*rivals)):
+            low, bit = min(column), 1 << k
+            for q, x in zip(rivals, column):
+                if x == low:
+                    lowest[q] |= bit
+        groups = {}
+        for p in asked:
+            groups.setdefault(lowest[p], []).append(p)
+        for top, group in groups.items():
+            left = [q for q in rivals if lowest[q] & top == top]
+            if len(left) < len(rivals):  # otherwise no constraint tells group from what is left, and it loses
+                todo.append((left, group))
+    return out
 
 
-def _merge(cell, new):
-    """Union two {profile: outputs} cells and prune. Returns (cell, changed)."""
-    out = {p: set(s) for p, s in cell.items()}
-    for p, s in new.items():
-        out.setdefault(p, set()).update(s)
-    keep = undominated(out)
-    out = {p: s for p, s in out.items() if p in keep}
-    return out, out != cell
+def _extend(cell, new, cost, o):
+    """Add to a cell every candidate of another one, with one more arc. Nothing is pruned."""
+    for p, outs in new.items():
+        cell.setdefault(add(p, cost), set()).update([s + o for s in outs] if o else outs)
+
+
+def _prune(cell):
+    keep = undominated(cell)
+    return {p: s for p, s in cell.items() if p in keep}
 
 
 def _contender_closure(g, cells):
@@ -61,9 +82,11 @@ def _contender_closure(g, cells):
     while todo:
         q = todo.pop()
         for to, o, cost in g.arcs[q].get("", ()):
-            new = {add(p, cost): {s + o for s in outs} for p, outs in cells[q].items()}
-            cells[to], changed = _merge(cells.get(to, {}), new)
-            if changed:
+            old = cells.get(to, {})
+            new = {p: set(outs) for p, outs in old.items()}
+            _extend(new, cells[q], cost, o)
+            cells[to] = _prune(new)
+            if cells[to] != old:
                 todo.add(to)
     return cells
 
@@ -75,13 +98,14 @@ def contenders(g: Grammar, word):
         nxt = {}
         for q, cell in cells.items():
             for to, o, cost in g.arcs[q].get(a, ()):
-                new = {add(p, cost): {s + o for s in outs} for p, outs in cell.items()}
-                nxt[to], _ = _merge(nxt.get(to, {}), new)
-        cells = _contender_closure(g, nxt)
+                _extend(nxt.setdefault(to, {}), cell, cost, o)
+        # Pruning once all arcs are in gives the same cells as pruning after each: what loses to some
+        # of the candidates under every ranking loses to all of them.
+        cells = _contender_closure(g, {q: _prune(cell) for q, cell in nxt.items()})
     total = {}
     for cell in cells.values():
-        total, _ = _merge(total, cell)
-    return total
+        _extend(total, cell, (0,) * len(g.names), "")
+    return _prune(total)
 
 
 # --- one ranking or one weighting -----------------------------------------

@@ -2,6 +2,7 @@
 
 from collections import deque
 from dataclasses import dataclass, field
+from operator import add
 
 
 @dataclass(frozen=True)
@@ -99,14 +100,17 @@ class Grammar:
 
         # arcs[state][input symbol or ""] = [(next, output, profile)]
         self.arcs = [{} for _ in self.step]
+        by_output = {}  # only the pairs whose output a state allows are looked at; k keeps their order
+        for k, ((i, o), faith) in enumerate(self.pairs.items()):
+            by_output.setdefault(o, []).append((k, i, o, tuple(faith.get(n, 0) for n in self.names)))
+        sums = {}
         for q, row in enumerate(self.step):
-            for (i, o), faith in self.pairs.items():
-                if row[o] is None:
-                    continue
+            for _, i, o, faith in sorted(x for o, xs in by_output.items() if row[o] is not None for x in xs):
                 to, mark = row[o]
-                cost = tuple(m + faith.get(n, 0) for m, n in zip(mark, self.names))
-                if min(cost, default=0) < 0:
-                    raise ValueError("violations must be non-negative")
+                if (cost := sums.get((mark, faith))) is None:
+                    cost = sums[mark, faith] = tuple(map(add, mark, faith))
+                    if min(cost, default=0) < 0:
+                        raise ValueError("violations must be non-negative")
                 self.arcs[q].setdefault(i, []).append((to, o, cost))
         self._reject_free_epenthesis(zero)
 

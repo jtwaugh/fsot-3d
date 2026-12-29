@@ -35,6 +35,8 @@ The Python engine stays the reference. `tests/test_native.py` compares the two, 
 python3 tools/test.py
 ```
 
+Add a word to run only the tests with it in their name, as in `python3 tools/test.py Bemba`.
+
 ```bash
 python3 tools/evidence.py
 ```
@@ -69,6 +71,8 @@ The site at [fsot.jtwaugh.com](https://fsot.jtwaugh.com) is the same page as sep
 python3 tools/dashboard.py --site
 ```
 
+If only the HTML, CSS or JavaScript in `dashboard/` changed, `--look` in place of `--site` skips the computing.
+
 `tools/push_public.sh` pushes `main` to the public repository, and Vercel deploys `site/` from there. Use it instead of `git push`: it leaves out an old Finnish word list, which has no licence and is no longer used.
 
 Each word has its tableaux, its layers drawn flat and in 3D, and how many layers the data force: the fewest that tell it apart from every form of its language with a different output. That is a lower bound for the forms as coded. `tools/tiers.py` works it out.
@@ -77,17 +81,6 @@ The guide's essays are in `dashboard/notes.toml`. The comparisons between gramma
 
 ## Where things are
 
-| Path | Contents |
-|---|---|
-| `STATUS.md` | What is known, what is open, what to do next |
-| `SPEC.md` | What the engine computes, graph fragments, the evidence format, and candidate languages |
-| `evidence/` | Published forms, one folder per language |
-| `claims/` | One folder per claim, with a `card.toml` |
-| `lit/novelty.md` | Each claim against the closest published result |
-| `dashboard/` | The page that `tools/dashboard.py` fills with data, and the text of its guide and choices |
-| `site/` | The built page that is deployed; do not edit it by hand |
-| `src/fsot/` | The engine, `fragments.py` and the language models in `models.py` |
-| `rust/` | The Rust port of the engine, called through `src/fsot/native.py` |
-| `checker/` | Brute force over strings and graphs, sharing no code with the engine |
+`MAP.md` lists every part of the repository, and what to edit for each kind of change.
 
 MIT licence, copyright James Waugh. The Finnish word list in `lit/economy/kotus/` is from Kotus, under the GNU LGPL.

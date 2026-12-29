@@ -1,6 +1,6 @@
 # Working on fsot
 
-Read `STATUS.md` first, then `SPEC.md` if you will touch the engine.
+Read `STATUS.md` first, then `SPEC.md` if you will touch the engine. `MAP.md` says where everything is and what to edit for each kind of change: look there before searching. Update it when you add a file.
 
 ## Rules
 
