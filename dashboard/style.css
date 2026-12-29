@@ -115,10 +115,6 @@ header > .ipa { font-size: 22px; margin: 4px 0 0; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px 28px; margin: 22px 0 0; padding: 14px 0; border-block: 1px solid var(--line); }
 .fields dt { font-size: 14px; color: var(--soft); }
 .fields dd { margin: 2px 0 0; overflow-wrap: anywhere; }
-.tabs { display: flex; flex-wrap: wrap; margin-top: 18px; border-bottom: 1px solid var(--line); }
-.tabs a { padding: 11px 16px; min-height: 44px; color: var(--ink); text-decoration: none; font-weight: 500; border-bottom: 3px solid transparent; margin-bottom: -1px; }
-.tabs a:hover { background: var(--tint); }
-.tabs a[aria-current] { border-bottom-color: var(--accent); color: var(--accent); }
 .finding { font: 18px/1.55 var(--words); }
 [hidden] { display: none !important; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -197,6 +193,17 @@ th, td { text-align: left; vertical-align: top; }
 .pairs dt { font-weight: 600; }
 .pairs dd { margin: 3px 0 0; color: var(--soft); overflow-wrap: anywhere; }
 .stage > ol { max-width: 65ch; }
+.record .misses { list-style: none; padding: 0; margin: 0 0 34px; max-width: none; }
+.record .misses > li { max-width: none; margin: 0; padding: 16px 0; border-bottom: 1px solid var(--line); font: inherit; }
+.versus { table-layout: fixed; }
+.record .versus th, .record .versus td { min-width: 0; overflow-wrap: break-word; }
+.versus th:first-child { width: 22%; }
+.misses h4 { margin: 0 0 8px; font: 600 16px/1.4 var(--ui); }
+.misses p { margin: 8px 0 0; max-width: 72ch; }
+.record .lineup th, .record .lineup td { border: 0; padding: 2px 5px; min-width: 0; font: 16px/1.5 var(--ui); }
+.record .lineup th { padding: 2px 14px 2px 0; color: var(--soft); white-space: nowrap; }
+.lineup td { text-align: center; }
+.lineup .off { background: var(--tint); color: var(--bad); font-weight: 700; }
 .stage > .formula { margin-left: 28px; }
 
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 20px 0; }

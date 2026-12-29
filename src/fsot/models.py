@@ -457,7 +457,7 @@ def models():
                 frozenset({"26d"}),
             ),
             "derived-link": Analysis(
-                "The same, but only tones that changed count", _bade(derived_only=True), _BADE
+                "The same as any-link, but only tones that changed count", _bade(derived_only=True), _BADE
             ),
         },
         "itunyoso-triqui": lambda: {
@@ -506,7 +506,7 @@ def models():
                 frozenset({"CS23-26a", "E20-44d"}),
             ),
             "unstressed-target": Analysis(
-                "The same, but only unstressed oral syllables count. Built here from Cabrera Sanchez's and "
+                "The same as any-target, but only unstressed oral syllables count. Built here from Cabrera Sanchez's and "
                 "Estigarribia's descriptions, not a published ranking",
                 _guarani(unstressed_only=True),
                 _GUARANI,
@@ -523,7 +523,7 @@ def models():
         },
         "tlingit-dictionary": lambda: {
             "clash": Analysis(
-                "The same, but a suffix that ends in a consonant keeps its H even after an ordinary stem. "
+                "The same as the grammar for the other Tlingit list, but a suffix that ends in a consonant keeps its H even after an ordinary stem. "
                 "Built here from the dictionary's paradigms, not a published ranking",
                 _tlingit(),
                 _TLINGIT,

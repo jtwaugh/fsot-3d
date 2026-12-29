@@ -67,11 +67,14 @@ ABOUT = {
         "nonfinal": "No H spread onto the last mora of a word that does not end its phrase.",
         "spread": "An H on every mora. One violation per toneless mora.",
     },
+    "paraguayan-guarani/unstressed-target": {
+        "spread_from_vowel": "No unstressed oral syllable before a nasal vowel in the same word or suffix.",
+        "spread_from_onset": "No unstressed oral syllable before a nasal consonant in the same word or suffix.",
+    },
     "paraguayan-guarani": {
         "keep_stressed": "A syllable with lexical stress stays nasal or oral, as in the input.",
-        "spread_from_vowel": "No oral syllable (in unstressed-target, no unstressed one) before a nasal "
-        "vowel in the same word or suffix.",
-        "spread_from_onset": "The same before a nasal consonant.",
+        "spread_from_vowel": "No oral syllable before a nasal vowel in the same word or suffix.",
+        "spread_from_onset": "No oral syllable before a nasal consonant in the same word or suffix.",
         "ident": "No syllable changes between oral and nasal.",
     },
     "tlingit": {

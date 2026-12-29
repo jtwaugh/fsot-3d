@@ -192,6 +192,9 @@ for (const g of DATA.grammars) {
   grammars.push(g);
   rules.push(...g.rules);
 }
+// Real languages first, the worst fit first, with rivals side by side.
+const missRate = (g) => (g.run ? g.run.misses.length / g.judged.length : -1), worst = (g) => Math.max(...grammars.filter((o) => (g.lang ? o.lang === g.lang : o === g)).map(missRate));
+grammars.splice(0, grammars.length, ...grammars.map((g) => [worst(g), missRate(g), g]).sort((a, b) => b[0] - a[0] || (a[2].lang === b[2].lang ? b[1] - a[1] : 0)).map((x) => x[2]));
 const claims = Object.entries(DATA.claims).map(([id, c]) => ({ id, slug: slug("claim", id.toLowerCase()), ...c }));
 const choices = DATA.choices.map((c) => ({ ...c, slug: slug("choice", c.id) }));
 const notes = DATA.notes.map((n) => ({ ...n, slug: slug("note", n.id) }));
@@ -530,15 +533,13 @@ const tongues = (langs) => new Set(langs.map((l) => l.name.split(",")[0].replace
 
 // ---- records
 
-// A record: heading, status, a grid of fields, and tabs that each have an address.
-function record({ name, ipa, lead, badges = [], fields = [], tabs, address, tab, body }) {
-  const open = tabs && (tabs.find((t) => t.id === tab) || tabs[0]);
+// A record: heading, status, a grid of fields, and a body.
+function record({ name, ipa, lead, badges = [], fields = [], body }) {
   return [
     h("header", {}, badges.length ? h("p", { class: "badges" }, badges.map(badge)) : null,
       h("h1", { tabindex: "-1" }, name), ipa ? h("p", { class: "ipa" }, ipa) : null, lead ? h("p", { class: "lead" }, lead) : null),
     fields.length ? h("dl", { class: "fields" }, fields.filter(Boolean).map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))) : null,
-    tabs ? h("nav", { class: "tabs", "aria-label": "Parts of this record" }, tabs.map((t) => h("a", { href: `#${address}--${t.id}`, "aria-current": t === open && "page" }, t.name))) : null,
-    h("div", { class: "body" }, open ? open.body() : body),
+    h("div", { class: "body" }, body),
   ];
 }
 const prose = (text) => text.trim().split(/\n\n+/).map((p) => h("p", {}, markdown(p)));
@@ -572,31 +573,70 @@ function wordRecord(f, open, extra) {
 
 function fitText(g) { return `${g.judged.length - g.run.misses.length} of ${g.judged.length} right`; }
 const memoryClaims = (g) => claims.filter((c) => c.id === g.claim || (g.language === "tsonga" && c.id === "C-006"));
-function grammarRecord(g, tab) {
-  const claim = memoryClaims(g);
-  const list = [h("p", {}, "Most important first. A lower rule matters only when every rule above it is tied.", g.run ? " A rule rules a candidate out when it is the highest rule on which that candidate does worse than the winner. It settles a word when that candidate is the runner-up." : ""),
-    h("div", { class: "scroll" }, h("table", { class: "ranking" }, h("thead", {}, h("tr", {}, ["", "Rule", ...(g.run ? ["Words where it rules a candidate out", "Words it settles"] : [])].map((t) => h("th", { scope: "col" }, t)))),
-      h("tbody", {}, g.rules.map((r) => h("tr", {}, h("td", { class: "n" }, r.rank), h("th", { scope: "row" }, go(r.slug, ruleName(r.name)), h("small", {}, r.about)), g.run ? [h("td", { class: "n" }, r.excludes.length), h("td", { class: "n" }, r.decides.length)] : null))))),
-    g.forbidden && g.forbidden.length ? h("p", {}, "Outputs may not contain: ", h("code", {}, g.forbidden.join("  "))) : null];
-  const wordsTab = () => {
-    const wrong = new Set(g.run.misses);
-    return [h("p", {}, "How often each winner breaks each rule. ", g.run.conflict.length ? `No order of these rules gets ${cap(g.run.conflict)} right${g.run.conflict.length > 1 ? " together" : ""}.` : "Some order of these rules gets every word right."),
-      h("div", { class: "scroll" }, h("table", { class: "tableau" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Word"), g.rules.map((r) => h("th", { scope: "col" }, go(r.slug, ruleName(r.name)))))),
-        h("tbody", {}, [...g.judged].sort((a, b) => wrong.has(b.id) - wrong.has(a.id)).map((f) => h("tr", {}, h("th", { scope: "row" }, go(`${f.slug}--verdict--${slug(g.analysis)}`, f.gloss), wrong.has(f.id) ? h("small", {}, "✕ Wrong winner") : null),
-          f.tableaux[g.analysis][0].profile.map((n) => h("td", { class: n ? "" : "zero" }, n)))))))];
-  };
+// Label patterns lined up slot by slot, the source's first. Slots where a later row departs from it are marked.
+const lineup = (rows) => h("div", { class: "scroll" }, h("table", { class: "lineup" }, h("tbody", {}, rows.map(([name, labels]) =>
+  h("tr", {}, h("th", { scope: "row" }, name), labels.map((v, i) => h("td", { class: v === rows[0][1][i] ? "" : "off" }, v || "·")))))));
+const picked = (g, f) => surfaceLabels(g.lang, f.tableaux[g.analysis][0].outputs[0]);
+const verdictLink = (g, f) => go(`${f.slug}--verdict--${slug(g.analysis)}`, title(f.gloss));
+function missesPart(g) {
+  const wrong = g.judged.filter((f) => g.run.misses.includes(f.id)), clash = g.run.conflict.map((id) => wordOf(g.lang.id, id));
+  if (!wrong.length) return h("p", {}, `None. All ${g.judged.length} come out as the source prints them.`);
+  const [reachable, never] = [true, false].map((want) => wrong.filter((f) => f.tableaux[g.analysis].some((r) => r.attested) === want));
+  const show = (list, why) => h("ul", { class: "misses" }, list.map((f) => h("li", {}, h("h4", {}, verdictLink(g, f)),
+    lineup([["Source", f.target], ["Ours", picked(g, f)]]), h("div", {}, why ? h("p", {}, why(f)) : null, f.note ? h("p", { class: "muted" }, "Our note. ", f.note) : null))));
+  const weighed = choices.filter((c) => c.words.some((w) => wrong.some((f) => w === `${g.lang.id}/${f.id}`)));
+  return [
+    weighed.map((c) => h("p", {}, "Ways to fix these are weighed up in ", go(c.slug, c.title), ".")),
+    never.length ? [h("h3", {}, "No order of these rules gives the source’s form"), h("p", {}, "The fault is in the rules themselves, not in their order."), show(never)] : null,
+    reachable.length ? [h("h3", {}, "Another order would give the source’s form"),
+      h("p", {}, clash.length > 1 ? ["Reordering cannot fix everything, though. No order gets ", clash.flatMap((f, i) => [i ? (i === clash.length - 1 ? " and " : ", ") : "", verdictLink(g, f)]), " right together."] : clash.length ? "Each of these could be fixed alone by reordering, though no order gets every word right." : "One order gets every word right."),
+      show(reachable, (f) => failure(g, f.tableaux[g.analysis]).slice(1))] : null,
+  ];
+}
+// Two grammars for the same words, a column each: only the rules and the words on which they part.
+const rivalsOf = (g) => (g.run ? grammars.filter((o) => o.lang === g.lang && o.run && o !== g) : []);
+function rivalPart(a, b) {
+  const names = [...new Set([...a.rules, ...b.rules].map((r) => r.name))], find = (g, n) => g.rules.find((r) => r.name === n);
+  const moved = (n) => find(a, n) && find(b, n) && find(a, n).rank !== find(b, n).rank;
+  const apart = names.filter((n) => !find(a, n) || !find(b, n) || moved(n) || find(a, n).about !== find(b, n).about);
+  const cell = (g, n) => { const r = find(g, n); return r ? [go(r.slug, r.about), moved(n) ? h("small", {}, `Rank ${r.rank}`) : null] : "Not in this grammar"; };
+  const outputs = (g, f) => f.tableaux[g.analysis][0].outputs.map((o) => JSON.stringify((o.tiers[g.lang.surface] || []).map((e) => e.slice(0, 3)))).sort().join();
+  const both = a.judged.filter((f) => b.judged.includes(f)), differ = both.filter((f) => outputs(a, f) !== outputs(b, f));
+  const mark = (g, f) => [ruleName(g.analysis), g.run.misses.includes(f.id) ? " ✕" : " ✓", h("span", { class: "sr" }, g.run.misses.includes(f.id) ? " wrong" : " right")];
+  return [
+    h("p", {}, `They share ${names.length - apart.length} of ${names.length} rules${names.some(moved) ? "" : ", and rank them all in the same order"}. They differ on ${apart.length === 1 ? "this one" : `these ${apart.length}`}.`),
+    table(["", ...[a, b].map((g) => (g === a ? ruleName(g.analysis) + " (this one)" : go(g.slug, ruleName(g.analysis))))],
+      [["Fit", fitText(a), fitText(b)], ...apart.map((n) => [ruleName(n), cell(a, n), cell(b, n)])], "prose versus"),
+    differ.length ? [h("h3", {}, `The ${differ.length === 1 ? "word" : `${differ.length} words`} on which they disagree`),
+      h("ul", { class: "misses" }, differ.map((f) => h("li", {}, h("h4", {}, verdictLink(a, f)), lineup([["Source", f.target], [mark(a, f), picked(a, f)], [mark(b, f), picked(b, f)]]), f.note ? h("p", { class: "muted" }, "Our note. ", f.note) : null)))] : null,
+    h("p", { class: "muted" }, `They pick the same form for the other ${both.length - differ.length} words, so ${differ.length ? `only ${differ.length === 1 ? "this word tells" : "these words tell"} them apart` : "no word here tells them apart"}.`),
+  ];
+}
+// A grammar's page starts where it fails. Each part has an address, such as #grammar-kinyarwanda-owned--misses.
+function grammarRecord(g) {
+  const claim = memoryClaims(g), rivals = rivalsOf(g), wrong = new Set(g.run ? g.run.misses : []);
   return record({
-    name: g.title, lead: g.about, address: g.slug, tab,
+    name: g.title, lead: g.about,
     fields: [
       g.lang ? ["Language", go(slug("source", g.lang.id), g.lang.name)] : ["Language", g.origin === "thesis" ? "Not tied to a word list" : "Made up, to test a claim"],
-      g.run ? ["Fit", fitText(g)] : null,
+      g.run ? ["Fit", [fitText(g), rivals.map((o) => h("div", {}, go(`${g.slug}--rival`, `Compare with ${ruleName(o.analysis).toLowerCase()}`)))]] : null,
       ["Runs on a fixed memory?", claim.length ? claim.map((c) => h("div", {}, go(c.slug, c.plain))) : "Not shown for this grammar"],
       ["Where it came from", g.lang ? "Written by hand, mostly with these words in view. The fit is a check that the rules are consistent, not a prediction." : g.origin === "thesis" ? "James Waugh’s 2018 thesis" : "Written by hand, to test a claim"],
     ],
-    tabs: g.run ? [{ id: "rules", name: "Rules in order", body: () => list }, { id: "words", name: "Words", body: wordsTab }] : null, body: list,
+    body: [
+      g.run ? part("misses", "Words it gets wrong", missesPart(g)) : null,
+      rivals.length ? part("rival", "Beside its rival", rivals.map((o) => rivalPart(g, o))) : null,
+      part("rules", "Rules in order", h("p", {}, "Most important first. A lower rule matters only when every rule above it is tied.", g.run ? " A rule rules a candidate out when it is the highest rule on which that candidate does worse than the winner. It settles a word when that candidate is the runner-up." : ""),
+        h("div", { class: "scroll" }, h("table", { class: "ranking" }, h("thead", {}, h("tr", {}, ["", "Rule", ...(g.run ? ["Words where it rules a candidate out", "Words it settles"] : [])].map((t) => h("th", { scope: "col" }, t)))),
+          h("tbody", {}, g.rules.map((r) => h("tr", {}, h("td", { class: "n" }, r.rank), h("th", { scope: "row" }, go(r.slug, ruleName(r.name)), h("small", {}, r.about)), g.run ? [h("td", { class: "n" }, r.excludes.length), h("td", { class: "n" }, r.decides.length)] : null))))),
+        g.forbidden && g.forbidden.length ? h("p", {}, "Outputs may not contain: ", h("code", {}, g.forbidden.join("  "))) : null),
+      g.run ? part("words", "Every word it judges", h("p", {}, "How often each winner breaks each rule."),
+        h("div", { class: "scroll" }, h("table", { class: "tableau" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Word"), g.rules.map((r) => h("th", { scope: "col" }, go(r.slug, ruleName(r.name)))))),
+          h("tbody", {}, [...g.judged].sort((x, y) => wrong.has(y.id) - wrong.has(x.id)).map((f) => h("tr", {}, h("th", { scope: "row" }, verdictLink(g, f), wrong.has(f.id) ? h("small", {}, "✕ Wrong winner") : null),
+            f.tableaux[g.analysis][0].profile.map((n) => h("td", { class: n ? "" : "zero" }, n)))))))) : null,
+    ],
   });
 }
-
 function ruleRecord(c) {
   const g = c.grammar;
   return record({
@@ -969,13 +1009,13 @@ function wordsPage() {
 
 function grammarsPage() {
   const section = SECTIONS.find((x) => x.id === "grammars");
-  return overview("Grammars", "Each grammar is a list of rules in strict order. A grammar for a real language is scored by how many of its words come out right.",
+  return overview("Grammars", "Each grammar is a list of rules in strict order. A grammar for a real language is scored by how many of its words come out right, and the worst fits come first, with rivals for the same language kept together. All were written by hand with most of these words in view, so a perfect score is no surprise. The misses teach more.",
     h("p", { class: "row" }, h("a", { class: "pill", href: "#rules" }, `Compare all ${rules.length} rules`)),
     [...by(grammars, section.group)].map(([name, list]) => {
       const run = list.some((g) => g.run);
-      return [h("h2", {}, name), table(["Grammar", run ? "Fit" : null, "Rules", "Runs on a fixed memory?"].filter(Boolean), list.map((g) => {
+      return [h("h2", {}, name), table(["Grammar", run ? "Words it gets wrong" : null, "Rules", "Runs on a fixed memory?"].filter(Boolean), list.map((g) => {
         const claim = memoryClaims(g);
-        return [go(g.slug, g.title), ...(run ? [g.run ? fitText(g) : ""] : []), g.rules.length, claim.length ? claim.map((c) => h("div", {}, go(c.slug, c.plain))) : h("span", { class: "muted" }, "Not shown")];
+        return [[go(g.slug, g.title), rivalsOf(g).map((o) => h("small", {}, go(`${g.slug}--rival`, `Compare with ${ruleName(o.analysis).toLowerCase()}`)))], ...(run ? [g.run ? go(`${g.slug}--misses`, `${g.run.misses.length || "None"} of ${g.judged.length}`) : ""] : []), g.rules.length, claim.length ? claim.map((c) => h("div", {}, go(c.slug, c.plain))) : h("span", { class: "muted" }, "Not shown")];
       }))];
     }));
 }
@@ -1129,7 +1169,7 @@ function follow() {
 }
 for (const el of [pane, window]) el.addEventListener("scroll", follow, { passive: true });
 
-// Opening a record from the list keeps the focus in the list, so the arrow keys go on from there, and keeps the open tab.
+// Opening a record from the list keeps the focus in the list, so the arrow keys go on from there.
 function route() {
   remember();
   const visited = history.state && history.state.key ? history.state : null;
@@ -1138,13 +1178,12 @@ function route() {
   const place = places.get(address) || { section: SECTIONS[0], draw: null }, { section } = place, listed = Boolean(section.cols), whole = address === section.id;
   const before = current, sameSection = before.place && before.place.section === section, same = before.address === address;
   const browsing = index.contains(document.activeElement);
-  if (!visited && browsing && sameSection && !whole && !more.length && before.tab) more = [before.tab];
 
   const picks = {};
   if (whole) for (const part of more) for (const f of section.filters || []) for (const [v] of f.options) if (part === `${f.id}-${v}`) picks[f.id] = v;
   const was = browse;
   browse = visited ? { picks: whole ? picks : visited.picks || {}, text: visited.text || "" } : whole || !sameSection ? { picks, text: "" } : was;
-  current = { place, address, tab: whole ? null : more[0], key: visited ? visited.key : newKey() };
+  current = { place, address, key: visited ? visited.key : newKey() };
   if (place.draw) keepState(whole ? filtered(address, picks) : [address, ...more].join("--")); else keepState(location.hash.slice(1));
 
   document.body.dataset.list = listed ? "yes" : "no";
@@ -1169,11 +1208,8 @@ function route() {
     ])].flat(Infinity).filter(Boolean));
   }
   const name = pane.querySelector("h1"), spot = visited && spots[visited.key], step = !whole && (place.step || more[0]) && document.getElementById("at-" + (place.step || more[0]));
-  // Only a tab is carried on to the next record. A part of a page is not, so the next word opens at its top.
-  if (!pane.querySelector(".tabs")) current.tab = null;
   document.title = name.textContent;
   if ((!same || whole || step) && before.place && !(browsing && sameSection && index.offsetParent)) (step || name).focus({ preventScroll: true });
-  else if (same && current.tab) { const t = pane.querySelector(".tabs [aria-current]"); if (t) t.focus({ preventScroll: true }); }
   if (spot) {
     pane.querySelectorAll("details").forEach((d, i) => { d.open = Boolean(spot.open[i]); });
     const rows = index.querySelector(".rows");

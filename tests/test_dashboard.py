@@ -85,6 +85,22 @@ class Dashboard(unittest.TestCase):
         self.assertEqual(parts("wordRecord"), {"structure", "verdict", "why", "source"})
         self.assertLessEqual(set(re.findall(r'#word-[\w-]+?--([a-z]+)', app)), parts("wordRecord"))
         self.assertLessEqual({"assumes", "argument", "caveats", "proof"}, parts("claimRecord"))
+        self.assertEqual(parts("grammarRecord"), {"misses", "rival", "rules", "words"})
+
+    def test_rival_grammars_describe_the_rules_they_do_not_share(self):
+        """The page shows only rules whose descriptions differ, so a rule that differs must say so."""
+        pairs = 0
+        for lang in self.data["languages"]:
+            rivals = [g for g in self.data["grammars"] if g.get("language") == lang["id"]]
+            for i, a in enumerate(rivals):
+                for b in rivals[i + 1 :]:
+                    pairs += 1
+                    other = {c["name"]: c for c in b["constraints"]}
+                    for c in a["constraints"]:
+                        if c["name"] in other:
+                            same = c["about"] == other[c["name"]]["about"]
+                            self.assertEqual(c == other[c["name"]], same, (a["id"], b["id"], c["name"]))
+        self.assertEqual(pairs, 2)
 
     def test_each_word_cites_the_publication_it_was_copied_from(self):
         named = {}
