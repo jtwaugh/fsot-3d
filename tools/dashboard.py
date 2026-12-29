@@ -61,6 +61,10 @@ ABOUT = {
         "unless it is the last H of a word that ends its phrase.",
         "cross_word": "No H on the last mora of a word before a toneless first mora of the next word.",
         "double": "An input H also covers the next mora of its word.",
+        "quiet_start": "No H on the first mora of a word after a mora that is toneless in the input, unless that "
+        "mora continues an H.",
+        "late_start": "No H starting on a mora that is toneless in the input right before an input H.",
+        "initial_vowel": "No H on the initial vowel of a word, except the last word of the utterance.",
         "ocp": "No two H elements on neighbouring moras of one word.",
         "nonfinal": "No H spread onto the last mora of a word that does not end its phrase.",
         "spread": "An H on every mora. One violation per toneless mora.",
@@ -300,16 +304,31 @@ def tableaux(folder, ids):
     return {f["id"]: {n: tableau(a, f, lang["surface"]) for n, a in analyses.items()} for f in forms if f["id"] in ids}
 
 
+def publications(source):
+    """[{key, name, text, unit}]: the publications behind a word list. key is the start of the ids of its words.
+
+    Several are separated by "; " and each then ends in its key and page unit, such as (KB15, manuscript page).
+    """
+    parts = re.split(r"(?<=\)); ", source)
+    out = []
+    for text in parts:
+        tag = re.search(r"\((\w+), ([^)]*page)\)$", text)
+        if len(parts) > 1 and not tag:
+            raise ValueError(f"no key and page unit: {text}")
+        unit = "slide" if "(page = slide)" in source else "manuscript p." if tag and "manuscript" in tag[2] else "p."
+        out.append({"key": tag and tag[1], "name": re.split(r",? https:", text)[0], "text": text, "unit": unit})
+    return out
+
+
 def language(name):
     """One language, without its tableaux."""
     folder, analyses = ROOT / "evidence" / name, models().get(name, {})
     lang, forms = evidence.load(folder / "forms.toml")
     usable = [f for f in forms if "fragment" in f]
-    unit = re.search(r"\(page = ([^)]+)\)", lang["source"])
     out = {
         "id": folder.name,
         **{k: lang[k] for k in ("name", "family", "slot", "surface", "source", "read", "tiers")},
-        "pageUnit": unit[1] if unit else "page",
+        "publications": publications(lang["source"]),
         "analyses": [],
         "forms": [],
     }
@@ -342,6 +361,7 @@ def grammars():
                     "title": f"{folder.replace('-', ' ').title()}, {name}",
                     "about": a.about + ".",
                     "claim": None,
+                    "origin": "language",
                     "language": folder,
                     "analysis": name,
                     "constraints": [
@@ -356,6 +376,7 @@ def grammars():
                 "title": title,
                 "about": about,
                 "claim": claim,
+                "origin": "claim" if claim else "thesis",
                 "forbidden": g.forbidden,
                 "constraints": [{"name": n, "about": ABOUT[id_][n], **string_constraint(g, n)} for n in g.names],
             }
@@ -452,13 +473,14 @@ def collect():
     languages.sort(key=lambda l: -len(l["forms"]))
     slugs(languages)
     notes = prose("notes.toml")
-    cards = [tomllib.loads(p.read_text(encoding="utf-8")) for p in sorted(ROOT.glob("claims/*/card.toml"))]
+    paths = sorted(ROOT.glob("claims/*/card.toml"))
+    cards = [tomllib.loads(p.read_text(encoding="utf-8")) | {"proof": (p.parent / "proof.md").exists()} for p in paths]
     return {
         "grammars": machines,
         "languages": languages,
         "claims": {
             c["id"]: {
-                **{k: c[k] for k in ("title", "kind", "status", "statement", "novelty")},
+                **{k: c[k] for k in ("title", "kind", "status", "statement", "novelty", "proof")},
                 "plain": notes["plain"][c["id"]],
                 "reviews": len(c.get("reviews", [])),
                 "tests": [{k: r.get(k) for k in ("result", "tested")} for r in c.get("kill_runs", [])],

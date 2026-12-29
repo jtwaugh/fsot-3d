@@ -1,7 +1,7 @@
 # Choices between ways of stating a grammar, as shown on the dashboard.
 # status: measurement (a script produced the numbers), proposal, or killed.
 # Every number here is copied from the file named in `source`.
-# In `options`, lo and hi are the range of the cost and draw the bar. `words` are language/form.
+# In `options`, lo and hi are the range of the cost and draw the bar. With `codes`, each option has one of `costs` per code. `words` are language/form.
 
 [[choice]]
 id = "aga"
@@ -44,7 +44,7 @@ title = "Vowel harmony in 91,636 Finnish words"
 question = "Finnish words mostly avoid mixing front vowels (ä, ö, y, made toward the front of the mouth) with back ones (a, o, u, made toward the back). Does a separate vowel layer save more bits than it costs to state?"
 status = "measurement"
 unit = "bits saved"
-verdict = "Yes, by a factor of several hundred."
+verdict = "Yes. The plainest layer saves about 500 times what it costs. The best one saves the most overall, about 45 times what it costs."
 body = """
 We test how much shorter a Finnish dictionary becomes (measured in **bits**, yes-or-no answers) when we add a separate parallel vowel layer—tracking only vowels while skipping intervening consonants—on top of a baseline that predicts each letter only from the immediately preceding letter. The plainest version of the layer adds a single penalty weight for front/back clashes: it costs 67 bits to state and saves 33,529 bits across the 91,636 words. A richer version, with 64 pair-specific weights across all eight Finnish vowels on the layer, saves the most overall. On dictionary entries that follow a single word-ending pattern (and are therefore mostly single, non-compound words), leaving the two “neutral” vowels *i* and *e*—which pair freely with both front and back vowels—off the layer does better. The savings hold on held-out words the weights were not fitted to, and nearly vanish (298 to 344 bits) when vowels are randomly shuffled across words.
 
@@ -56,7 +56,7 @@ source = "lit/finnish.md"
 words = []
 [[choice.options]]
 name = "64 weights, all eight vowels"
-detail = "best net saving"
+detail = "costs 1,075 bits, saves 48,814"
 lo = 47739
 hi = 47739
 picked = "wins"
@@ -141,11 +141,12 @@ title = "Why does ‘moon’ keep its high tone in Tsua?"
 question = "In Tsua, a click language of Botswana (a separate test case outside our 11-language database), certain consonants lower a following high pitch (tone). Of 212 base words (roots) where lowering is expected, 41 resist it. Should a learner store a tone directly, attach a plain dictionary mark saying “do not lower”, or memorize a vanished sound nobody hears?"
 status = "measurement"
 unit = "bits"
+codes = ["Rules written as strings of symbols", "Rules written as tables of sound properties"]
 verdict = "Partly settled. Storing a tone and storing a plain dictionary mark tie. A hidden nasal consonant costs more."
 body = """
 In modern Tsua, ‘moon’ (`ɡǁóē`) keeps its high pitch, while ‘chest’ (`ɡǁuu`) has its pitch lowered. (Here `ǁ` is a lateral click consonant, `ɡ` means voiced/buzzing, `ó` is high pitch, `ē` is mid pitch, and unmarked `uu` is low.) Both words begin with the exact same voiced click today. Comparing Tsua with closely related click languages (Gǀui and Kua), linguist Timothy Mathes (2014, 2015) reconstructed that ‘moon’ once began with a *nasal* click (spoken with air through the nose)—which did not lower tone—whereas ‘chest’ began with a voiced click, which did. The consonant difference vanished, yet the tonal difference survived.
 
-Across the 212 base words (roots) in Mathes’s 2015 counts where lowering is expected (41 unlowered), a modern learner could store the difference in three ways: directly as a stored tone, as a plain dictionary mark saying “do not lower”, or as a hidden nasal consonant nobody hears aloud. All three pay the same bits to record the yes-or-no split across the 212 roots, so they differ only in the rule needed to accompany it. The bars show that rule’s length in **bits** (yes-or-no answers) under two hand-designed coding schemes—one writing rules as symbol strings, the other as tables of on/off sound properties (features such as buzzing or nasal). In both schemes, the hidden nasal costs the most because it requires an extra rule to erase the nasal before speaking. Storing a tone and storing a plain mark are too close to call: we wrote each rule by hand, and a small rewording could swap them.
+Across the 212 base words (roots) in Mathes’s 2015 counts where lowering is expected (41 unlowered), a modern learner could store the difference in three ways: directly as a stored tone, as a plain dictionary mark saying “do not lower”, or as a hidden nasal consonant nobody hears aloud. All three pay the same bits to record the yes-or-no split across the 212 roots, so they differ only in the rule needed to accompany it. The bars show that rule’s length in **bits** (yes-or-no answers), with one chart for each of two hand-designed coding schemes—one writing rules as symbol strings, the other as tables of on/off sound properties (features such as buzzing or nasal). In both schemes, the hidden nasal costs the most because it requires an extra rule to erase the nasal before speaking. Storing a tone and storing a plain mark are too close to call: we wrote each rule by hand, and a small rewording could swap them.
 
 So history explains where the split came from, without obliging a modern speaker to store the vanished sound.
 
@@ -156,20 +157,17 @@ words = []
 [[choice.options]]
 name = "Store a tone"
 detail = "length of the rule it needs"
-lo = 31
-hi = 75
+costs = [75, 31]
 picked = "tie"
 [[choice.options]]
 name = "Store a plain mark"
 detail = "length of the rule it needs"
-lo = 32
-hi = 95
+costs = [95, 32]
 picked = "tie"
 [[choice.options]]
 name = "Store a nasal that is not heard"
 detail = "length of the rules it needs, in its best case"
-lo = 44
-hi = 125
+costs = [125, 44]
 picked = "loses"
 [[choice.links]]
 title = "Mathes 2014, on Tsua tone"

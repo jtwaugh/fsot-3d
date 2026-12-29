@@ -49,6 +49,23 @@ class Dashboard(unittest.TestCase):
         for name, claim in data["claims"].items():
             self.assertTrue(claim["plain"], name)
 
+    def test_each_word_cites_the_publication_it_was_copied_from(self):
+        named = {}
+        for lang in self.data["languages"]:
+            keys = [p["key"] for p in lang["publications"]]
+            for p in lang["publications"]:
+                named[p["key"]] = (p["name"], p["unit"])
+            if len(keys) > 1:
+                for f in lang["forms"]:
+                    self.assertIn(f["id"].split("-")[0], keys)
+        self.assertEqual(named["KB15"], ("Kula & Bickmore 2015, Phonology", "manuscript p."))
+        self.assertTrue(named["E20"][0].startswith("Estigarribia 2020"))
+
+    def test_only_a_claim_with_a_proof_file_is_called_reviewed(self):
+        for name, claim in self.data["claims"].items():
+            if claim["status"] == "reviewed":
+                self.assertTrue(claim["proof"] and claim["reviews"], name)
+
     def test_first_candidate_is_right_exactly_when_the_checker_says_so(self):
         for lang in self.data["languages"]:
             for analysis in lang["analyses"]:

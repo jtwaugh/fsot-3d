@@ -1,8 +1,8 @@
 id = "C-007"
-title = "The strictly ranked Bemba grammar is finite-state"
+title = "The strictly ranked seven-constraint Bemba grammar is finite-state"
 kind = "theorem"
 status = "reviewed"
-statement = "The Bemba grammar `bounded` (src/fsot/models.py), with its listed ranking, pairs legal inputs with optimal outputs by a rational relation. A transducer with 150 states computes it. The same holds, with a larger transducer, for weights 200, 100, 60, 40, 20, 10, 1."
+statement = "The seven-constraint Bemba grammar `_bemba()` (src/fsot/models.py), with the ranking `_BEMBA`, pairs legal inputs with optimal outputs by a rational relation. A transducer with 150 states computes it. The same holds, with a larger transducer, for weights 200, 100, 60, 40, 20, 10, 1."
 hypotheses = [
   { text = "legal inputs only", used_in = "the grammar is multiplied by an automaton that reads only legal inputs; on all strings the certificate fails at every cap tried" },
   { text = "no epenthesis or deletion", used_in = "a candidate is one path that reads and writes one symbol per arc, as in C-006" },
@@ -22,4 +22,4 @@ unvaried = ["other rankings and weights of the same constraints", "whether the m
 reviews = [
   { date = 2026-12-23, by = "fresh agent given proof.md, C-006's proof.md and SPEC.md until its verdict", result = "correct with fixes, all to wording and now applied: the empty string, an unlisted fact, the section on why the unrestricted check fails. The reader's own certificate gave the same counts at caps 1, 2, 3 and 5 and for the weights. Its own scorer and exact costs agreed with cap 2 on all 18,282 legal inputs of 1 to 4 slots and 128,102 random ones of up to 40. It used the compiled grammar and did not test the weights by brute force. The fixes themselves have not been reread" },
 ]
-notes = "Killed on the way: the suggestion that this ranked map is not finite-state. It rested on failures growing with the cap, and those came only from strings in which an element continues from nothing."
+notes = "This was the listed model `bounded` until 2026-12-28. The model listed now has two more tiers and three more constraints, and this claim does not cover it: the same certificate, on legal inputs, is rejected for it at cap 1 and too large to build at caps 2 and 3, so whether its map is finite-state is open. Killed on the way: the suggestion that this ranked map is not finite-state. It rested on failures growing with the cap, and those came only from strings in which an element continues from nothing."

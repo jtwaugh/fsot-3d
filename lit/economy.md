@@ -33,7 +33,7 @@ Drop a tier from the input rows and look for two forms that become the same but 
 | Language | Forms | Surface tier alone must miss | All tiers must miss | Smallest sets of extra tiers that do as well as all |
 |---|---|---|---|---|
 | Kinyarwanda | 94 | 7 | 0 | syllable, **or** morph |
-| Copperbelt Bemba | 96 | 10 | 1 | syllable and word |
+| Copperbelt Bemba | 96 | 10 | 0 | syllable, vowel, and word **or** last |
 | Paraguayan Guarani | 59 | 21 | 0 | onset and stress |
 | Tlingit, dictionary | 40 | 16 | 4 | morph |
 | Tlingit, Crippen | 18 | 3 | 1 | morph |
@@ -42,7 +42,7 @@ Drop a tier from the input rows and look for two forms that become the same but 
 | Triqui, Fuzhou, Taiwanese, Xiamen, Mixtec | 59 | 0 | 0 | nothing shown |
 
 - **Kinyarwanda needs something besides tone, but not a particular tier.** Syllables alone or morphemes alone remove every clash. In five of the seven clashes the stem starts on the same mora, and the third mora is an object marker in one word and the second half of a long tense vowel in the other (`5H-2`, `19Hs-1`). Either tier shows that. Using both has to be argued from economy.
-- **Bemba and Guarani each need two extra tiers**, given the tiers on offer. Dropping either one adds misses.
+- **Bemba needs three extra tiers and Guarani two**, given the tiers on offer. For Bemba, *vowel* and *last* were added on 2026-12-28 to fit forms the model missed; *word* and *last* can stand in for each other here. Without those two tiers the count was 1, with syllable and word.
 - **Phrase (Bemba, Bade) and domain (Guarani) are not forced.** They may still make a grammar shorter.
 - **The five languages with no clash show almost nothing.** Only 6 of their 59 forms, all Triqui, share a surface-tier input with another form, so the rest could not have clashed.
 

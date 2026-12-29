@@ -1,4 +1,4 @@
-# C-007: the strictly ranked Bemba grammar is finite-state
+# C-007: the strictly ranked seven-constraint Bemba grammar is finite-state
 
 **Theorem.** Let G be the grammar `_bemba()` in `src/fsot/models.py`, with the ranking keep >> bounded >> cross_word >> double >> ocp >> nonfinal >> spread. The relation that pairs each legal input with all its optimal outputs is rational. A transducer with 150 states computes it.
 
@@ -56,6 +56,6 @@ With weights 200, 100, 60, 40, 20, 10, 1 the same check on G', with one cost per
 ## What this does not show
 
 - Nothing is claimed about G on illegal strings. Failure at some caps does not show that the map there is not finite-state.
-- It is about this ranking and these weights only.
+- It is about this ranking and these weights only. The Bemba model listed since 2026-12-28 has two more tiers and three more constraints, and is not covered.
 - It says nothing about the 19 forms that the grammar gets wrong.
 - 150 is the size of this construction, not of the smallest transducer.

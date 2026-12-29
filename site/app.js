@@ -144,12 +144,13 @@ const go = (address, ...kids) => h("a", { href: "#" + address }, ...kids);
 const badge = (word) => h("span", { class: `badge ${slug(word).toLowerCase()}` }, MARKS[word.toLowerCase()] || "", word);
 // Records are typed with ->, which reads better as an arrow.
 const arrows = (text) => text.replace(/->/g, "→");
-const MARKS = { right: "✓ ", wrong: "✕ ", killed: "✕ ", reviewed: "✓ " };
+const MARKS = { right: "✓ ", wrong: "✕ ", killed: "✕ " };
 const cap = (list, word = "and") => (list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + ` ${word} ` + list.at(-1));
 
 // ---- the records, joined up once
 
 const KINDS = { applies: "The change happens", control: "No change expected", blocked: "Something blocks the change" };
+const LAYERS = { short: "More than we have", alone: "Nothing to compare" };
 const languages = Object.fromEntries(DATA.languages.map((l) => [l.id, l]));
 const words = [], grammars = [], rules = [];
 for (const lang of DATA.languages) {
@@ -157,7 +158,8 @@ for (const lang of DATA.languages) {
   lang.best = [...lang.analyses].sort((a, b) => a.misses.length - b.misses.length)[0];
   for (const f of lang.forms) {
     f.lang = lang;
-    f.layers = f.need && f.need.length ? 1 + f.need[0].length : null;
+    // What the other words show about the layers this one needs. A word with no other to compare shows nothing.
+    f.layers = !f.need ? null : f.stuck.length ? "short" : !f.rivals.length && !f.alike ? "alone" : 1 + f.need[0].length;
     f.fit = !f.input || !lang.best ? "Not judged" : lang.best.misses.includes(f.id) ? "Wrong" : "Right";
     words.push(f);
   }
@@ -176,11 +178,13 @@ for (const g of DATA.grammars) {
   const order = g.run ? g.run.ranking : g.constraints.map((c) => c.name);
   g.rules = order.map((name, k) => {
     const c = g.constraints.find((x) => x.name === name);
-    return Object.assign(c, { grammar: g, rank: k + 1, slug: slug("rule", g.id, name), decides: [] });
+    return Object.assign(c, { grammar: g, rank: k + 1, slug: slug("rule", g.id, name), decides: [], excludes: [] });
   });
   for (const f of g.judged) {
     const rows = f.tableaux[g.analysis], other = runnerUp(rows);
     if (other) g.rules[firstDifference(rows[0].profile, other.profile)].decides.push(f);
+    // The rules that knock out at least one candidate, whether or not it is the runner-up.
+    for (const k of new Set(rows.slice(1).map((r) => firstDifference(rows[0].profile, r.profile)))) if (k >= 0) g.rules[k].excludes.push(f);
   }
   grammars.push(g);
   rules.push(...g.rules);
@@ -189,7 +193,7 @@ const claims = Object.entries(DATA.claims).map(([id, c]) => ({ id, slug: slug("c
 const choices = DATA.choices.map((c) => ({ ...c, slug: slug("choice", c.id) }));
 const notes = DATA.notes.map((n) => ({ ...n, slug: slug("note", n.id) }));
 const sources = [
-  ...DATA.languages.map((l) => ({ slug: slug("source", l.id), name: l.name, sub: l.source.split(/,? https:/)[0], lang: l })),
+  ...DATA.languages.map((l) => ({ slug: slug("source", l.id), name: l.name, sub: l.publications.map((p) => p.name).join("; "), lang: l })),
   { slug: "source-novelty", name: "What is new, and what is known", sub: "Each claim beside the closest published result", table: DATA.novelty },
   { slug: "source-background", name: "Background results", sub: "Published work the claims rest on", table: DATA.background },
   { slug: "source-candidates", name: "Languages considered", sub: "Candidates for the word lists", table: DATA.candidates },
@@ -414,12 +418,20 @@ function tableau(g, f, rows, pick) {
     h("thead", {}, h("tr", {}, h("th", { scope: "col" }, `Possible ${f.lang.surface} pattern`), g.rules.map((r) => h("th", { scope: "col", title: r.about }, go(r.slug, ruleName(r.name)))))),
     h("tbody", {}, rows.map((row, k) => {
       const fatal = firstDifference(row.profile, best), ties = row.outputs.length;
-      return h("tr", { class: `${k ? "" : "winner"} ${k === view.candidate ? "chosen" : ""}` },
+      return h("tr", { class: `${k ? "" : row.attested ? "winner" : "winner missed"} ${k === view.candidate ? "chosen" : ""}` },
         h("th", { scope: "row" }, h("button", { "aria-pressed": String(k === view.candidate), onclick: () => pick(k) },
           h("span", { class: "cand" }, names[k].slice(0, 2).join(" or "))),
-        h("small", {}, [k ? "" : "Winner", names[k].length > 2 ? `and ${names[k].length - 2} more, tied` : ties > names[k].length ? `${ties} ways to link it, tied` : "", row.attested ? "Matches the source" : ""].filter(Boolean).join(". "))),
+        h("small", {}, [k ? "" : row.attested ? "Winner" : "Winner, but not the source’s form", names[k].length > 2 ? `and ${names[k].length - 2} more, tied` : ties > names[k].length ? `${ties} ways to link it, tied` : "", row.attested ? "Matches the source" : ""].filter(Boolean).join(". "))),
         row.profile.map((n, i) => h("td", { class: fatal >= 0 && i > fatal ? "past" : i === fatal ? "fatal" : n ? "" : "zero" }, n, i === fatal ? h("b", {}, "!") : "")));
     }))));
+}
+
+// Why a wrong word is wrong. The rows hold every candidate that wins under some order of the rules.
+function failure(g, rows) {
+  const source = rows.find((r) => r.attested);
+  if (!source) return "No order of these rules gives that form, so the fault is in the rules and not in their order.";
+  const k = firstDifference(rows[0].profile, source.profile), times = (n) => (n === 0 ? "never" : n === 1 ? "once" : `${n} times`);
+  return ["Another order would give that form for this word, but here ", go(g.rules[k].slug, ruleName(g.rules[k].name)), ` prefers the wrong one. The source’s form breaks that rule ${times(source.profile[k])}, and the wrong winner ${times(rows[0].profile[k])}.`];
 }
 
 function verdictTab(f, wanted) {
@@ -443,7 +455,7 @@ function verdictTab(f, wanted) {
   return [
     options.length > 1 ? h("p", { class: "row" }, "Judged by", options.map((o) => h("a", { class: "pill", href: `#${f.slug}--verdict--${slug(o.analysis)}`, "aria-current": o === g && "true" }, ruleName(o.analysis)))) : null,
     h("p", { class: "finding" }, right ? h("b", {}, "The grammar gets this word right. ") : h("b", {}, `The grammar gets this word wrong. The source has ${f.target.map((v) => v || "·").join(" ")}. `),
-      rule ? ["The rule that settles it is ", go(rule.slug, ruleName(rule.name)), `. The runner-up breaks it ${other.profile[rule.rank - 1] === 1 ? "once" : other.profile[rule.rank - 1] + " times"}, and the winner ${rows[0].profile[rule.rank - 1] ? "fewer" : "never"}${rows[0].profile[rule.rank - 1] ? "" : " does"}.`] : "Only one candidate can win under any ranking, so no rule has to choose."),
+      !right ? failure(g, rows) : rule ? ["The rule that settles it is ", go(rule.slug, ruleName(rule.name)), `. The runner-up breaks it ${other.profile[rule.rank - 1] === 1 ? "once" : other.profile[rule.rank - 1] + " times"}, and the winner ${rows[0].profile[rule.rank - 1] ? "fewer" : "never"}${rows[0].profile[rule.rank - 1] ? "" : " does"}.`] : "Only one candidate can win under any ranking, so no rule has to choose."),
     h("p", { class: "key" }, "How to read this: rules run from left to right, most important first. A number is how often a candidate breaks a rule. ", h("b", {}, "!"), " marks the break that knocks a candidate out, and nothing in the shaded cells after it matters. Pick a candidate to draw it."),
     labelKey(f, Object.keys(f.lang.tiers)),
     box,
@@ -510,9 +522,9 @@ function whyTab(f) {
   ];
 }
 
-function cite(lang, f) {
-  return `${lang.source.split(/,? https:/)[0]}, ${lang.pageUnit === "slide" ? "slide" : "p."} ${f.page}`;
-}
+// The publication a word was copied from. A list with several has the key of each at the start of its ids.
+const publication = (f) => f.lang.publications.find((p) => !p.key || f.id.startsWith(p.key + "-"));
+const cite = (f) => `${publication(f).name}, ${publication(f).unit} ${f.page}`;
 
 // ---- records
 
@@ -540,23 +552,23 @@ function wordRecord(f, tab, extra) {
       ["Language", go(slug("source", f.lang.id), f.lang.name)],
       ["What it shows", KINDS[f.kind] || title(f.kind)],
       ["Verdict", judged.length ? judged.map((g) => h("div", {}, badge(g.run.misses.includes(f.id) ? "Wrong" : "Right"), judged.length > 1 ? " " + ruleName(g.analysis) : "")) : "Not judged"],
-      ["Layers needed", f.stuck && f.stuck.length ? "More than we have" : f.layers ? `At least ${f.layers} of ${Object.keys(f.lang.tiers).length}` : "Not compared"],
+      ["Layers needed", f.layers ? LAYERS[f.layers] || `At least ${f.layers} of ${Object.keys(f.lang.tiers).length}` : "Not compared"],
     ],
     tabs: [
       { id: "verdict", name: "Verdict", body: () => verdictTab(f, extra) },
       { id: "structure", name: "Structure", body: () => structureTab(f, extra) },
       { id: "why", name: "Why these layers", body: () => whyTab(f) },
-      { id: "source", name: "Source", body: () => [h("p", {}, cite(f.lang, f), `. Number ${f.id}.`), f.note ? h("p", {}, f.note) : null, h("p", {}, linkify(f.lang.source)), h("p", {}, go(slug("source", f.lang.id), `All words from ${f.lang.name}`))] },
+      { id: "source", name: "Source", body: () => [h("p", {}, cite(f), `. Number ${f.id}.`), f.note ? h("p", {}, f.note) : null, h("p", {}, linkify(publication(f).text)), h("p", {}, go(slug("source", f.lang.id), `All words from ${f.lang.name}`))] },
     ],
   });
 }
 
 function fitText(g) { return `${g.judged.length - g.run.misses.length} of ${g.judged.length} right`; }
 function grammarRecord(g, tab) {
-  const claim = claims.filter((c) => c.id === g.claim || (g.language === "tsonga" && c.id === "C-006") || (g.language === "copperbelt-bemba" && c.id === "C-007"));
-  const list = [h("p", {}, "Most important first. A lower rule matters only when every rule above it is tied."),
-    h("div", { class: "scroll" }, h("table", { class: "ranking" }, h("thead", {}, h("tr", {}, ["", "Rule", g.run ? "Words it settles" : null].filter((x) => x !== null).map((t) => h("th", { scope: "col" }, t)))),
-      h("tbody", {}, g.rules.map((r) => h("tr", {}, h("td", { class: "n" }, r.rank), h("th", { scope: "row" }, go(r.slug, ruleName(r.name)), h("small", {}, r.about)), g.run ? h("td", { class: "n" }, r.decides.length) : null))))),
+  const claim = claims.filter((c) => c.id === g.claim || (g.language === "tsonga" && c.id === "C-006"));
+  const list = [h("p", {}, "Most important first. A lower rule matters only when every rule above it is tied.", g.run ? " A rule rules a candidate out when it is the highest rule on which that candidate does worse than the winner. It settles a word when that candidate is the runner-up." : ""),
+    h("div", { class: "scroll" }, h("table", { class: "ranking" }, h("thead", {}, h("tr", {}, ["", "Rule", ...(g.run ? ["Words where it rules a candidate out", "Words it settles"] : [])].map((t) => h("th", { scope: "col" }, t)))),
+      h("tbody", {}, g.rules.map((r) => h("tr", {}, h("td", { class: "n" }, r.rank), h("th", { scope: "row" }, go(r.slug, ruleName(r.name)), h("small", {}, r.about)), g.run ? [h("td", { class: "n" }, r.excludes.length), h("td", { class: "n" }, r.decides.length)] : null))))),
     g.forbidden && g.forbidden.length ? h("p", {}, "Outputs may not contain: ", h("code", {}, g.forbidden.join("  "))) : null];
   const wordsTab = () => {
     const wrong = new Set(g.run.misses);
@@ -568,10 +580,10 @@ function grammarRecord(g, tab) {
   return record({
     name: g.title, lead: g.about, address: g.slug, tab,
     fields: [
-      g.lang ? ["Language", go(slug("source", g.lang.id), g.lang.name)] : ["Language", "Made up, to test a claim"],
+      g.lang ? ["Language", go(slug("source", g.lang.id), g.lang.name)] : ["Language", g.origin === "thesis" ? "Not tied to a word list" : "Made up, to test a claim"],
       g.run ? ["Fit", fitText(g)] : null,
       ["Runs on a fixed memory?", claim.length ? claim.map((c) => h("div", {}, go(c.slug, c.plain))) : "Not shown for this grammar"],
-      ["Where it came from", g.lang ? "Written by hand, mostly with these words in view. The fit is a check that the rules are consistent, not a prediction." : "Written by hand"],
+      ["Where it came from", g.lang ? "Written by hand, mostly with these words in view. The fit is a check that the rules are consistent, not a prediction." : g.origin === "thesis" ? "James Waugh’s 2018 thesis" : "Written by hand, to test a claim"],
     ],
     tabs: g.run ? [{ id: "rules", name: "Rules in order", body: () => list }, { id: "words", name: "Words", body: wordsTab }] : null, body: list,
   });
@@ -581,7 +593,7 @@ function ruleRecord(c) {
   const g = c.grammar;
   return record({
     name: ruleName(c.name), lead: c.about,
-    fields: [["Grammar", go(g.slug, g.title)], ["Rank", `${c.rank} of ${g.rules.length}`], g.run ? ["Words it settles", c.decides.length] : null, ["Name in the code", h("code", {}, c.name)]],
+    fields: [["Grammar", go(g.slug, g.title)], ["Rank", `${c.rank} of ${g.rules.length}`], g.run ? ["Words where it rules a candidate out", c.excludes.length] : null, g.run ? ["Words it settles", c.decides.length] : null, ["Name in the code", h("code", {}, c.name)]],
     body: [
       c.machine ? [h("h2", {}, "The machine that checks it"),
         h("p", {}, c.reads ? `It reads the ${cap(c.reads)} layer${c.reads.length > 1 ? "s" : ""} one slot at a time and remembers only which circle it is on. -H means the H started on an earlier slot. ` : "It reads the word one symbol at a time and remembers only which circle it is on. ",
@@ -589,6 +601,8 @@ function ruleRecord(c) {
         machineGraph(c.machine), walker(c.machine)]
         : c.unbuilt ? h("p", { class: "muted" }, "The machine that checks this rule is too large to draw. It is worked out only where a word reaches it.")
         : [h("h2", {}, c.kind === "per slot" ? "Slots that break it" : "Changes it counts"), c.rows.flat(2).some((v) => /^-/.test(v)) ? h("p", { class: "muted" }, "-H means the H started on an earlier slot.") : null, slotTable(c)],
+      g.run && !c.excludes.length ? h("p", { class: "muted" }, "It never rules a candidate out in these words: a higher rule always gets there first, or the candidates tie on it.") : null,
+      c.excludes.length && !c.decides.length ? [h("h2", {}, "Words where it rules a candidate out"), h("p", { class: "muted" }, "The candidate is never the runner-up, so this rule settles none of them."), wordTable(c.excludes)] : null,
       c.decides.length ? [h("h2", {}, "Words it settles"), h("p", { class: "muted" }, "The highest rule on which the winner and the runner-up differ."), wordTable(c.decides.slice(0, 40)), c.decides.length > 40 ? h("p", { class: "muted" }, `And ${c.decides.length - 40} more, listed under the grammar.`) : null] : null,
     ],
   });
@@ -596,8 +610,7 @@ function ruleRecord(c) {
 
 // Bars drawn inside a table, so that every number is also text. Every bar leaves the same room for its
 // label, so a longer label never shortens a bar.
-function bars(rows, unit, head) {
-  const max = Math.max(...rows.flatMap((r) => [r.hi, r.b || 0]));
+function bars(rows, unit, head, max = Math.max(...rows.map((r) => r.hi))) {
   const num = (v) => v.toLocaleString("en-US"), width = (v) => `width:calc((100% - 124px) * ${v / max})`;
   return h("div", { class: "scroll" }, h("table", { class: "bars" },
     h("thead", {}, h("tr", {}, h("th", { scope: "col" }, head), h("th", { scope: "col" }, title(unit)))),
@@ -617,6 +630,7 @@ function choiceFigure(c) {
     return h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Grammar", "Ranking, bits", "Weights, bits", "Cheaper"].map((t) => h("th", { scope: "col" }, t)))),
       h("tbody", {}, c.table.map(({ name, values: [a, b] }) => h("tr", {}, h("th", { scope: "row" }, name), h("td", { class: "n" }, a.toFixed(2)), h("td", { class: "n" }, b.toFixed(2)), h("td", {}, a < b ? "Ranking" : b < a ? "Weights" : "Tie"))))));
   }
+  if (c.codes) return c.codes.map((name, i) => [h("h3", {}, name), bars(c.options.map((o) => ({ ...o, lo: o.costs[i], hi: o.costs[i] })), c.unit, "Option", Math.max(...c.options.flatMap((o) => o.costs)))]);
   return bars(c.options, c.unit, "Option");
 }
 function choiceRecord(c) {
@@ -627,12 +641,15 @@ function choiceRecord(c) {
   });
 }
 
-const REVIEW = { reviewed: "The proof has been checked once, by a fresh AI reader. No person has refereed it.", draft: "The proof has not been checked by a fresh AI reader yet (and no proof on this site has been refereed by a person)." };
+// How far each claim has got. Not a tick: that means a grammar got a word right.
+const checked = (c) => (c.status === "reviewed" ? "AI-checked once" : c.proof ? "Unchecked proof" : "Sketch only");
+const trust = (c) => (c.status === "reviewed" ? "The proof has been checked once, by a fresh AI reader. No person has refereed it."
+  : `${c.proof ? "Our proof is written out" : "We have only a short argument, not a written-out proof"}. No fresh AI reader has checked it, and no person has refereed it.`);
 function claimRecord(c) {
   const used = grammars.filter((g) => g.claim === c.id);
   return record({
-    name: c.plain, badges: [title(c.kind), title(c.status)],
-    fields: [["Number", c.id], ["Technical title", c.title], ["How far to trust it", REVIEW[c.status] || c.status]],
+    name: c.plain, badges: [c.status === "draft" ? `Draft ${c.kind}` : title(c.kind), checked(c)],
+    fields: [["Number", c.id], ["Technical title", c.title], ["How far to trust it", trust(c)]],
     body: [h("h2", {}, "Exact statement"), h("p", {}, markdown(c.statement)), h("h2", {}, "How new it is"), h("p", {}, markdown(title(c.novelty))), h("p", {}, go("source-novelty", "Closest published results")),
       c.tests.length ? [h("h2", {}, "Attempts to break it"), h("ul", {}, c.tests.map((t) => h("li", {}, markdown(title(t.tested)), t.result === "null" ? ". No counterexample." : `. ${title(String(t.result))}.`)))] : null,
       used.length ? [h("h2", {}, "Grammars that show it"), h("ul", {}, used.map((g) => h("li", {}, go(g.slug, g.title))))] : null],
@@ -770,7 +787,7 @@ function start() {
         explanandum("step-3", "03–04", "Emergent multipartite tiers and economy in bits", "How words act as parallel sound layers hinged on a shared timeline (drawn flat and in interactive 3D)—and our novel mathematical extension of the economy principle, counting total description length in bits so every proposed layer or rule must earn its keep instead of coming from a preset universal menu."),
         explanandum("step-5", "05", "Where new distinctions come from", "Compression only filters today’s words; it cannot invent new sound contrasts. Speech physics and historical sound changes create live differences—and even a vanished sound can leave a lasting split in a language’s grammar."),
         explanandum("step-6", "06", "Philosophy and AI language models", "How this picture engages philosophers Gilles Deleuze and Félix Guattari’s critique of rigid, preset linguistic categories—and their call for a linguistics of continuous variation, like a smooth pitch glide rather than fixed notes—where fixed-memory math sets a sharp limit on how continuous weights can be; plus why short, testable grammars still matter alongside large language models.")),
-      h("p", { class: "cue" }, `Read in order from 01 below—every technical term is introduced as we go, no linguistics background required—or jump to any step. Use the bar above to browse the Guide essays plus all ${words.length} words, ${grammars.length} grammars, their ${rules.length} individual rules, ${choices.length} bit-length comparisons (“Choices”), ${claims.length} mathematical proofs (“Claims”), and ${sources.length} published sources.`)),
+      h("p", { class: "cue" }, `Read in order from 01 below—every technical term is introduced as we go, no linguistics background required—or jump to any step. Use the bar above to browse the Guide essays plus all ${words.length} words, ${grammars.length} grammars, their ${rules.length} individual rules, ${choices.length} bit-length comparisons (“Choices”), ${claims.length} mathematical claims (“Claims”, ${claims.filter((c) => c.proof).length} with a written-out proof), and ${sources.length} published sources.`)),
     h("div", { class: "body guide" },
       stage("step-1", "01", "Unwritten computation", "You resolve competing sound rules without knowing it",
         h("p", {}, "Start with something you already do. Here is one ", say("wug"), ". Now there are two of them. There are two… Say it aloud. Then do the same with one ", say("blick"), ", and with one ", say("niss"), "."),
@@ -802,10 +819,10 @@ function start() {
         h("p", {}, "Strict ranking avoids being outvoted, at a computational price: it can demand endless counting. Imagine two ", h("b", {}, "strictly local"), " constraints—each inspecting only a tiny fixed window of adjacent sounds: neighbouring vowels should match, ranked strictly above changing as few vowels as possible. Compare strict ranking against weights of 3 points for a mismatch and 1 point for a change:"),
         table(["Starts as", "By rank", "By weights (3 vs. 1)"], ["aaaaaiiii", "aaaaiiiii"].map((w) => [[...w].join(" "), levelled(w), levelled(w, 3)]), "vowels"),
         h("p", {}, "Under strict ranking, all vowels must match, so the winner changes whichever vowel is in the minority. To know which vowel is in the minority, a reader must keep a running tally that can grow as large as the word itself—so for any fixed memory budget, some word is too long to count. Most linguists doubt natural languages work like this, though linguist Margit Bowler has argued that Warlpiri, an Indigenous language of Australia, sometimes picks the majority vowel across a word."),
-        h("p", {}, "A machine that reads a word once from left to right and writes an output using a fixed number of memory ", h("b", {}, "states"), " (distinct situations it can tell apart—a light switch has two), regardless of word length, is a ", h("b", {}, "finite-state transducer"), "—which is where ", h("b", {}, "fsot"), " (finite-state optimality theory) gets its name. On this site, numbered ", h("b", {}, "Claims"), " record our mathematical theorems and verified fixed-memory proofs. They reveal a real trade-off between ranking and weighting:"),
+        h("p", {}, "A machine that reads a word once from left to right and writes an output using a fixed number of memory ", h("b", {}, "states"), " (distinct situations it can tell apart—a light switch has two), regardless of word length, is a ", h("b", {}, "finite-state transducer"), "—which is where ", h("b", {}, "fsot"), " (finite-state optimality theory) gets its name. On this site, numbered ", h("b", {}, "Claims"), " record our mathematical results, each marked with how far its proof has been checked. They reveal a real trade-off between ranking and weighting:"),
         h("ul", {},
           h("li", {}, h("b", {}, "Weights (Harmonic Grammar)."), " Because a mismatch carries a fixed finite price, a left-to-right machine tracking rival partial outputs only ever needs to remember the score gap between them up to a fixed cap. When the weights are ", h("b", {}, "rational numbers"), "—whole numbers or exact fractions, not endless non-repeating decimals—the possible gaps inside that cap fall on a finite grid, so every strictly local weighted grammar compiles to a finite-state transducer (", go("claim-c-002", "Claim C-002"), ")."),
-          h("li", {}, h("b", {}, "Strict rankings (Optimality Theory)."), " Local rules can break fixed memory (majority counting, ", go("claim-c-001", "Claim C-001"), "), yet particular real ranked grammars still run on fixed memory—and handle spreading across arbitrarily long spans where local fixed weights give up. In many languages, a syllable’s ", h("b", {}, "tone"), " (its pitch height or melody) distinguishes words and spreads across neighbours. Our ranked tone-spreading grammars for Tsonga (a Bantu language of southern Africa; 915 states, ", go("claim-c-006", "Claim C-006"), ") and Copperbelt Bemba (a Bantu language of Zambia; 150 states on valid tone inputs—excluding meaningless code strings that do not represent a valid tone graph—", go("claim-c-007", "Claim C-007"), ") both run on fixed memory.")),
+          h("li", {}, h("b", {}, "Strict rankings (Optimality Theory)."), " Local rules can break fixed memory (majority counting, ", go("claim-c-001", "Claim C-001"), "), yet particular real ranked grammars still run on fixed memory—and handle spreading across arbitrarily long spans where local fixed weights give up. In many languages, a syllable’s ", h("b", {}, "tone"), " (its pitch height or melody) distinguishes words and spreads across neighbours. Two of our ranked tone-spreading grammars, for Tsonga (a Bantu language of southern Africa; 915 states, ", go("claim-c-006", "Claim C-006"), ") and an earlier seven-rule version for Copperbelt Bemba (a Bantu language of Zambia; 150 states on valid tone inputs—excluding meaningless code strings that do not represent a valid tone graph—", go("claim-c-007", "Claim C-007"), ") both run on fixed memory.")),
         h("p", { class: "muted" }, "Mainstream phonology and OT largely set this computational question aside. Following Noam Chomsky’s 1965 split between a speaker’s idealized knowledge of language (competence) and the real-time mental processing that produces speech (performance), comparing infinitely many candidate pronunciations was treated as a clean abstraction rather than a machine that has to run. A smaller tradition grounded in formal-language theory (the mathematical study of string patterns and abstract machines) asked what those abstractions actually cost to compute: computational linguists Robert Frank and Giorgio Satta (1998) proved that simple ranked rules can outrun fixed memory; Jason Eisner and Jason Riggle built methods for compiling ranked grammars into finite-state machines when possible; and Jeffrey Heinz, Andrew Lamont, and Yiding Hao mapped which phonological patterns stay inside fixed memory and which break it."),
         deeper("Go deeper: The mathematics of the finite-state boundary",
           h("ul", {},
@@ -857,8 +874,8 @@ function start() {
       table(["", ""], [
         ["Origins", "Continues my 2018 thesis (James Waugh, under computational linguist Jason Riggle)—a fixed-memory engine for string-based ranked sound grammars—rewritten in Python 3 and Rust and expanded into emergent multipartite tiers (drawn flat and in interactive 3D), fixed-memory theorems, and bit-length tests."],
         ["Long known", "Optimality Theory and Harmonic Grammar; that strict ranking can demand unbounded counting (Frank & Satta 1998); parallel sound layers (called autosegmental tiers in linguistics); arguments against abstract underlying sounds (Kiparsky 1968); phonologization and emergent-category arguments (Hyman, Blevins, Mielke); scoring grammars by description length (Goldsmith & Riggle 2012; Rasin & Katzir 2016)."],
-        ["Proved here", ["Whole-number or fractional weights mark the exact fixed-memory zone for strictly local grammars (", go("claim-c-002", "C-002"), ", ", go("claim-c-010", "C-010"), "); tier-local weighted grammars with bounded carry-over stay fixed-memory (", go("claim-c-005", "C-005"), "); fixed-memory machines can still grow exponentially as banned patterns get longer (", go("claim-c-004", "C-004"), "); our ranked Tsonga and Copperbelt Bemba tone grammars run on fixed memory, with Bemba certified on valid tone-graph inputs (", go("claim-c-006", "C-006"), ", ", go("claim-c-007", "C-007"), "); repairing a broken ranking with one banned sound class is as hard as classic NP-complete search puzzles (", go("claim-c-009", "C-009"), "); and fixed-memory compilability matches minimum-cost machines with at most one accepting path per input (", go("claim-c-011", "C-011"), "). Each proof has been checked once by a fresh AI reader; none has been refereed by a person."]],
-        ["Measured here", [`${words.length} words from ${tongues(DATA.languages)} languages (${DATA.languages.length} word lists, since Tlingit has two sources), copied from published sources and coded by us; ${built.length} hand-written grammars covering ${tongues(built.map((g) => g.lang))} of those languages (${unmodelled} languages—Mixtec, Taiwanese, and Xiamen—are entered as word lists without grammars yet) plus ${grammars.length - built.length} synthetic grammars built to test claims (${grammars.length} grammars total); minimum error counts when layers are removed (`, go("choice-tiers", "layer-deletion test"), "); economy comparisons on our database (", go("choice-aga", "Kinyarwanda"), " and ", go("choice-ranking", "ranking vs. weights"), "); and two separate economy tests outside our 11-language database (", go("choice-finnish", "Finnish"), " and ", go("choice-tsua", "Tsua"), ")."]],
+        ["Proved here", ["Whole-number or fractional weights mark the exact fixed-memory zone for strictly local grammars (", go("claim-c-002", "C-002"), ", ", go("claim-c-010", "C-010"), "); tier-local weighted grammars with bounded carry-over stay fixed-memory (", go("claim-c-005", "C-005"), "); fixed-memory machines can still grow exponentially as banned patterns get longer (", go("claim-c-004", "C-004"), "); our ranked Tsonga tone grammar and an earlier seven-rule Copperbelt Bemba one run on fixed memory, with Bemba certified on valid tone-graph inputs (", go("claim-c-006", "C-006"), ", ", go("claim-c-007", "C-007"), "); repairing a broken ranking with one banned sound class is as hard as classic NP-complete search puzzles (", go("claim-c-009", "C-009"), "); and fixed-memory compilability matches minimum-cost machines with at most one accepting path per input (", go("claim-c-011", "C-011"), "). Each proof has been checked once by a fresh AI reader; none has been refereed by a person."]],
+        ["Measured here", [`${words.length} words from ${tongues(DATA.languages)} languages (${DATA.languages.length} word lists, since Tlingit has two sources), copied from published sources and coded by us; ${built.length} hand-written grammars covering ${tongues(built.map((g) => g.lang))} of those languages (${unmodelled} languages—Mixtec, Taiwanese, and Xiamen—are entered as word lists without grammars yet) plus ${grammars.filter((g) => g.origin === "claim").length} synthetic grammars built to test claims and ${grammars.filter((g) => g.origin === "thesis").length} from my 2018 thesis (${grammars.length} grammars total); minimum error counts when layers are removed (`, go("choice-tiers", "layer-deletion test"), "); economy comparisons on our database (", go("choice-aga", "Kinyarwanda"), " and ", go("choice-ranking", "ranking vs. weights"), "); and two separate economy tests outside our 11-language database (", go("choice-finnish", "Finnish"), " and ", go("choice-tsua", "Tsua"), ")."]],
         ["Not shown", "That our grammars predict new words. They were written by hand with these words in view, so a good fit only shows that the rules are internally consistent. Nor do we know whether real speakers rank or add up, whether economy uniquely chooses layers over memory states, or whether inborn phonological universals exist—the emergent-strata picture is a working programme, not a theorem."],
       ]),
 
@@ -889,19 +906,19 @@ const SECTIONS = [
   { id: "start", name: "Guide", items: [{ slug: "start", title: "Start here" }, ...notes], draw: (x) => (x.slug === "start" ? start() : noteRecord(x)), cols: ["Page"], row: (x) => [x.title], sub: (x) => x.hook },
   {
     id: "words", name: "Words", items: words, draw: wordRecord, group: (f) => f.lang.name,
-    cols: ["Word", "Layers", "Verdict"], row: (f) => [f.gloss, f.stuck && f.stuck.length ? ">" + Object.keys(f.lang.tiers).length : f.layers || "", f.fit === "Not judged" ? h("span", { class: "muted" }, "None") : badge(f.fit)], sub: (f) => arrows(f.printed), ipa: true,
+    cols: ["Word", "Layers", "Verdict"], row: (f) => [f.gloss, f.layers === "short" ? ">" + Object.keys(f.lang.tiers).length : f.layers === "alone" ? h("span", { class: "muted", title: LAYERS.alone }, "–") : f.layers || "", f.fit === "Not judged" ? h("span", { class: "muted" }, "None") : badge(f.fit)], sub: (f) => arrows(f.printed), ipa: true,
     text: (f) => `${f.id} ${f.gloss} ${f.printed} ${f.lang.name}`,
     filters: [
       select("Language", DATA.languages.map((l) => [l.name, l.name]), (f, v) => f.lang.name === v),
       select("Verdict", [["Right", "Right"], ["Wrong", "Wrong"], ["Not judged", "Not judged"]], (f, v) => f.fit === v),
-      select("Layers", [["1", "1"], ["2", "2"], ["3", "3"], ["x", "Never enough"]], (f, v) => (v === "x" ? !!(f.stuck && f.stuck.length) : String(f.layers) === v)),
+      select("Layers", [["1", "1"], ["2", "2"], ["3", "3"], ...Object.entries(LAYERS)], (f, v) => String(f.layers) === v),
       select("Shows", Object.entries(KINDS), (f, v) => f.kind === v),
     ],
   },
-  { id: "grammars", name: "Grammars", items: grammars, draw: grammarRecord, group: (g) => (g.run ? "Real languages" : "Made up, to test claims"), cols: ["Grammar", "Fit"], row: (g) => [g.title, g.run ? `${g.judged.length - g.run.misses.length}/${g.judged.length}` : ""], sub: (g) => plural(g.rules.length, "rule"), text: (g) => g.title + g.about },
-  { id: "rules", name: "Rules", items: rules, draw: ruleRecord, group: (r) => r.grammar.title, cols: ["Rule", "Rank", "Settles"], row: (r) => [ruleName(r.name), r.rank, r.grammar.run ? r.decides.length : ""], text: (r) => `${r.name} ${ruleName(r.name)} ${r.about} ${r.grammar.title}` },
+  { id: "grammars", name: "Grammars", items: grammars, draw: grammarRecord, group: (g) => ({ language: "Real languages", thesis: "From the 2018 thesis", claim: "Made up, to test claims" })[g.origin], cols: ["Grammar", "Fit"], row: (g) => [g.title, g.run ? `${g.judged.length - g.run.misses.length}/${g.judged.length}` : ""], sub: (g) => plural(g.rules.length, "rule"), text: (g) => g.title + g.about },
+  { id: "rules", name: "Rules", items: rules, draw: ruleRecord, group: (r) => r.grammar.title, cols: ["Rule", "Rank", "Rules out"], row: (r) => [ruleName(r.name), r.rank, r.grammar.run ? r.excludes.length : ""], text: (r) => `${r.name} ${ruleName(r.name)} ${r.about} ${r.grammar.title}` },
   { id: "choices", name: "Choices", items: choices, draw: choiceRecord, cols: ["Choice", "Status"], row: (c) => [c.title, badge(title(c.status))], sub: (c) => c.verdict },
-  { id: "claims", name: "Claims", items: claims, draw: claimRecord, cols: ["Claim", "Proof"], row: (c) => [c.plain, badge(title(c.status))], sub: (c) => c.id, text: (c) => c.id + c.title + c.plain },
+  { id: "claims", name: "Claims", items: claims, draw: claimRecord, cols: ["Claim", "Proof"], row: (c) => [c.plain, badge(checked(c))], sub: (c) => c.id, text: (c) => c.id + c.title + c.plain },
   { id: "sources", name: "Sources", items: sources, draw: sourceRecord, group: (x) => (x.lang ? "Word lists" : "Literature"), cols: ["Source"], row: (x) => [x.name], sub: (x) => x.sub },
 ];
 const places = new Map(SECTIONS.flatMap((section) => section.items.map((item) => [item.slug, { section, item }])));

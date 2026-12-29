@@ -165,8 +165,10 @@ def _fuzhou(without=()):
 _FUZHOU = ("series", "one_step", "no_glottal_inside", "tight_inside", "ident")
 
 
-def _bemba(without=()):
-    """Slots are moras. Hs spread rightward only, and "." is toneless."""
+def _bemba(without=(), initial=False):
+    """Slots are moras. Hs spread rightward only, and "." is toneless.
+    initial: add the vowel and last tiers and the three constraints on word-initial Hs. Without them this
+    is the grammar of C-007."""
 
     def begins(x, tier):
         return x[tier][1]
@@ -223,12 +225,35 @@ def _bemba(without=()):
         "nonfinal": banned_fragments(*map(Fragment.parse, seams(("-H",), (".", "H", "-"), True))),
         "spread": per_slot(lambda i, o: int(not toned(o))),
     }
-    constraints = {n: c for n, c in constraints.items() if n not in without}
+    def quiet_start(due, was_H, o):
+        """due: the slot before was toneless in the input and does not continue an H."""
+        cost = int(due and begins(o, "word") and toned(o))
+        return not was_H and not (toned(o) and not begins(o, "tone")), cost
+
+    def late_start(late, was_H, o):
+        """late: an H starts on the slot before, which was toneless in the input."""
+        return toned(o) and begins(o, "tone") and not was_H, int(late and was_H)
+
     tiers = {"tone": [None, "H"], "syllable": ["s"], "word": ["w"], "phrase": ["p"]}
+    if initial:
+        constraints |= {
+            # No H on the first mora of a word after an input-toneless mora, unless that mora continues an H.
+            "quiet_start": correspondence(False, quiet_start, toned),
+            # No H that starts on an input-toneless mora right before an input H.
+            "late_start": correspondence(False, late_start, toned),
+            # No H on the initial vowel of a word that is not the last of the utterance.
+            "initial_vowel": per_slot(lambda i, o: int(bool(o["vowel"]) and not o["last"] and toned(o))),
+        }
+        constraints = {n: constraints[n] for n in _BEMBA_INITIAL}
+        tiers |= {"vowel": [None, "v"], "last": [None, "l"]}
+    constraints = {n: c for n, c in constraints.items() if n not in without}
     return FragmentGrammar(tiers, {"tone": [None, "H"]}, constraints)
 
 
 _BEMBA = ("keep", "bounded", "cross_word", "double", "ocp", "nonfinal", "spread")
+_BEMBA_INITIAL = (
+    "bounded", "cross_word", "double", "quiet_start", "late_start", "initial_vowel", "keep", "ocp", "nonfinal", "spread",
+)  # fmt: skip
 
 
 def _guarani(unstressed_only, without=()):
@@ -400,6 +425,7 @@ _KINYARWANDA = (
 )  # fmt: skip
 
 
+@cache
 def models():
     """{evidence folder: {analysis name: Analysis}}"""
     return {
@@ -442,14 +468,13 @@ def models():
         "copperbelt-bemba": {
             "bounded": Analysis(
                 "H spreads as far right as it can. Unless it is the last H of a word that ends its phrase, "
-                "it stops at the first mora of the syllable after the next mora. Built here from Bickmore and "
-                "Kula's rules, not a published ranking",
-                _bemba(),
-                _BEMBA,
-                # The H of a word-initial vowel is lost, which the rows do not predict.
-                frozenset("BK13-30e BK13-30f KB15-3c KB15-19b KB15-22a KB15-23b KB15-28a KB15-28b".split())
+                "it stops at the first mora of the syllable after the next mora. An initial vowel loses its H to "
+                "that spread unless its word is the last. Built here from Bickmore and Kula's rules, not a "
+                "published ranking",
+                _bemba(initial=True),
+                _BEMBA_INITIAL,
                 # Nouns and adverbs that keep a toneless mora.
-                | frozenset("BK13-24a BK13-24b BK13-30c BK13-30d BK13-31a BK13-31b BK13-31c BK13-33b".split())
+                frozenset("BK13-24a BK13-24b BK13-30c BK13-30d BK13-31a BK13-31b BK13-31c BK13-33b".split())
                 | frozenset("KB15-20b KB15-29b KB15-29c".split()),
             )
         },

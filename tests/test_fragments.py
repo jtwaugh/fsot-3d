@@ -26,7 +26,7 @@ from fsot.fragments import (  # noqa: E402
     per_slot,
     primitives,
 )
-from fsot.models import Analysis, _bemba, _guarani, _tlingit, _tsonga, models  # noqa: E402
+from fsot.models import _BEMBA, Analysis, _bemba, _guarani, _tlingit, _tsonga, models  # noqa: E402
 
 BADE = ROOT / "evidence" / "western-bade" / "forms.toml"
 TRIQUI = ROOT / "evidence" / "itunyoso-triqui" / "forms.toml"
@@ -468,8 +468,10 @@ class Fuzhou(unittest.TestCase):
 
 
 class Bemba(unittest.TestCase):
-    TIERS = ("tone", "syllable", "word", "phrase")
-    FULL = 8  # longest form for which every output graph is listed
+    TIERS = ("tone", "syllable", "word", "phrase", "vowel", "last")
+    FULL = 8  # longest form for which compare lists every output graph
+    WHOLE = 12  # the same for the listed ranking, which needs no contenders
+    LOST = 2  # most keep violations of a winner that is longer than that
 
     def setUp(self):
         _, forms = evidence.load(BEMBA)
@@ -479,10 +481,11 @@ class Bemba(unittest.TestCase):
 
     def compare(self, form):
         kept = len(form["tone"].split()) > self.FULL
-        table = graphs.bemba_table(form, kept)
+        table = graphs.bemba_table(form, most=0 if kept else None)
+        keep = self.analysis.ranking.index("keep")
         mine = self.analysis.grammar.contenders(Fragment.parse({t: form[t] for t in self.TIERS}))
         if kept:  # keep can be ranked first, so the contenders that satisfy it are those among these graphs
-            mine = {p: outs for p, outs in mine.items() if p[0] == 0}
+            mine = {p: outs for p, outs in mine.items() if p[keep] == 0}
         self.assertEqual(set(mine), graphs.winners(table))
         for p, outs in mine.items():
             self.assertEqual({tuple(c or "." for c in y.labels("tone")) for y in outs}, table[p])
@@ -504,13 +507,31 @@ class Bemba(unittest.TestCase):
                     rows[tier].append(tier[0] if starts else "-")
                 held = k and rows["tone"][-1] != "."
                 rows["tone"].append(rng.choice([".", ".", "H"] + ["-"] * bool(held)))
+                rows["vowel"].append(rng.choice(".v") if word else ".")
+            last = max(k for k, c in enumerate(rows["word"]) if c == "w")
+            if rng.random() < 0.5:  # otherwise the last word is not marked, which no form has
+                last = len(rows["word"])
+            rows["last"] = ["." if k < last else "l" if k == last else "-" for k in range(len(rows["word"]))]
             self.compare({t: " ".join(row) for t, row in rows.items()})
+
+    def test_vowel_and_last_rows_match_the_other_rows(self):
+        for f in self.forms:
+            words, last = graphs.read(f["word"]), graphs.read(f["last"])
+            self.assertEqual([e[1:] for e in last], [words[-1][1:]], f["id"])
+            vowels = graphs.read(f["vowel"])
+            self.assertTrue({e[1:] for e in vowels} <= {(a, a) for _, a, _ in words}, f["id"])
+            printed = f["printed"].split("/")[1].lstrip("(")
+            self.assertEqual(f["vowel"].startswith("v"), printed[0] in "aeiouáéíóú", f["id"])
 
     def test_listed_ranking_wins_by_enumeration(self):
         self.assertEqual(self.analysis.ranking, self.analysis.grammar.grammar.names)
         right = set()
         for f in self.forms:
-            table = graphs.bemba_table(f, kept=len(f["tone"].split()) > self.FULL)
+            long = len(f["tone"].split()) > self.WHOLE
+            table = graphs.bemba_table(f, most=self.LOST if long else None)
+            if long:  # Nothing above keep is violated, so an output with more keep violations cannot win.
+                keep = self.analysis.ranking.index("keep")
+                self.assertFalse(any(min(table)[:keep]))
             if table[min(table)] == {tuple(f["out"].split())}:
                 right.add(f["id"])
         self.assertEqual({f["id"] for f in self.forms} - right, self.analysis.misses)
@@ -523,12 +544,12 @@ class Bemba(unittest.TestCase):
 
         self.assertTrue(fits(self.analysis.grammar))
         for name in self.analysis.ranking:
-            self.assertFalse(fits(_bemba(without=(name,))), name)
+            self.assertFalse(fits(_bemba(without=(name,), initial=True)), name)
 
-    def test_one_input_with_two_outputs(self):
-        # The rows do not say which words begin with a vowel, so no ranking can get both of these.
+    def test_the_vowel_row_is_needed(self):
+        # Without it these two forms have the same rows and different outputs.
         x, y = (next(f for f in self.forms if f["id"] == i) for i in ("KB15-3c", "KB15-20a"))
-        self.assertEqual([x[t] for t in self.TIERS], [y[t] for t in self.TIERS])
+        self.assertEqual({t for t in self.TIERS if x[t] != y[t]}, {"vowel"})
         self.assertNotEqual(x["out"], y["out"])
 
 
@@ -855,7 +876,7 @@ class RankedCertificate(unittest.TestCase):
         import certificate
 
         g = _bemba().grammar
-        self.assertEqual(g.names, models()["copperbelt-bemba"]["bounded"].ranking)
+        self.assertEqual(g.names, _BEMBA)  # the seven-constraint grammar, not the listed one
         legal = certificate.legal(_bemba())
         for grammar, cap, exact in ((legal, 1, False), (legal, 2, True), (g, 2, False)):
             maps, delta = certificate.build(grammar, cap)

@@ -47,4 +47,4 @@ MPARSE alone cannot give both kinds of output, so the data do need a repair. The
 - Nothing about fixed, realistic feature sets, except that they are polynomial. The hardness needs the number of features to grow.
 - Nothing about natural phonological inventories. The words in the proof are built for it.
 - Nothing about adding several constraints, or about constraints on sequences of bundles. Finding the best repair is at least as hard as deciding whether there is one, but nothing is said about what best should mean.
-- One input with two observed outputs is outside REPAIR, and no added constraint helps there. Bemba KB15-3c and KB15-20a are such a pair in our coding.
+- One input with two observed outputs is outside REPAIR, and no added constraint helps there. Bemba KB15-3c and KB15-20a are such a pair on the tone, syllable, word and phrase tiers. The vowel tier, added later, tells them apart.

@@ -186,6 +186,43 @@ def bemba(tone, syllable, word, phrase, out):
     )
 
 
+def bemba_initial(tone, syllable, word, phrase, vowel, last, out):
+    """Violations: bounded, cross_word, double, quiet_start, late_start, initial_vowel, keep, ocp, nonfinal, spread."""
+    keep, bounded, cross_word, double, *rest = bemba(tone, syllable, word, phrase, out)
+    was, now, vowels, final = ({k for _, a, b in g for k in range(a, b + 1)} for g in (tone, out, vowel, last))
+    begins = {a for _, a, _ in out}
+    # Moras that an H reaches from the left.
+    reached = {k for _, a, b in out for k in range(a + 1, b + 1)}
+    return (
+        bounded,
+        cross_word,
+        double,
+        sum(a > 0 and a in now and a - 1 not in was | reached for _, a, _ in word),
+        len({k + 1 for k in begins - was} & was),
+        len((now & vowels) - final),
+        keep,
+        *rest,
+    )
+
+
+def bemba_near(tone, n, most):
+    """The output graphs with at most this many keep violations, built slot by slot."""
+    was, began = {k for _, a, b in tone for k in range(a, b + 1)}, {a for _, a, _ in tone}
+    todo = [([], 0)]
+    for k in range(n):
+        grown = []
+        for g, bad in todo:
+            options = [(g, False, False), (g + [("H", k, k)], True, True)]
+            if g and g[-1][2] == k - 1:
+                options.append((g[:-1] + [("H", g[-1][1], k)], False, True))
+            for new, starts, covered in options:
+                cost = bad + (starts != (k in began) or (k in was and not covered))
+                if cost <= most:
+                    grown.append((new, cost))
+        todo = grown
+    return [g for g, _ in todo]
+
+
 def guarani(nasal, onset, stress, domain, out, unstressed_only):
     """Violations: keep_stressed, spread_from_vowel, spread_from_onset, ident."""
     was, now = ({k for _, a, b in g for k in range(a, b + 1)} for g in (nasal, out))
@@ -291,18 +328,18 @@ def fuzhou_table(form, finals):
     return tabulate(len(form["tone"].split()), finals, lambda g: fuzhou(tone, vowel, word, g))
 
 
-def bemba_table(form, kept=False):
-    """With empty slots there are about 2.6^n graphs. kept: only the graphs in which every element
-    starts where it does in the input and covers it, which are exactly those with no keep violation."""
-    tone, *rest = (read(form[t]) for t in ("tone", "syllable", "word", "phrase"))
+def bemba_table(form, most=None):
+    """With empty slots there are about 2.6^n graphs. most: only the graphs with at most this many keep
+    violations. A form with a vowel row is scored by bemba_initial, any other by bemba."""
+    count, tiers = bemba, ["tone", "syllable", "word", "phrase"]
+    if "vowel" in form:
+        count, tiers = bemba_initial, tiers + ["vowel", "last"]
+    tone, *rest = (read(form[t]) for t in tiers)
     n = len(form["tone"].split())
-    graphs = tier_graphs(n, "H", empty=True) if not kept else [[]]
-    if kept:
-        for (l, a, b), limit in zip(tone, [e[1] for e in tone[1:]] + [n]):
-            graphs = [g + [(l, a, last)] for g in graphs for last in range(b, limit)]
+    graphs = tier_graphs(n, "H", empty=True) if most is None else bemba_near(tone, n, most)
     out = {}
     for g in graphs:
-        out.setdefault(bemba(tone, *rest, g), set()).add(heard(g, n))
+        out.setdefault(count(tone, *rest, g), set()).add(heard(g, n))
     return out
 
 
