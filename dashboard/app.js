@@ -17,19 +17,21 @@ function fill(node, attrs, kids) {
 const h = (tag, attrs, ...kids) => fill(document.createElement(tag), attrs, kids);
 const s = (tag, attrs, ...kids) => fill(document.createElementNS(NS, tag), attrs, kids);
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-const title = (word) => word[0].toUpperCase() + word.slice(1);
+// A capital first letter, except on a file's name.
+const title = (word) => /^\w+\.py\b/.test(word) ? word : word[0].toUpperCase() + word.slice(1);
 
 function external(url, text) {
   return /^https?:\/\//.test(url) ? h("a", { href: url, target: "_blank", rel: "noreferrer" }, text) : text;
 }
-// The part of markdown used in lit/ and in the notes: links, code, bold and italics.
+// The part of markdown used in lit/, the notes and the proofs: links, code, bold and italics. A star after a letter,
+// as in q*, is a star.
 function markdown(text) {
-  return text.split(/(\[[^\]]+\]\([^)\s]+\)|`[^`]+`|\*\*[^*]+\*\*|\*[^\s*](?:[^*]*[^\s*])?\*(?!\w))/).map((part) => {
+  return text.split(/(\[[^\]]+\]\([^)\s]+\)|`[^`]+`|\*\*[^*]+\*\*|\w\*(?!\*)|\*[^\s*](?:[^*]*[^\s*])?\*(?!\w))/).map((part) => {
     const a = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
     if (a) return a[2][0] === "#" ? h("a", { href: a[2] }, a[1]) : external(a[2], a[1]);
-    if (/^\*[^*]+\*$/.test(part)) return h("i", {}, part.slice(1, -1));
+    if (/^\*[^*]+\*$/.test(part)) return h("i", {}, markdown(part.slice(1, -1)));
     if (/^`.+`$/.test(part)) return h("code", {}, part.slice(1, -1));
-    if (/^\*\*.+\*\*$/.test(part)) return h("strong", {}, part.slice(2, -2));
+    if (/^\*\*.+\*\*$/.test(part)) return h("strong", {}, markdown(part.slice(2, -2)));
     return part;
   });
 }
@@ -651,14 +653,33 @@ function choiceRecord(c) {
 const checked = (c) => (c.status === "reviewed" ? "AI-checked once" : c.proof ? "Unchecked proof" : "Sketch only");
 const trust = (c) => (c.status === "reviewed" ? "The proof has been checked once, by a fresh AI reader. No person has refereed it."
   : `${c.proof ? "Our proof is written out" : "We have only a short argument, not a written-out proof"}. No fresh AI reader has checked it, and no person has refereed it.`);
+const pairs = (list) => h("dl", { class: "pairs" }, list.map(([k, v]) => h("div", {}, h("dt", {}, markdown(k)), h("dd", {}, markdown(v)))));
+const proofBlock = ([kind, x]) => kind === "heading" ? h("h3", {}, markdown(x)) : kind === "table" ? plainTable(x)
+  : kind === "formula" ? h("p", { class: "formula" }, markdown(x)) : kind === "p" ? h("p", {}, markdown(x)) : h(kind, {}, x.map((t) => h("li", {}, markdown(t))));
+// A claim's page: what is said, what it needs, why it holds, where it stops. Each part has an address, such as #claim-c-002--proof.
 function claimRecord(c) {
   const used = grammars.filter((g) => g.claim === c.id);
   return record({
     name: c.plain, badges: [c.status === "draft" ? `Draft ${c.kind}` : title(c.kind), checked(c)],
-    fields: [["Number", c.id], ["Technical title", c.title], ["How far to trust it", trust(c)]],
-    body: [h("h2", {}, "Exact statement"), h("p", {}, markdown(c.statement)), h("h2", {}, "How new it is"), h("p", {}, markdown(title(c.novelty))), h("p", {}, go("source-novelty", "Closest published results")),
-      c.tests.length ? [h("h2", {}, "Attempts to break it"), h("ul", {}, c.tests.map((t) => h("li", {}, markdown(title(t.tested)), t.result === "null" ? ". No counterexample." : `. ${title(String(t.result))}.`)))] : null,
-      used.length ? [h("h2", {}, "Grammars that show it"), h("ul", {}, used.map((g) => h("li", {}, go(g.slug, g.title))))] : null],
+    fields: [["Number", c.id], ["Technical title", c.title], ["How far to trust it", trust(c)], ["Proof", go(c.slug + (c.proof ? "--proof" : "--argument"), c.proof ? "Read it in full" : "Read the sketch")]],
+    body: [
+      part("statement", "Exact statement", h("p", {}, markdown(c.statement))),
+      part("assumes", "What it assumes", h("p", { class: "muted" }, "Under each assumption, the step of the proof that uses it."),
+        pairs(c.hypotheses.map((x) => [title(x.text), title(x.used_in)]))),
+      part("argument", "The proof in short", h("p", {}, markdown(c.argument)),
+        h("p", { class: "muted" }, c.proof ? go(c.slug + "--proof", "Read the full proof") : "This is all we have written down.")),
+      part("caveats", "Limits and caveats",
+        c.notes ? h("p", {}, markdown(c.notes)) : null,
+        c.outside_test ? [h("h3", {}, "Outside the assumptions"), h("p", {}, markdown(c.outside_test))] : null,
+        c.unvaried ? [h("h3", {}, "What the tests never varied"), h("ul", {}, c.unvaried.map((x) => h("li", {}, markdown(title(x)))))] : null),
+      part("tests", "Attempts to break it", c.tests.map((t) => [
+        h("h3", {}, t.result === "null" ? "No counterexample" : title(String(t.result)), h("small", {}, ` ${t.date}`)), h("p", {}, markdown(title(t.tested))),
+        pairs([["Largest size tried", title(t.tested_to)], ["Smallest size where a failure could show", title(t.violation_from)]])])),
+      part("readers", "Who has checked it", c.reviews.length ? c.reviews.map((r) => [h("h3", {}, title(r.by), h("small", {}, ` ${r.date}`)), h("p", {}, markdown(r.result))])
+        : h("p", {}, "Nobody yet, neither a person nor a fresh AI reader.")),
+      part("novelty", "How new it is", h("p", {}, markdown(title(c.novelty))), h("p", {}, go("source-novelty", "Closest published results"))),
+      used.length ? part("grammars", "Grammars that show it", h("ul", {}, used.map((g) => h("li", {}, go(g.slug, g.title))))) : null,
+      c.proof ? part("proof", "Full proof", c.proof.map(proofBlock)) : null],
   });
 }
 
@@ -975,7 +996,7 @@ const comparisonsPage = () => overview("Comparisons", "Where two accounts fit th
   table(["Comparison", "Verdict", "Status"], choices.map((c) => [go(c.slug, c.title), c.verdict, badge(title(c.status))])));
 
 const claimsPage = () => overview("Claims", ["What we say about grammars in general, how far each proof has been checked, and how new it is. ", go("source-novelty", "Closest published results"), "."],
-  table(["Claim", "Proof", "How new it is"], claims.map((c) => [[go(c.slug, c.plain), h("small", {}, `${c.id}, ${c.status === "draft" ? "draft " : ""}${c.kind}`)], checked(c), markdown(title(c.novelty))])));
+  table(["Claim", "Proof", "How new it is"], claims.map((c) => [[go(c.slug, c.plain), h("small", {}, `${c.id}, ${c.status === "draft" ? "draft " : ""}${c.kind}`)], go(c.slug + (c.proof ? "--proof" : "--argument"), checked(c)), markdown(title(c.novelty))]), "prose claims"));
 
 function literaturePage() {
   const used = by(DATA.languages.flatMap((l) => l.publications.map((p) => ({ ...p, lang: l }))), (p) => p.name);

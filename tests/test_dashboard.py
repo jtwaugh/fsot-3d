@@ -81,9 +81,10 @@ class Dashboard(unittest.TestCase):
         app = (ROOT / "dashboard" / "app.js").read_text(encoding="utf-8")
         kinds = set(re.findall(r'(\w+): "', re.search(r"const KINDS = \{(.*?)\};", app)[1]))
         self.assertEqual(kinds, {f["kind"] for lang in self.data["languages"] for f in lang["forms"]})
-        parts = set(re.findall(r'\bpart\("(\w+)"', app))
-        self.assertEqual(parts, {"structure", "verdict", "why", "source"})
-        self.assertLessEqual(set(re.findall(r'#word-[\w-]+?--([a-z]+)', app)), parts)
+        parts = lambda name: set(re.findall(r'\bpart\("(\w+)"', app.split(f"function {name}(")[1].split("\n}\n")[0]))  # noqa: E731
+        self.assertEqual(parts("wordRecord"), {"structure", "verdict", "why", "source"})
+        self.assertLessEqual(set(re.findall(r'#word-[\w-]+?--([a-z]+)', app)), parts("wordRecord"))
+        self.assertLessEqual({"assumes", "argument", "caveats", "proof"}, parts("claimRecord"))
 
     def test_each_word_cites_the_publication_it_was_copied_from(self):
         named = {}
@@ -101,6 +102,23 @@ class Dashboard(unittest.TestCase):
         for name, claim in self.data["claims"].items():
             if claim["status"] == "reviewed":
                 self.assertTrue(claim["proof"] and claim["reviews"], name)
+
+    def test_a_claim_shows_its_whole_card_and_proof(self):
+        words = lambda x: re.findall(r"\w+", x if isinstance(x, str) else json.dumps(x, ensure_ascii=False))  # noqa: E731
+        for name, claim in self.data["claims"].items():
+            self.assertTrue(claim["argument"] and claim["hypotheses"] and claim["notes"], name)
+            (path,) = ROOT.glob(f"claims/{name}-*")
+            self.assertEqual((path / "proof.md").exists(), bool(claim["proof"]), name)
+            if claim["proof"]:
+                text = (path / "proof.md").read_text(encoding="utf-8").split("\n", 1)[1]
+                shown = [w for kind, x in claim["proof"] for w in words(list(x.values()) if kind == "table" else x)]
+                self.assertEqual(shown, words(re.sub(r"(?m)^\d+\. ", "", text)), name)
+
+    def test_a_proof_line_the_site_cannot_draw_is_refused(self):
+        self.assertEqual(dashboard.blocks("# T\n\na\n\n1. b\n2. c\n"), [("p", "a"), ("ol", ["b", "c"])])
+        for bad in ("# T\na\nb", "# T\n\n- a\nb", "# T\n### a", "# T\n```"):
+            with self.assertRaises(ValueError):
+                dashboard.blocks(bad)
 
     def test_first_candidate_is_right_exactly_when_the_checker_says_so(self):
         for lang in self.data["languages"]:

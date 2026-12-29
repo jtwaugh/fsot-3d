@@ -103,7 +103,7 @@ h1 { font-size: clamp(32px, 3.6vw, 44px); letter-spacing: -0.02em; margin: 0; }
 h2 { font-size: 27px; letter-spacing: -0.015em; margin: 40px 0 10px; }
 h3 { font-size: 20px; letter-spacing: -0.01em; margin: 28px 0 8px; }
 .record p, .record ul, .lead { max-width: 65ch; }
-.record .body > p, .record .body li, .stage > p, .stage > ul li, .why dd { font: 18.5px/1.62 var(--words); }
+.record .body > p, .record .body li, .stage > p, .stage > ul li, .stage > ol li, .why dd { font: 18.5px/1.62 var(--words); }
 .record .body > .key, .record .body > .muted, .record .body > p.row, .stage > .key, .stage > .muted, .stage > p.row { font: 14.5px/1.55 var(--ui); }
 .lead, .hero .thesis { font: 20.5px/1.54 var(--words); margin: 14px 0 0; }
 header > .ipa { font-size: 22px; margin: 4px 0 0; }
@@ -191,6 +191,13 @@ th, td { text-align: left; vertical-align: top; }
 .step-tag { line-height: 1.2; letter-spacing: 0.08em; margin-bottom: 8px; }
 .stage h2 { margin: 0 0 14px; font-size: clamp(24px, 2.5vw, 30px); }
 .stage h3 { margin-top: 26px; }
+.stage h3 small { font: 14px var(--ui); color: var(--soft); letter-spacing: 0; }
+.pairs { margin: 0; max-width: 65ch; }
+.pairs > div { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.pairs dt { font-weight: 600; }
+.pairs dd { margin: 3px 0 0; color: var(--soft); overflow-wrap: anywhere; }
+.stage > ol { max-width: 65ch; }
+.stage > .formula { margin-left: 28px; }
 
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 20px 0; }
 .stat { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; background: var(--page); border: 1px solid var(--line); border-radius: 4px; text-decoration: none; color: inherit; transition: border-color 0.15s, background 0.15s; }
@@ -260,6 +267,7 @@ label.row input { width: 220px; }
 
 /* An overview: the table a section opens on */
 .record .overview td { min-width: 0; overflow-wrap: anywhere; }
+.record .overview .claims td:nth-child(2) { white-space: nowrap; }
 .record .overview .counts td { min-width: 44px; }
 .overview td a.n { display: inline-block; min-width: 32px; }
 .counts small a { color: inherit; }
@@ -299,6 +307,11 @@ label.row input { width: 220px; }
   .record .overview .counts th, .record .overview .counts td { padding-right: 7px; font-stretch: 85%; overflow-wrap: normal; }
   .record .overview .counts thead th { font-size: 13px; }
   .counts small { font-size: 12.5px; }
+  .claims, .claims tbody, .claims tr, .claims tbody th, .claims td { display: block; }
+  .claims thead { display: none; }
+  .claims tr { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .record .overview .claims tbody th, .record .overview .claims td { padding: 3px 0; border: 0; }
+  .claims td:nth-child(3)::before { content: "How new: "; color: var(--soft); }
   .record .trial th, .record .trial td { padding: 10px 8px; }
   .record .trial thead th { min-width: 72px; font-size: 13px; font-stretch: 80%; }
   .trial tbody th { min-width: 128px; }

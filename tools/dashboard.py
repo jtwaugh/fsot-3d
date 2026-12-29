@@ -399,6 +399,48 @@ def markdown_tables(text):
     return out
 
 
+def blocks(text):
+    """A proof as [(kind, content)], for the shapes the proofs use. Its first line, the title, is left out."""
+    out = []
+    for line in text.splitlines()[1:]:
+        kind, words = "p", line.strip()
+        if not words:
+            out.append(("gap", None))
+            continue
+        if line.startswith("|"):
+            kind, words = "table", [line]
+        elif line.startswith("## "):
+            kind, words = "heading", line[3:]
+        elif m := re.match(r"(-|\d+\.) (.*)", line):
+            kind, words = "ul" if m[1] == "-" else "ol", [m[2]]
+        elif line.startswith("  "):
+            kind = "formula"
+        elif re.match(r"\s|#|>|```", line) or out and out[-1][0] not in ("gap", "heading"):
+            raise ValueError(f"a proof has a line of a kind the site cannot draw: {line[:60]}")
+        if out and out[-1][0] == kind and isinstance(words, list):
+            out[-1][1].extend(words)
+        else:
+            out.append((kind, words))
+    shown = [b for b in out if b[0] != "gap"]
+    tables = [{"header": h, "rows": r} for k, b in shown if k == "table" for _, h, r in markdown_tables("\n".join(b))]
+    return [(k, tables.pop(0) if k == "table" else b) for k, b in shown]
+
+
+def claim(path, plain):
+    """A claim card with its proof, as the site shows it."""
+    c, proof = tomllib.loads(path.read_text(encoding="utf-8")), path.parent / "proof.md"
+    dated = lambda rows, *keys: [{"date": str(r["date"]), **{k: r.get(k) for k in keys}} for r in rows]  # noqa: E731
+    return {
+        **{k: c[k] for k in ("title", "kind", "status", "statement", "hypotheses", "novelty")},
+        **{k: c.get(k) for k in ("outside_test", "unvaried", "notes")},
+        "plain": plain,
+        "argument": re.sub(r"^proof\.md\. | See proof\.md\.$", "", c.get("argument", "")),
+        "proof": blocks(proof.read_text(encoding="utf-8")) if proof.exists() else None,
+        "reviews": dated(c["reviews"], "by", "result"),
+        "tests": dated(c["kill_runs"], "result", "tested", "tested_to", "violation_from"),
+    }
+
+
 def table(path, heading):
     found = [t for t in markdown_tables((ROOT / path).read_text(encoding="utf-8")) if t[0] == heading]
     if len(found) != 1:
@@ -462,18 +504,11 @@ def collect():
     slugs(languages)
     notes = prose("notes.toml")
     paths = sorted(ROOT.glob("claims/*/card.toml"))
-    cards = [tomllib.loads(p.read_text(encoding="utf-8")) | {"proof": (p.parent / "proof.md").exists()} for p in paths]
     return {
         "grammars": machines,
         "languages": languages,
         "claims": {
-            c["id"]: {
-                **{k: c[k] for k in ("title", "kind", "status", "statement", "novelty", "proof")},
-                "plain": notes["plain"][c["id"]],
-                "reviews": len(c.get("reviews", [])),
-                "tests": [{k: r.get(k) for k in ("result", "tested")} for r in c.get("kill_runs", [])],
-            }
-            for c in cards
+            p.parent.name[:5]: claim(p, notes["plain"][p.parent.name[:5]]) for p in paths
         },
         "choices": prose("choices.toml")["choice"],
         "notes": notes["note"],

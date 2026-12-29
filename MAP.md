@@ -22,7 +22,7 @@ Where things are, so that nobody has to search for them. `tests/test_map.py` fai
 | A language's data | `evidence/<language>/forms.toml` | `python3 tools/evidence.py <language>` |
 | A language's constraints | `src/fsot/models.py`, one function per language, listed in `models()` | The language's class in `tests/test_fragments.py` |
 | The engine | `SPEC.md` first, then `src/fsot/` and `rust/src/` | `python3 tools/test.py` |
-| A claim | `claims/C-…/card.toml`, and its row in `lit/novelty.md` | `python3 tools/cards.py` |
+| A claim | `claims/C-…/card.toml` and `proof.md`, and its row in `lit/novelty.md` | `python3 tools/cards.py`, then `python3 tools/dashboard.py --site` |
 
 ## Engine: `src/fsot/`
 
