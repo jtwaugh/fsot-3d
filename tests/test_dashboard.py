@@ -49,6 +49,34 @@ class Dashboard(unittest.TestCase):
         for name, claim in data["claims"].items():
             self.assertTrue(claim["plain"], name)
 
+    def test_addresses_written_in_the_page_lead_somewhere(self):
+        """Sections, the Guide's steps, renamed sections, and records named outright in app.js or index.html."""
+        slug = lambda *parts: re.sub(r"[^A-Za-z0-9]+", "-", "-".join(parts)).strip("-")
+        app = (ROOT / "dashboard" / "app.js").read_text(encoding="utf-8")
+        block = re.search(r"const SECTIONS = \[\n(.*?)\n\];", app, re.S)[1]
+        sections = re.findall(r'^ +(?:\{ )?id: "([a-z]+)", name: "', block, re.M)
+        self.assertEqual(
+            sections, ["start", "languages", "words", "grammars", "comparisons", "claims", "literature"]
+        )
+        steps = re.findall(r'\["([a-z0-9-]+)", "', re.search(r"const STEPS = (\[\[.*?\]\]);", app, re.S)[1])
+        self.assertEqual(len(steps), 7)
+        for step in steps:
+            self.assertTrue(f'stage("{step}"' in app or f'id: "at-{step}"' in app, step)
+        renamed = dict(re.findall(r'(\w+): "(\w+)"', re.search(r"const RENAMED = \{(.*?)\}", app)[1]))
+        self.assertEqual(renamed, {"choices": "comparisons", "sources": "literature"})
+        known = {*sections, *steps, "rules"}
+        known |= {f["slug"] for lang in self.data["languages"] for f in lang["forms"]}
+        known |= {slug("source", x) for x in ["novelty", "background", "candidates"]}
+        known |= {slug("claim", c.lower()) for c in self.data["claims"]}
+        known |= {slug("choice", c["id"]) for c in self.data["choices"]}
+        known |= {slug("note", n["id"]) for n in self.data["notes"]}
+        page = app + (ROOT / "dashboard" / "index.html").read_text(encoding="utf-8")
+        used = re.findall(r'\bgo\("([A-Za-z0-9-]+)",|href[:=] ?"#([A-Za-z0-9-]+)"', page)
+        self.assertGreater(len(used), 20)
+        for address in {(a or b).split("--")[0] for a, b in used}:
+            self.assertIn(address, known)
+        self.assertLessEqual(set(renamed.values()), known)
+
     def test_each_word_cites_the_publication_it_was_copied_from(self):
         named = {}
         for lang in self.data["languages"]:

@@ -137,6 +137,7 @@ function machineGraph(machine) {
 // ---- addresses
 
 // Every record has a plain address, such as #word-tsonga-16a, and may add a tab: #word-tsonga-16a--structure.
+// A section's address may add filters: #words--language-tsonga--verdict-wrong.
 // Only letters, digits and hyphens, because a published page passes nothing else on.
 const slug = (...parts) => parts.join("-").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const ruleName = (name) => title(name.replace(/_/g, " ")).replace(/\bocp\b/gi, "OCP");
@@ -526,6 +527,9 @@ function whyTab(f) {
 const publication = (f) => f.lang.publications.find((p) => !p.key || f.id.startsWith(p.key + "-"));
 const cite = (f) => `${publication(f).name}, ${publication(f).unit} ${f.page}`;
 
+// A language can have more than one word list, as Tlingit does.
+const tongues = (langs) => new Set(langs.map((l) => l.name.split(",")[0].replace(/ \(.*/, ""))).size;
+
 // ---- records
 
 // A record: heading, status, a grid of fields, and tabs that each have an address.
@@ -564,8 +568,9 @@ function wordRecord(f, tab, extra) {
 }
 
 function fitText(g) { return `${g.judged.length - g.run.misses.length} of ${g.judged.length} right`; }
+const memoryClaims = (g) => claims.filter((c) => c.id === g.claim || (g.language === "tsonga" && c.id === "C-006"));
 function grammarRecord(g, tab) {
-  const claim = claims.filter((c) => c.id === g.claim || (g.language === "tsonga" && c.id === "C-006"));
+  const claim = memoryClaims(g);
   const list = [h("p", {}, "Most important first. A lower rule matters only when every rule above it is tied.", g.run ? " A rule rules a candidate out when it is the highest rule on which that candidate does worse than the winner. It settles a word when that candidate is the runner-up." : ""),
     h("div", { class: "scroll" }, h("table", { class: "ranking" }, h("thead", {}, h("tr", {}, ["", "Rule", ...(g.run ? ["Words where it rules a candidate out", "Words it settles"] : [])].map((t) => h("th", { scope: "col" }, t)))),
       h("tbody", {}, g.rules.map((r) => h("tr", {}, h("td", { class: "n" }, r.rank), h("th", { scope: "row" }, go(r.slug, ruleName(r.name)), h("small", {}, r.about)), g.run ? [h("td", { class: "n" }, r.excludes.length), h("td", { class: "n" }, r.decides.length)] : null))))),
@@ -593,7 +598,7 @@ function ruleRecord(c) {
   const g = c.grammar;
   return record({
     name: ruleName(c.name), lead: c.about,
-    fields: [["Grammar", go(g.slug, g.title)], ["Rank", `${c.rank} of ${g.rules.length}`], g.run ? ["Words where it rules a candidate out", c.excludes.length] : null, g.run ? ["Words it settles", c.decides.length] : null, ["Name in the code", h("code", {}, c.name)]],
+    fields: [["Grammar", go(g.slug, g.title)], ["Rank", [`${c.rank} of ${g.rules.length}. `, go("rules", "Compare rules")]], g.run ? ["Words where it rules a candidate out", c.excludes.length] : null, g.run ? ["Words it settles", c.decides.length] : null, ["Name in the code", h("code", {}, c.name)]],
     body: [
       c.machine ? [h("h2", {}, "The machine that checks it"),
         h("p", {}, c.reads ? `It reads the ${cap(c.reads)} layer${c.reads.length > 1 ? "s" : ""} one slot at a time and remembers only which circle it is on. -H means the H started on an earlier slot. ` : "It reads the word one symbol at a time and remembers only which circle it is on. ",
@@ -757,19 +762,22 @@ function levelled(input, points) {
 }
 
 const deeper = (label, ...kids) => h("details", { class: "deeper" }, h("summary", {}, label), ...kids);
-const stage = (id, num, kicker, heading, ...kids) => h("section", { class: "stage", id, tabindex: "-1" },
-  h("p", { class: "step-tag" }, `${num} / 06 · ${kicker}`), h("h2", {}, heading), ...kids);
-const jumpTo = (id) => { const el = document.getElementById(id); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.focus({ preventScroll: true }); } };
+// The Guide's steps, each with its own address. The element's id differs from the address (at-step-1 for
+// #step-1), so that the browser does not scroll by itself before route() has saved the old position.
+const STEPS = [["step-1", "Unwritten computation"], ["step-2", "The finite-memory cliff"], ["step-3", "Multipartite tiers"],
+  ["step-4", "Economy in bits"], ["step-5", "Historical sediment"], ["step-6", "The philosophical stake"], ["essays", "Essays"]];
+const stage = (id, num, heading, ...kids) => h("section", { class: "stage", id: "at-" + id, tabindex: "-1" },
+  h("p", { class: "step-tag" }, `${num} / 06 · ${STEPS.find(([x]) => x === id)[1]}`), h("h2", {}, heading), ...kids);
 
 function start() {
-  const built = grammars.filter((g) => g.run), tongues = (langs) => new Set(langs.map((l) => l.name.split(",")[0].replace(/ \(.*/, ""))).size;
+  const built = grammars.filter((g) => g.run);
   const all = orders(PLURAL.rules.map((_, i) => i)), patterns = new Set(all.map((o) => plurals(o).join())), conceivable = PLURAL.words.reduce((n, w) => n * w.candidates.length, 1);
   const english = all.filter((o) => plurals(o).join() === plurals(all[0]).join()).length;
   const unmodelled = tongues(DATA.languages) - tongues(built.map((g) => g.lang));
   const next = (id) => notes.find((n) => n.id === id), why = (list) => h("dl", { class: "why" }, list.map(([link, text]) => [h("dt", {}, link), h("dd", {}, text)]));
   const explanandum = (target, steps, label, text) => h("li", {},
     h("span", {}, h("b", {}, label + "."), " ", text),
-    h("button", { type: "button", class: "jump", "aria-label": `Jump to ${label} (${steps})`, onclick: () => jumpTo(target) }, steps + " →"));
+    h("a", { class: "jump", href: "#" + target, "aria-label": `Jump to ${label} (${steps})` }, steps + " →"));
   const stat = (slug_, k, v, d) => h("a", { class: "stat", href: "#" + slug_ },
     h("span", { class: "stat-k" }, k), h("span", { class: "stat-v" }, v), h("span", { class: "stat-d" }, d));
   return [
@@ -781,15 +789,15 @@ function start() {
       h("div", { class: "hero-actions" },
         h("a", { class: "pill cta", href: "#word-paraguayan-guarani-CS23-14b--structure--3d" }, "Spin a word in 3D →"),
         h("a", { class: "pill", href: "#word-kinyarwanda-19Hs-3--structure--3d" }, "Kinyarwanda tone in 3D →"),
-        h("button", { type: "button", class: "pill", onclick: () => jumpTo("step-1") }, "Read from 01 ↓")),
+        h("a", { class: "pill", href: "#step-1" }, "Read from 01 ↓")),
       h("ul", { class: "explananda" },
         explanandum("step-1", "01–02", "Competing rules and fixed memory", "How unwritten sound rules work on words of any length—and why strictly ranking rules (so a top rule can never be outvoted) can demand endless counting, whereas adding up whole-number or fractional weights for local rules always runs on a fixed-size memory."),
         explanandum("step-3", "03–04", "Emergent multipartite tiers and economy in bits", "How words act as parallel sound layers hinged on a shared timeline (drawn flat and in interactive 3D)—and our novel mathematical extension of the economy principle, counting total description length in bits so every proposed layer or rule must earn its keep instead of coming from a preset universal menu."),
         explanandum("step-5", "05", "Where new distinctions come from", "Compression only filters today’s words; it cannot invent new sound contrasts. Speech physics and historical sound changes create live differences—and even a vanished sound can leave a lasting split in a language’s grammar."),
         explanandum("step-6", "06", "Philosophy and AI language models", "How this picture engages philosophers Gilles Deleuze and Félix Guattari’s critique of rigid, preset linguistic categories—and their call for a linguistics of continuous variation, like a smooth pitch glide rather than fixed notes—where fixed-memory math sets a sharp limit on how continuous weights can be; plus why short, testable grammars still matter alongside large language models.")),
-      h("p", { class: "cue" }, `Read in order from 01 below—every technical term is introduced as we go, no linguistics background required—or jump to any step. Use the bar above to browse the Guide essays plus all ${words.length} words, ${grammars.length} grammars, their ${rules.length} individual rules, ${choices.length} bit-length comparisons (“Choices”), ${claims.length} mathematical claims (“Claims”, ${claims.filter((c) => c.proof).length} with a written-out proof), and ${sources.length} published sources.`)),
+      h("p", { class: "cue" }, `Read in order from 01 below—every technical term is introduced as we go, no linguistics background required—or jump to any step. Use the menu to browse the Guide essays plus all ${words.length} words, ${grammars.length} grammars, their ${rules.length} individual rules, ${choices.length} bit-length comparisons (“Comparisons”), ${claims.length} mathematical claims (“Claims”, ${claims.filter((c) => c.proof).length} with a written-out proof), and ${sources.length} published sources.`)),
     h("div", { class: "body guide" },
-      stage("step-1", "01", "Unwritten computation", "You resolve competing sound rules without knowing it",
+      stage("step-1", "01", "You resolve competing sound rules without knowing it",
         h("p", {}, "Start with something you already do. Here is one ", say("wug"), ". Now there are two of them. There are two… Say it aloud. Then do the same with one ", say("blick"), ", and with one ", say("niss"), "."),
         h("p", {}, "If you speak English you probably said ", say("wug-z"), ", ", say("blick-s"), ", and ", say("niss-iz"), " (with the short vowel of ", say("bit"), "). Three different endings, on words you had never met. In 1958 psycholinguist Jean Berko tested made-up words like these on children of four to seven; they mostly managed the first two kinds, while ", say("-iz"), " was still hard for them. Because you had never heard those plurals, you were not repeating them from memory—you were working them out with an unwritten ", h("b", {}, "grammar"), " of sound (", h("b", {}, "phonology"), ")."),
         h("p", {}, "Suppose the plural ending has one stored starting form—linguists call that the ", h("b", {}, "input"), " (or ", h("b", {}, "underlying form"), ")—namely ", say("z"), ", as in ", say("bees"), ", and the grammar turns it into a spoken ", h("b", {}, "output"), ". Put a finger on your throat and say ", say("zzz"), ", then ", say("sss"), ". The first buzzes (", h("b", {}, "voiced"), "); the second does not (", h("b", {}, "voiceless"), "). Likewise ", say("b, d, g"), " buzz and ", say("p, t, k"), " do not. Now suppose four goals govern the spoken result—linguists call them ", h("b", {}, "constraints"), " because they state goals rather than step-by-step instructions (in tables and menus on this site we often shorten that to ", h("b", {}, "rules"), "):"),
@@ -810,7 +818,7 @@ function start() {
           h("p", {}, "Before 1993, phonologists mostly wrote step-by-step rewrite rules: first insert ", say("i"), " between hissing sounds; second turn ", say("z"), " into ", say("s"), " after a voiceless sound. Swap the steps and ", say("bus"), " becomes ", say("bus-is"), ". In 1970 phonologist Charles Kisseberth showed that in Yawelmani (a Yokuts language of California), several separate rewrite rules all conspired to avoid the same consonant clusters (groups of consonants standing side by side), with nothing in the rules stating that shared goal. OT turns the goals themselves into constraints."),
           h("p", {}, "This basic version of OT did not win on every point. Sometimes a later sound change hides the reason for an earlier one (opacity): many Americans keep the vowel of ", say("writer"), " shorter than in ", say("rider"), ", as before the ", say("t"), " of ", say("write"), ", even though that ", say("t"), " has become a quick ", say("d"), "-like tap sounding just like the ", say("d"), " in ", say("rider"), ". Step-by-step rules describe that easily; basic OT has a hard time with it."))),
 
-      stage("step-2", "02", "The finite-memory cliff", "Strict rankings can count forever; fractional weights stay bounded",
+      stage("step-2", "02", "Strict rankings can count forever; fractional weights stay bounded",
         h("p", {}, "A real grammar has to judge candidates for words of any length—and strict ranking is not the only way to score them. Instead of a strict hierarchy, you can assign each constraint a numerical ", h("b", {}, "weight"), " (more points for important rules, lowest total score wins). That older rival is ", h("b", {}, "Harmonic Grammar (HG)"), ". The crucial difference is whether several small rule breaks can add up to outvote a bigger one."),
         h("p", {}, "In Paraguayan Guarani, ", say("aipytyvõ"), " (", say("ai-py-ty-võ"), ", “I help”) has four syllables (here ", say("ai"), " is one syllable and ", say("y"), " is a vowel) and is stressed on the last one. Only that final vowel starts out ", h("b", {}, "nasal"), " (spoken with air flowing through the nose, marked by the ", h("code", {}, "~"), " on ", say("õ"), "); the earlier syllables start out ", h("b", {}, "oral"), " (air only through the mouth). Yet nasality spreads leftward across the word, nasalizing the vowels and buzzing consonants while voiceless ", say("p"), " and ", say("t"), " let it pass through."),
         worked(),
@@ -830,17 +838,17 @@ function start() {
             h("li", {}, h("b", {}, "Fractional weights are the exact cut-off (C-010)."), " Consider any fixed-memory rulebook of allowed sound changes where every change has a non-negative cost and the grammar cannot insert infinitely many sounds for free. An additive scoring rule guarantees that every strictly local grammar runs on fixed memory if and only if its scores can be written as whole-number multiples of one smallest positive unit—that is, rational weights (", go("claim-c-010", "Claim C-010"), "). Strict rankings break fixed memory by stacking an infinite hierarchy of incomparable levels; ", h("i", {}, "irrational"), " weight ratios like 1 : √2 keep score gaps inside a bounded interval yet can pack infinitely many distinct gap sizes into that interval, still breaking fixed memory."),
             h("li", {}, h("b", {}, "Size limits, non-local rules, and decidability (C-003, C-004, C-011)."), " Fixed memory does not guarantee a small machine: a family of strictly local weighted grammars (weights 3 and 1, banning patterns of length ", h("i", {}, "p"), ") needs only 2", h("i", {}, "p"), " − 1 states just to scan and score a candidate, yet every transducer that takes an input and outputs the optimal winner needs at least 2", h("sup", {}, h("i", {}, "p"), "−1"), " states (", go("claim-c-004", "Claim C-004"), "). Dropping locality breaks weights too: a single non-local rule with a three-state memory of its own lets Harmonic Grammar count majorities (", go("claim-c-003", "Claim C-003"), "). Finally, ", go("claim-c-011", "Claim C-011"), " shows that a fixed-memory machine can output a grammar’s winners exactly when another fixed-memory machine can compute each word’s lowest cost along at most one accepting computation path per input (without ambiguity)—which makes it ", h("b", {}, "decidable"), " (guaranteed to have a terminating yes-or-no test) whether a rational-weight grammar compiles to fixed memory.")))),
 
-      stage("step-3", "03", "Multipartite tiers", "Words act like layered graphs, not flat strings—and unconstrained layers make locality empty",
-        h("p", {}, "Step 02 treated words as flat lines of letters, where “local” meant inspecting immediate neighbours. Real speech sounds rarely stay that tidy: a sound rule routinely skips over consonants or syllables in between. To keep those long-range patterns local—and still checkable on fixed memory—linguists represent a word as parallel layers, called ", h("b", {}, "tiers"), ", pinned to a shared timeline of syllables or timing beats (called ", h("b", {}, "moras"), ", where a short vowel takes one beat and a long vowel takes two). Lines called ", h("b", {}, "links"), " connect a single sound property—such as one high pitch or one nasal stretch—to all the beats that share it, turning each word into a multi-layer ", h("b", {}, "graph"), " of ", h("b", {}, "multipartite tiers"), ". Open the ", go("words", "Words"), " tab—or ", go("word-paraguayan-guarani-CS23-14b--structure--3d", "spin Guarani “I help” directly in 3D"), "—to inspect these graphs flat or as rotatable 3D pages hinged on a spine."),
+      stage("step-3", "03", "Words act like layered graphs, not flat strings—and unconstrained layers make locality empty",
+        h("p", {}, "Step 02 treated words as flat lines of letters, where “local” meant inspecting immediate neighbours. Real speech sounds rarely stay that tidy: a sound rule routinely skips over consonants or syllables in between. To keep those long-range patterns local—and still checkable on fixed memory—linguists represent a word as parallel layers, called ", h("b", {}, "tiers"), ", pinned to a shared timeline of syllables or timing beats (called ", h("b", {}, "moras"), ", where a short vowel takes one beat and a long vowel takes two). Lines called ", h("b", {}, "links"), " connect a single sound property—such as one high pitch or one nasal stretch—to all the beats that share it, turning each word into a multi-layer ", h("b", {}, "graph"), " of ", h("b", {}, "multipartite tiers"), ". Open the ", go("words", "Words"), " section—or ", go("word-paraguayan-guarani-CS23-14b--structure--3d", "spin Guarani “I help” directly in 3D"), "—to inspect these graphs flat or as rotatable 3D pages hinged on a spine."),
         h("p", {}, "Real languages rely on these parallel layers constantly. In Finnish, vowels made toward the front of the mouth (", say("ä, ö, y"), ") and vowels made toward the back (", say("a, o, u"), ") avoid mixing inside a word—a pattern linguists call ", h("b", {}, "vowel harmony"), "—regardless of how many consonants—or the two “neutral” vowels ", say("i"), " and ", say("e"), ", which pair freely with either set—sit between them. In Tsonga, a high pitch spreads rightward across syllables until a buzzing consonant like ", say("b, d, g,"), " or ", say("z"), "—or a consonant spoken with breathy airflow—stops it. In Kinyarwanda (the language of Rwanda), a high pitch shifts leftward toward the start of a verb while tracking which meaningful word-piece (", h("b", {}, "morpheme"), ", such as a verb root or ending) it belongs to."),
         h("p", {}, `Our database holds ${words.length} words from ${tongues(DATA.languages)} languages (${DATA.languages.length} word lists, because Tlingit—an Indigenous language of Alaska and northwestern Canada—has two published sources that disagree on certain tone patterns). Strip away every layer except the single target layer the grammar is predicting (called the `, h("b", {}, "surface tier"), " on this site—for example, tone alone without consonants or word-pieces), and check whether two words with different spoken outputs collapse into identical inputs. In 7 of the 12 lists, any grammar that assigns one winner per input and sees only that target layer must get words wrong (", go("choice-tiers", "layer-deletion test"), "). Extra context—voicing, stress, or word-piece boundaries—is forced by the data."),
         h("p", {}, "Placing that extra context on parallel layers turns long-distance patterns into local checks on their own layer (", h("b", {}, "tier-local"), " rules). A fixed-memory machine reads one vertical slice of all layers per timing slot, and even when a layer skips empty slots, cutting a word in half severs at most one link per layer. So the fixed-memory theorem for rational weights (", go("claim-c-002", "Claim C-002"), ") carries over to multi-layer graphs (", go("claim-c-005", "Claim C-005"), ") whenever every constraint has ", h("b", {}, "bounded carry-over"), ": swapping the second half of one candidate pronunciation onto the first half of another (for the same input) changes the violation count by at most a fixed constant, no matter how long the word is."),
         h("p", {}, "There is a well-known loophole, however. Any fixed-memory pattern can be disguised as a simple neighbour check on a graph: run the memory machine ahead of time on the input, write its current memory state onto every slot as a brand-new layer, and then merely check that each adjacent pair of states and symbols matches a legal step. Because you can smuggle arbitrary memory into a fake layer, saying “this pattern is local on some layer” proves nothing unless something restricts which layers you are allowed to posit.")),
 
-      stage("step-4", "04", "Economy in bits", "Minimum Description Length replaces a hardcoded universal menu",
+      stage("step-4", "04", "Minimum Description Length replaces a hardcoded universal menu",
         h("p", {}, "There are two ways to stop linguistic theories from inventing arbitrary layers and categories."),
         h("p", {}, "The first is the mainstream Chomskyan method: build each language’s formal grammar out of a preset universal menu of built-in sound categories. In 1952, linguists Roman Jakobson, Gunnar Fant, and Morris Halle proposed a small universal table of acoustic on/off sound properties called ", h("b", {}, "features"), "—written with ", h("code", {}, "+"), " or ", h("code", {}, "−"), ", such as ", h("code", {}, "[±voice]"), " (buzzing vs. not), ", h("code", {}, "[±nasal]"), " (nasal vs. oral), and ", h("code", {}, "[±back]"), " (back vs. front vowel). In 1968, Noam Chomsky and Morris Halle rebuilt that universal feature table around vocal-tract movements and paired it with step-by-step ordered sound rules; classical Optimality Theory later extended the same universal-menu approach by proposing a single universal inventory of constraints shared by all languages. To be fair, that paradigm worked remarkably well: it turned messy sound changes into explicit, falsifiable systems and unified patterns across hundreds of languages. Our objection is not that it failed, but that it bakes a language’s categories in from the start instead of asking how they earn their keep. (Within phonology, Larry Hyman—who studied how automatic physical effects of speech harden into grammar rules—Juliette Blevins—who proposed ", h("i", {}, "Evolutionary Phonology"), ", tracing sound patterns to recurring mishearings and shifts across generations—and Jeff Mielke—who surveyed hundreds of languages to argue that sound classes emerge from usage and history rather than an innate feature table—have long argued for emergent categories instead.)"),
-        h("p", {}, "The second way—the one this site tests—is ", h("b", {}, "Minimum Description Length (MDL)"), ", also called ", h("b", {}, "economy"), " across the other tabs (", go("note-economy", "who judges the grammars?"), "). Instead of hardcoding a universal menu of layers and features, fix one explicit yardstick: count everything you have to write down, in ", h("b", {}, "bits"), " (yes-or-no answers)—the grammar’s layers, labels, memory states, and constraints, plus the cost of spelling out the words and any remaining exceptions—and prefer the shortest total. This descends from Noam Chomsky’s 1950s proposal that linguistics needs an explicit simplicity metric to score competing grammars: linguists John Goldsmith and Jason Riggle (2012) measured Finnish vowel harmony in bits to show that a vowel layer compresses a word list dramatically, and Ezer Rasin and Roni Katzir (2016) applied Minimum Description Length to Optimality Theory to select both constraints and rankings from examples."),
+        h("p", {}, "The second way—the one this site tests—is ", h("b", {}, "Minimum Description Length (MDL)"), ", also called ", h("b", {}, "economy"), " across the other sections (", go("note-economy", "who judges the grammars?"), "). Instead of hardcoding a universal menu of layers and features, fix one explicit yardstick: count everything you have to write down, in ", h("b", {}, "bits"), " (yes-or-no answers)—the grammar’s layers, labels, memory states, and constraints, plus the cost of spelling out the words and any remaining exceptions—and prefer the shortest total. This descends from Noam Chomsky’s 1950s proposal that linguistics needs an explicit simplicity metric to score competing grammars: linguists John Goldsmith and Jason Riggle (2012) measured Finnish vowel harmony in bits to show that a vowel layer compresses a word list dramatically, and Ezer Rasin and Roni Katzir (2016) applied Minimum Description Length to Optimality Theory to select both constraints and rankings from examples."),
         h("div", { class: "stats" },
           stat("choice-finnish", "Finnish · 91,636 words", "67 → 33,529 bits", "Front/back vowel layer cost vs. saved over an adjacent-letter baseline."),
           stat("choice-aga", "Kinyarwanda · 94 verbs", "12–19 vs. 41–56", "Tagging the ending -aga beats listing the 4 missed verbs as exceptions."),
@@ -852,7 +860,7 @@ function start() {
           h("li", {}, h("b", {}, "Economy does not explain strict ranking."), " We wondered whether economy might explain why languages would use strict rankings instead of weights—if a fitting ranking always took fewer bits to specify than fitting weights. In information theory, picking a fitting option out of all possibilities costs −log₂(", h("i", {}, "p"), ") bits (the base-2 logarithm of the share ", h("i", {}, "p"), " that fits: 1 in 4 costs 2 bits; 1 in 8 costs 3 bits). Our database holds 11 hand-written language grammars across 8 languages, including 2 deliberately weaker test variants that fail to fit (for Western Bade and Guarani). Of the remaining 9 main grammars (leaving aside the few known out-of-scope misses in Bemba, Kinyarwanda, and Tlingit), we tested 7—omitting the two largest, Copperbelt Bemba and Kinyarwanda—and refuted the guess (", go("choice-ranking", "see the numbers"), "): rankings took fewer bits in 4 grammars, weights in 2, and 1 tied. When two lower rules can team up against a higher one, a larger share of weightings fit the data than strict rankings do—so economy gives no automatic edge to strict ranking over the weighted grammars of Step 02."),
           h("li", {}, h("b", {}, "Not assumption-free—and searching for rules stays hard."), " The notation you use to write grammars still sets the exchange rate between a label and a memory state, so economy removes a preset universal menu of sound features, not every built-in assumption about simplicity. Nor does it make discovering new constraints easy: when no ranking fits a word list, deciding whether banning one new class of sounds repairs the grammar is computationally as hard as classic search puzzles (", go("claim-c-009", "Claim C-009"), ")."))),
 
-      stage("step-5", "05", "Historical sediment", "Compression only filters; history supplies the differences",
+      stage("step-5", "05", "Compression only filters; history supplies the differences",
         h("p", {}, "Economy filters; it does not create. Counting bits only sees today’s words and asks what compresses them. If layers and sound features are not switched on from an inborn universal menu, something else has to supply the raw distinctions: history and the physics of speech."),
         h("p", {}, "Look at ", h("b", {}, "Tsua"), "—a separate test case outside our 11-language database—a ", h("b", {}, "click"), " language (using sharp suction consonants made with the tongue) spoken in Botswana (", go("choice-tsua", "why ‘moon’ keeps its high tone"), "). Normally, voiced clicks in Tsua lower a following high pitch. Yet “moon” starts with the exact same voiced click as “chest” today and keeps its high pitch. Comparing Tsua with closely related click languages Gǀui and Kua, linguist Timothy Mathes (2014, 2015) reconstructed that “moon” once began with a ", h("i", {}, "nasal"), " click—still heard in Gǀui and Kua—which did not lower pitch:"),
         table(["Related (Gǀui, Kua)", "Modern Tsua", "Meaning", "What happened"], [
@@ -862,7 +870,7 @@ function start() {
         h("p", { class: "key" }, "Reading the symbols: ", h("code", {}, "ǁ"), " is a lateral click (like the sound used to urge a horse); ", h("code", {}, "ŋ"), " marks a nasal click and ", h("code", {}, "ɡ"), " a voiced one; acute accent (", h("code", {}, "ó"), ") is high pitch, macron (", h("code", {}, "ē"), ") is mid pitch, and unmarked vowels (", h("code", {}, "uu"), ") are low."),
         h("p", {}, "The consonant contrast vanished, yet the pitch split outlived it—a process linguists call ", h("b", {}, "phonologization"), ". Now price what a modern learner should store across the 212 Tsua roots in Mathes’s 2015 counts where lowering is expected (41 unlowered). Every analysis pays the same bits to record which roots resist lowering, so they differ only in the rule overhead. Keeping a vanished starting nasal in memory plus an extra rule to erase it before speaking loses by 12 to 30 bits across two ways of coding rules. That is an information-theoretic cousin of linguist Paul Kiparsky’s (1968) classic argument against “abstract” underlying sounds—stored sounds that never appear aloud in any form of a word and exist only to trigger a rule before being deleted. Storing a pitch directly or storing a plain dictionary tag (a lexical mark) both beat the vanished nasal (and tie each other). History lays down the difference; economy keeps only the residue that pays for itself.")),
 
-      stage("step-6", "06", "The philosophical stake", "Active difference, strata, and why formal grammars still matter alongside AI",
+      stage("step-6", "06", "Active difference, strata, and why formal grammars still matter alongside AI",
         h("p", {}, "This is why the work of French philosopher ", h("b", {}, "Gilles Deleuze"), " (in his 1968 book ", h("i", {}, "Difference and Repetition"), ") and his collaboration with psychoanalyst and philosopher ", h("b", {}, "Félix Guattari"), " (in their 1980 book ", h("i", {}, "A Thousand Plateaus"), ") sharpens what is at stake here. Formal phonology often begins from a preset universal table of static on/off switches (", h("code", {}, "[±voice]"), ", ", h("code", {}, "[±nasal]"), "). Deleuze flips that order: static oppositions are the cooled-down residue of active difference—live physical and historical forces pulling sounds apart, like voicing dragging pitch down, neighbouring sounds bleeding into each other, or consonants merging. In ", h("i", {}, "A Thousand Plateaus"), ", Deleuze and Guattari borrow the geological term ", h("b", {}, "strata"), " for settled layers locked into repeatable code. Put phonological tiers and economy beside that image and the division of labour is plain: the scoring yardstick (compression) is general, but the categories are not. Features, dictionary marks, and layers emerge as historical sediment, kept only while they pay for themselves in bits."),
         h("p", {}, "In Chapter 4 of ", h("i", {}, "A Thousand Plateaus"), " (“Postulates of Linguistics”), Deleuze and Guattari go further—and they had to do serious work to get there. Chomsky’s method of writing each language’s formal grammar from fixed universal constants worked well enough as a scientific engine that they devoted an entire chapter to challenging it. Rejecting ", h("b", {}, "tree-like"), " models—hierarchies anchored in fixed universal constants at a single root, like a branching syntax tree or a preset universal table of sound features—they proposed a ", h("b", {}, "rhizome"), " (an underground stem network with no central root or top-down hierarchy) and a ", h("b", {}, "chromatic linguistics"), " of continuous variation, more like a continuous pitch glide than a keyboard with pre-set frets. ", h("code", {}, "fsot"), " moves partway toward that goal and meets an instructive mathematical wall. Dropping preset feature menus lets historical variation supply a language’s categories, and moving from strict rankings to Harmonic Grammar lets pressures trade off instead of dominating absolutely. Yet our models are already built from discrete symbols rather than continuous sound waves, and ", go("claim-c-010", "Claim C-010"), " adds a second, structural echo: even inside a symbolic grammar, letting trade-off weights vary continuously (irrational ratios like 1 : √2) can break fixed memory over arbitrarily long words. Fixed memory forces any single finite-state grammar’s weights back onto discrete fractions."),
         h("p", {}, "Deleuze and Guattari would still object. ", h("i", {}, "A Thousand Plateaus"), " rejects Chomsky’s formal linguistics and formal rule-systems alike, whereas economy here descends from Chomsky’s own 1950s simplicity metric (", go("note-chomsky", "where Chomsky is still right"), "): we keep his scoreboard while arguing against preset universal inventories. And this philosophical reading is an interpretive lens and working programme, not a theorem—as Step 04 showed, economy often ties between layers, memory states, and plain dictionary marks. For a fuller discussion—including Swiss linguist Ferdinand de Saussure, who founded structural linguistics by arguing that sounds have identity only through their differences from one another—see ", go("note-deleuze", "Deleuze, Guattari, and phonological strata"), "."),
@@ -879,8 +887,8 @@ function start() {
         ["Not shown", "That our grammars predict new words. They were written by hand with these words in view, so a good fit only shows that the rules are internally consistent. Nor do we know whether real speakers rank or add up, whether economy uniquely chooses layers over memory states, or whether inborn phonological universals exist—the emergent-strata picture is a working programme, not a theorem."],
       ]),
 
-      h("h2", {}, "Where next?"),
-      why([[go("note-reading", next("reading").title), next("reading").hook], [go("words", "Browse the words"), "Real words, with their layers in 3D and the competing pronunciations each one beat."], [go("choices", "Browse the economy comparisons (Choices)"), "Bit-length comparisons on Finnish, Kinyarwanda, Tsua, layer deletion, and ranking vs. weights."], [go("note-economy", next("economy").title), next("economy").hook], [go("note-machines", next("machines").title), next("machines").hook]]),
+      h("h2", { id: "at-essays", tabindex: "-1" }, "Where next?"),
+      why([[go("note-reading", next("reading").title), next("reading").hook], [go("words", "Browse the words"), "Real words, with their layers in 3D and the competing pronunciations each one beat."], [go("comparisons", "Browse the economy comparisons"), "Bit-length comparisons on Finnish, Kinyarwanda, Tsua, layer deletion, and ranking vs. weights."], [go("note-economy", next("economy").title), next("economy").hook], [go("note-machines", next("machines").title), next("machines").hook]]),
       h("h3", {}, "Essays and philosophical notes"),
       why(["models", "chomsky", "deleuze"].map((id) => [go("note-" + id, next(id).title), next(id).hook])),
       further([
@@ -900,33 +908,123 @@ function start() {
 
 const fold = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const by = (items, group) => { const out = new Map(); for (const i of items) { const k = group(i); if (!out.has(k)) out.set(k, []); out.get(k).push(i); } return out; };
-const select = (name, options, keep) => ({ name, options, keep });
+const select = (id, name, options, value) => ({ id, name, options, value });
 
+// ---- overviews: what a section opens on
+
+const overview = (name, lead, ...body) => [h("header", {}, h("h1", { tabindex: "-1" }, name), h("p", { class: "lead" }, lead)), h("div", { class: "body overview" }, body)];
+const filtered = (section, picks) => [section, ...Object.entries(picks).filter(([, v]) => v).map(([k, v]) => `${k}-${v}`)].join("--");
+const VERDICTS = ["Right", "Wrong", "Not judged"];
+const verdictId = (v) => slug(v).toLowerCase();
+
+function languagesPage() {
+  return overview("Languages", `${DATA.languages.length} word lists from ${tongues(DATA.languages)} languages, copied from published work. Where a language has more than one grammar, the fit is the best one’s.`,
+    table(["Language", "Family", "Words", "Grammar’s fit", "Layers"], DATA.languages.map((l) => {
+      const count = (v) => l.forms.filter((f) => f.fit === v).length, wrong = count("Wrong"), judged = wrong + count("Right");
+      return [go(slug("source", l.id), l.name), l.family, go(filtered("words", { language: l.id }), l.forms.length),
+        !l.best ? h("span", { class: "muted" }, "No grammar written") : [`${judged - wrong} of ${judged} right`, wrong ? [", ", go(filtered("words", { language: l.id, verdict: "wrong" }), `${wrong} wrong`)] : null],
+        Object.keys(l.tiers).join(", ")];
+    })));
+}
+
+function wordsPage() {
+  const cell = (list, label, picks) => (list.length ? h("a", { class: "n", href: "#" + filtered("words", picks), "aria-label": `${list.length} ${label}` }, list.length) : h("span", { class: "muted" }, "0"));
+  const row = (name, list, picks) => [name, ...VERDICTS.map((v) => cell(list.filter((f) => f.fit === v), `${v.toLowerCase()}, ${picks.language ? languages[picks.language].name : "all languages"}`, { ...picks, verdict: verdictId(v) })), picks.language ? cell(list, languages[picks.language].name, picks) : list.length];
+  const box = table(["Language", ...VERDICTS, "All"], DATA.languages.map((l) => row(l.name, l.forms, { language: l.id }))), [name, ...rest] = row("All", words, {});
+  box.querySelector("table").classList.add("counts");
+  box.querySelector("table").append(h("tfoot", {}, h("tr", {}, h("th", { scope: "row" }, name), rest.map((x) => h("td", {}, x)))));
+  return overview("Words", "A word is right when our grammar for its language picks the form printed in the source. Choose a number to list those words.", box);
+}
+
+function grammarsPage() {
+  const section = SECTIONS.find((x) => x.id === "grammars");
+  return overview("Grammars", "Each grammar is a list of rules in strict order. A grammar for a real language is scored by how many of its words come out right.",
+    h("p", { class: "row" }, h("a", { class: "pill", href: "#rules" }, `Compare all ${rules.length} rules`)),
+    [...by(grammars, section.group)].map(([name, list]) => {
+      const run = list.some((g) => g.run);
+      return [h("h2", {}, name), table(["Grammar", run ? "Fit" : null, "Rules", "Runs on a fixed memory?"].filter(Boolean), list.map((g) => {
+        const claim = memoryClaims(g);
+        return [go(g.slug, g.title), ...(run ? [g.run ? fitText(g) : ""] : []), g.rules.length, claim.length ? claim.map((c) => h("div", {}, go(c.slug, c.plain))) : h("span", { class: "muted" }, "Not shown")];
+      }))];
+    }));
+}
+
+// Rules that share a name sit together. The ones that most grammars use come first.
+function rulesPage() {
+  const groups = [...by(rules, (r) => r.name)].sort(([a, x], [b, y]) => y.length - x.length || ruleName(a).localeCompare(ruleName(b)));
+  const number = (r, list) => (r.grammar.run ? list.length : h("span", { class: "muted" }, "–"));
+  return overview("Compare rules", "Rules with the same name are listed together, though each grammar defines its own. A rank means something only inside its own grammar.",
+    h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Rule", "Grammar", "Rank", "Words where it rules a candidate out", "Words it settles"].map((x) => h("th", { scope: "col" }, x)))),
+      groups.map(([name, list]) => h("tbody", {}, list.map((r, i) => h("tr", { class: i < list.length - 1 ? "same" : "" },
+        i ? h("td", {}) : h("th", { scope: "rowgroup" }, ruleName(name)), h("td", {}, go(r.slug, r.grammar.title)),
+        h("td", { class: "n" }, `${r.rank} of ${r.grammar.rules.length}`), h("td", { class: "n" }, number(r, r.excludes)), h("td", { class: "n" }, number(r, r.decides)))))))),
+    h("p", { class: "key" }, "A dash means the grammar is not run on real words."));
+}
+
+const comparisonsPage = () => overview("Comparisons", "Where two accounts fit the same words, we count what each costs and see which is cheaper.",
+  table(["Comparison", "Verdict", "Status"], choices.map((c) => [go(c.slug, c.title), c.verdict, badge(title(c.status))])));
+
+const claimsPage = () => overview("Claims", ["What we say about grammars in general, how far each proof has been checked, and how new it is. ", go("source-novelty", "Closest published results"), "."],
+  table(["Claim", "Proof", "How new it is"], claims.map((c) => [[go(c.slug, c.plain), h("small", {}, `${c.id}, ${c.status === "draft" ? "draft " : ""}${c.kind}`)], checked(c), markdown(title(c.novelty))])));
+
+function literaturePage() {
+  const used = by(DATA.languages.flatMap((l) => l.publications.map((p) => ({ ...p, lang: l }))), (p) => p.name);
+  return overview("Literature", ["What the words were copied from, and the published results our claims rest on. The word lists themselves are under ", go("languages", "Languages"), "."],
+    h("h2", {}, "Background"), table(["Table", "What it holds"], tables.map((x) => [go(x.slug, x.name), x.sub])),
+    h("h2", {}, "Where the words come from"), table(["Publication", "Used for", "Reference"], [...used].map(([name, list]) => [name, list.map((p) => h("div", {}, go(slug("source", p.lang.id), p.lang.name))), linkify(list[0].text)])));
+}
+
+// ---- sections
+
+// Only a section with a list keeps the list column. `page` is what its own address shows.
+const lists = sources.filter((x) => x.lang), tables = sources.filter((x) => x.table);
+const layerCounts = [...new Set(words.map((f) => f.layers).filter((n) => typeof n === "number"))].sort().map((n) => [String(n), String(n)]);
 const SECTIONS = [
-  { id: "start", name: "Guide", items: [{ slug: "start", title: "Start here" }, ...notes], draw: (x) => (x.slug === "start" ? start() : noteRecord(x)), cols: ["Page"], row: (x) => [x.title], sub: (x) => x.hook },
+  { id: "start", name: "Guide", items: notes, draw: noteRecord, page: start, up: ["essays", "All essays"] },
+  { id: "languages", name: "Languages", group_: "Evidence", items: lists, count: lists.length, draw: sourceRecord, page: languagesPage },
   {
-    id: "words", name: "Words", items: words, draw: wordRecord, group: (f) => f.lang.name,
+    id: "words", name: "Words", group_: "Evidence", items: words, count: words.length, draw: wordRecord, page: wordsPage, group: (f) => f.lang.name,
     cols: ["Word", "Layers", "Verdict"], row: (f) => [f.gloss, f.layers === "short" ? ">" + Object.keys(f.lang.tiers).length : f.layers === "alone" ? h("span", { class: "muted", title: LAYERS.alone }, "–") : f.layers || "", f.fit === "Not judged" ? h("span", { class: "muted" }, "None") : badge(f.fit)], sub: (f) => arrows(f.printed), ipa: true,
     text: (f) => `${f.id} ${f.gloss} ${f.printed} ${f.lang.name}`,
     filters: [
-      select("Language", DATA.languages.map((l) => [l.name, l.name]), (f, v) => f.lang.name === v),
-      select("Verdict", [["Right", "Right"], ["Wrong", "Wrong"], ["Not judged", "Not judged"]], (f, v) => f.fit === v),
-      select("Layers", [["1", "1"], ["2", "2"], ["3", "3"], ...Object.entries(LAYERS)], (f, v) => String(f.layers) === v),
-      select("Shows", Object.entries(KINDS), (f, v) => f.kind === v),
+      select("language", "Language", DATA.languages.map((l) => [l.id, l.name]), (f) => f.lang.id),
+      select("verdict", "Verdict", VERDICTS.map((v) => [verdictId(v), v]), (f) => verdictId(f.fit)),
+      select("layers", "Layers", [...layerCounts, ...Object.entries(LAYERS)], (f) => String(f.layers)),
+      select("shows", "Shows", Object.entries(KINDS), (f) => f.kind),
     ],
   },
-  { id: "grammars", name: "Grammars", items: grammars, draw: grammarRecord, group: (g) => ({ language: "Real languages", thesis: "From the 2018 thesis", claim: "Made up, to test claims" })[g.origin], cols: ["Grammar", "Fit"], row: (g) => [g.title, g.run ? `${g.judged.length - g.run.misses.length}/${g.judged.length}` : ""], sub: (g) => plural(g.rules.length, "rule"), text: (g) => g.title + g.about },
-  { id: "rules", name: "Rules", items: rules, draw: ruleRecord, group: (r) => r.grammar.title, cols: ["Rule", "Rank", "Rules out"], row: (r) => [ruleName(r.name), r.rank, r.grammar.run ? r.excludes.length : ""], text: (r) => `${r.name} ${ruleName(r.name)} ${r.about} ${r.grammar.title}` },
-  { id: "choices", name: "Choices", items: choices, draw: choiceRecord, cols: ["Choice", "Status"], row: (c) => [c.title, badge(title(c.status))], sub: (c) => c.verdict },
-  { id: "claims", name: "Claims", items: claims, draw: claimRecord, cols: ["Claim", "Proof"], row: (c) => [c.plain, badge(checked(c))], sub: (c) => c.id, text: (c) => c.id + c.title + c.plain },
-  { id: "sources", name: "Sources", items: sources, draw: sourceRecord, group: (x) => (x.lang ? "Word lists" : "Literature"), cols: ["Source"], row: (x) => [x.name], sub: (x) => x.sub },
+  { id: "grammars", name: "Grammars", group_: "Analysis", items: grammars, count: grammars.length, draw: grammarRecord, page: grammarsPage, group: (g) => ({ language: "Real languages", thesis: "From the 2018 thesis", claim: "Made up, to test claims" })[g.origin], cols: ["Grammar", "Fit"], row: (g) => [g.title, g.run ? `${g.judged.length - g.run.misses.length}/${g.judged.length}` : ""], sub: (g) => plural(g.rules.length, "rule"), text: (g) => `${g.title} ${g.about} ${g.rules.map((r) => ruleName(r.name)).join(" ")}` },
+  { id: "comparisons", name: "Comparisons", group_: "Results", items: choices, count: choices.length, draw: choiceRecord, page: comparisonsPage },
+  { id: "claims", name: "Claims", group_: "Results", items: claims, count: claims.length, draw: claimRecord, page: claimsPage },
+  { id: "literature", name: "Literature", items: tables, draw: sourceRecord, page: literaturePage },
 ];
-const places = new Map(SECTIONS.flatMap((section) => section.items.map((item) => [item.slug, { section, item }])));
-
-const index = document.querySelector(".index"), pane = document.querySelector(".record"), nav = document.querySelector(".bar nav");
-nav.append(...SECTIONS.map((x) => h("a", { href: "#" + x.id, "data-id": x.id }, x.name, x.id === "start" ? null : h("span", {}, x.items.length))));
+// Addresses from before the sidebar.
+const RENAMED = { choices: "comparisons", sources: "literature" };
+// Everything with an address: sections, their records, the Guide's steps, and rules, which belong to their grammar.
+const places = new Map([
+  ...SECTIONS.flatMap((section) => [[section.id, { section, draw: section.page }], ...section.items.map((item) => [item.slug, { section, draw: (...more) => section.draw(item, ...more), row: item.slug }])]),
+  ...STEPS.map(([id]) => [id, { section: SECTIONS[0], draw: start, step: id }]),
+]);
 {
-  const bar = document.querySelector(".bar");
+  const section = SECTIONS.find((x) => x.id === "grammars");
+  places.set("rules", { section, draw: rulesPage });
+  for (const r of rules) places.set(r.slug, { section, draw: () => ruleRecord(r), row: r.grammar.slug, up: [r.grammar.slug, r.grammar.title] });
+}
+
+const index = document.querySelector(".index"), pane = document.querySelector(".record"), bar = document.querySelector(".bar"), nav = bar.querySelector("nav"), menu = bar.querySelector(".menu");
+const steps = h("ul", { class: "steps" }, STEPS.map(([id, name]) => h("li", {}, h("a", { href: "#" + id, "data-step": id }, name))));
+for (const [group, list] of by(SECTIONS, (x) => x.group_ || x.name)) {
+  const link = (x) => h("a", { href: "#" + x.id, "data-id": x.id }, x.name, x.count ? h("span", {}, x.count) : null);
+  if (list[0].group_) nav.append(h("h2", { id: "group-" + slug(group) }, group), h("ul", { "aria-labelledby": "group-" + slug(group) }, list.map((x) => h("li", {}, link(x)))));
+  else nav.append(...list.map(link), ...(group === "Guide" ? [steps] : []));
+}
+const openMenu = (on) => menu.setAttribute("aria-expanded", String(on));
+menu.addEventListener("click", () => openMenu(menu.getAttribute("aria-expanded") !== "true"));
+nav.addEventListener("click", (e) => { if (e.target.closest("a")) openMenu(false); });
+document.addEventListener("click", (e) => { if (!bar.contains(e.target)) openMenu(false); });
+bar.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.getAttribute("aria-expanded") === "true") { openMenu(false); menu.focus(); } });
+document.querySelector(".skip").addEventListener("click", (e) => { e.preventDefault(); pane.querySelector("h1").focus(); });
+{
   const isDark = () => (document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
   const btn = h("button", { type: "button", class: "theme-btn" });
   const sync = () => { const d = isDark(); btn.textContent = d ? "Light" : "Dark"; btn.setAttribute("aria-label", `Switch to ${d ? "light" : "dark"} theme`); };
@@ -942,20 +1040,28 @@ nav.append(...SECTIONS.map((x) => h("a", { href: "#" + x.id, "data-id": x.id }, 
   bar.append(btn);
 }
 
-let current = { section: null, slug: null, tab: null };
+// ---- the list column
+
+// What the list is narrowed to. Filters are in a section's address. The search text cannot be, since it may hold
+// any letter, so both are also kept with each entry in the browser's history.
+let browse = { picks: {}, text: "" };
+let current = { place: null, address: null, tab: null, key: null };
+const keepState = (address) => history.replaceState({ key: current.key, ...browse }, "", "#" + address);
+
 function list(section) {
-  const state = { text: "", picks: {} }, holder = h("div", { class: "rows" }), count = h("p", { class: "count", "aria-live": "polite" });
+  const holder = h("div", { class: "rows" }), count = h("p", { class: "count", "aria-live": "polite" });
   const paint = () => {
-    const q = fold(state.text), kept = section.items.filter((i) => (!q || fold(section.text ? section.text(i) : section.row(i)[0]).includes(q))
-      && (section.filters || []).every((f) => !state.picks[f.name] || f.keep(i, state.picks[f.name])));
+    const q = fold(browse.text), kept = section.items.filter((i) => (!q || fold(section.text(i)).includes(q))
+      && (section.filters || []).every((f) => !browse.picks[f.id] || f.value(i) === browse.picks[f.id]));
     count.textContent = kept.length === section.items.length ? plural(kept.length, "record") : `${kept.length} of ${section.items.length} records`;
-    const groups = section.group ? by(kept, section.group) : new Map([["", kept]]);
     holder.replaceChildren(kept.length ? h("table", {}, h("thead", {}, h("tr", {}, section.cols.map((c) => h("th", { scope: "col" }, c)))),
-      [...groups].map(([name, items]) => h("tbody", {}, name ? h("tr", { class: "group" }, h("th", { colspan: section.cols.length, scope: "rowgroup" }, name)) : null,
-        items.map((i) => { const [first, ...rest] = section.row(i); return h("tr", { "data-slug": i.slug, "aria-current": i.slug === current.slug && "true" },
-          h("td", {}, h("a", { href: "#" + i.slug }, first), section.sub && section.sub(i) ? h("small", { class: section.ipa ? "ipa" : "" }, section.sub(i)) : null), rest.map((v) => h("td", {}, v))); }))))
-      : h("p", { class: "none" }, "No record matches. ", h("button", { class: "pill", onclick: () => { index.replaceChildren(...list(section)); index.querySelector("input").focus(); } }, "Clear the filters")));
+      [...by(kept, section.group)].map(([name, items]) => h("tbody", {}, h("tr", { class: "group" }, h("th", { colspan: section.cols.length, scope: "rowgroup" }, name)),
+        items.map((i) => { const [first, ...rest] = section.row(i); return h("tr", { "data-slug": i.slug, "aria-current": current.place && i.slug === current.place.row && "true" },
+          h("td", {}, h("a", { href: "#" + i.slug }, first), h("small", { class: section.ipa ? "ipa" : "" }, section.sub(i))), rest.map((v) => h("td", {}, v))); }))))
+      : h("p", { class: "none" }, "No record matches. ", h("button", { class: "pill", onclick: () => { change({ picks: {}, text: "" }); index.replaceChildren(...list(section)); index.querySelector("input").focus(); } }, "Clear the filters")));
   };
+  // On the section's own page the address follows the filters. On a record it stays the record's.
+  const change = (to) => { browse = to; keepState(current.address === section.id ? filtered(section.id, browse.picks) : location.hash.slice(1)); paint(); };
   paint();
   // Arrow keys move through the rows. Enter opens one, since each is a link.
   holder.addEventListener("keydown", (e) => {
@@ -963,38 +1069,87 @@ function list(section) {
     const all = [...holder.querySelectorAll("a")], to = all[all.indexOf(document.activeElement) + (e.key === "ArrowDown" ? 1 : -1)];
     if (to) { e.preventDefault(); to.focus(); }
   });
-  return [section.items.length > 8 || section.filters ? h("div", { class: "tools" },
-    h("input", { type: "search", "aria-label": `Search ${section.name.toLowerCase()}`, placeholder: `Search ${section.name.toLowerCase()}`, oninput: (e) => { state.text = e.target.value; paint(); } }),
-    (section.filters || []).map((f) => h("select", { "aria-label": f.name, onchange: (e) => { state.picks[f.name] = e.target.value; paint(); } }, h("option", { value: "" }, `${f.name}: all`), f.options.map(([v, t]) => h("option", { value: v }, t)))), count) : null, holder];
+  const label = `Search ${section.name.toLowerCase()}`;
+  return [h("div", { class: "tools" },
+    h("input", { type: "search", "aria-label": label, placeholder: label, value: browse.text, oninput: (e) => change({ ...browse, text: e.target.value }) }),
+    (section.filters || []).map((f) => h("select", { "aria-label": f.name, onchange: (e) => change({ ...browse, picks: { ...browse.picks, [f.id]: e.target.value } }) },
+      h("option", { value: "" }, `${f.name}: all`), f.options.map(([v, t]) => h("option", { value: v, selected: browse.picks[f.id] === v }, t)))), count), holder];
 }
 
-const mark = (el, on) => on ? el.setAttribute("aria-current", "true") : el.removeAttribute("aria-current");
+// ---- moving between addresses
+
+// Where each entry in the browser's history was scrolled to, and which of its fold-outs were open.
+history.scrollRestoration = "manual";
+let spots = {};
+try { spots = JSON.parse(sessionStorage.getItem("fsot-spots")) || {}; } catch {}
+function remember() {
+  const rows = index.querySelector(".rows");
+  if (current.key) spots[current.key] = { pane: pane.scrollTop, rows: rows ? rows.scrollTop : 0, page: scrollY, open: [...pane.querySelectorAll("details")].map((d) => d.open) };
+}
+addEventListener("pagehide", () => { remember(); try { sessionStorage.setItem("fsot-spots", JSON.stringify(spots)); } catch {} });
+const newKey = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+const mark = (el, on) => (on ? el.setAttribute("aria-current", "true") : el.removeAttribute("aria-current"));
+// In the Guide the sidebar follows the reader.
+function follow() {
+  if (!current.place || current.place.section !== SECTIONS[0]) return;
+  const seen = STEPS.map(([id]) => id).filter((id) => { const el = document.getElementById("at-" + id); return el && el.getBoundingClientRect().top < innerHeight * 0.4; }).at(-1);
+  for (const a of steps.querySelectorAll("a")) mark(a, a.dataset.step === (current.place.row ? "essays" : seen));
+}
+for (const el of [pane, window]) el.addEventListener("scroll", follow, { passive: true });
 
 // Opening a record from the list keeps the focus in the list, so the arrow keys go on from there, and keeps the open tab.
 function route() {
-  let [address, tab, extra] = location.hash.slice(1).split("--");
-  const section = SECTIONS.find((x) => x.id === address && address !== "start"), found = places.get(address || "start");
-  const at = section ? { section, item: section.items[0] } : found || { section: SECTIONS[0], item: null };
-  const moved = current.slug !== null, same = at.item && current.slug === at.item.slug, sameSection = current.section === at.section;
+  remember();
+  const visited = history.state && history.state.key ? history.state : null;
+  let [address, ...more] = location.hash.slice(1).split("--");
+  address = RENAMED[address] || address || "start";
+  const place = places.get(address) || { section: SECTIONS[0], draw: null }, { section } = place, listed = Boolean(section.cols), whole = address === section.id;
+  const before = current, sameSection = before.place && before.place.section === section, same = before.address === address;
   const browsing = index.contains(document.activeElement);
-  if (browsing && sameSection && !section && !tab && current.tab) { tab = current.tab; history.replaceState(null, "", `#${address}--${tab}`); }
-  current = { section: at.section, slug: at.item && at.item.slug, tab };
-  document.body.dataset.screen = section ? "list" : "record";
-  for (const a of nav.children) mark(a, a.dataset.id === at.section.id);
-  if (!sameSection) { index.replaceChildren(...list(at.section).filter(Boolean)); index.scrollTop = 0; }
+  if (!visited && browsing && sameSection && !whole && !more.length && before.tab) more = [before.tab];
+
+  const picks = {};
+  if (whole) for (const part of more) for (const f of section.filters || []) for (const [v] of f.options) if (part === `${f.id}-${v}`) picks[f.id] = v;
+  const was = browse;
+  browse = visited ? { picks: whole ? picks : visited.picks || {}, text: visited.text || "" } : whole || !sameSection ? { picks, text: "" } : was;
+  current = { place, address, tab: whole ? null : more[0], key: visited ? visited.key : newKey() };
+  if (place.draw) keepState(whole ? filtered(address, picks) : [address, ...more].join("--")); else keepState(location.hash.slice(1));
+
+  document.body.dataset.list = listed ? "yes" : "no";
+  document.body.dataset.screen = !listed || !whole ? "record" : Object.keys(picks).length ? "list" : "both";
+  document.querySelector(".here").textContent = section.name;
+  for (const a of nav.querySelectorAll("[data-id]")) mark(a, place.draw && a.dataset.id === section.id);
+  steps.hidden = section !== SECTIONS[0];
+  if (!listed) index.replaceChildren();
+  else if (!sameSection || was.text !== browse.text || filtered("", was.picks) !== filtered("", browse.picks)) index.replaceChildren(...list(section));
   for (const row of index.querySelectorAll("[data-slug]")) {
-    const on = row.dataset.slug === current.slug;
+    const on = row.dataset.slug === place.row;
     mark(row, on);
     if (on && !same) row.scrollIntoView({ block: "nearest" });
   }
-  const back = h("a", { class: "back", href: "#" + (at.section.id === "start" ? "start" : at.section.id) }, at.section.id === "start" ? "Start here" : `All ${at.section.name.toLowerCase()}`);
-  pane.replaceChildren(...[current.slug === "start" ? null : back, ...(at.item ? at.section.draw(at.item, tab, extra) : [
-    h("h1", { tabindex: "-1" }, "No such record"), h("p", {}, `Nothing here has the address “${address}”. It may have been renamed since the link was made. Look for it under `, go("words", "Words"), " or go to the ", go("start", "guide"), "."),
-  ])].filter(Boolean).flat());
-  const name = pane.querySelector("h1");
+
+  // Moving between steps leaves the Guide as it is, with its rankings and fold-outs as the reader left them.
+  const inGuide = place.draw === start && before.place && before.place.draw === start;
+  if (!inGuide) {
+    const [to, label] = place.up || section.up || [filtered(section.id, listed ? browse.picks : {}), Object.values(browse.picks).some(Boolean) ? `Back to these ${section.name.toLowerCase()}` : `All ${section.name.toLowerCase()}`];
+    pane.replaceChildren(...[whole || place.step || !place.draw ? null : h("a", { class: "back", href: "#" + to }, label), ...(place.draw ? place.draw(...more) : [
+      h("h1", { tabindex: "-1" }, "No such record"), h("p", {}, `Nothing here has the address “${address}”. It may have been renamed since the link was made. Look for it under `, go("words", "Words"), " or go to the ", go("start", "guide"), "."),
+    ])].flat(Infinity).filter(Boolean));
+  }
+  const name = pane.querySelector("h1"), spot = visited && spots[visited.key], step = place.step && document.getElementById("at-" + place.step);
   document.title = name.textContent;
-  if (!same) { pane.scrollTop = 0; scrollTo(0, 0); if (moved && !section && !(browsing && sameSection && index.offsetParent)) name.focus({ preventScroll: true }); }
-  else if (tab) { const t = pane.querySelector(".tabs [aria-current]"); if (t) t.focus({ preventScroll: true }); }
+  if ((!same || whole) && before.place && !(browsing && sameSection && index.offsetParent)) (step || name).focus({ preventScroll: true });
+  else if (same && current.tab) { const t = pane.querySelector(".tabs [aria-current]"); if (t) t.focus({ preventScroll: true }); }
+  if (spot) {
+    pane.querySelectorAll("details").forEach((d, i) => { d.open = Boolean(spot.open[i]); });
+    const rows = index.querySelector(".rows");
+    if (rows) rows.scrollTop = spot.rows;
+    pane.scrollTop = spot.pane;
+    scrollTo(0, spot.page);
+  } else if (step) step.scrollIntoView({ behavior: inGuide && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto", block: "start" });
+  else if (!same || whole) { pane.scrollTop = 0; scrollTo(0, 0); }
+  follow();
 }
 addEventListener("hashchange", route);
 route();
