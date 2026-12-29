@@ -77,6 +77,14 @@ class Dashboard(unittest.TestCase):
             self.assertIn(address, known)
         self.assertLessEqual(set(renamed.values()), known)
 
+    def test_every_kind_of_word_has_a_column_and_every_part_named_is_drawn(self):
+        app = (ROOT / "dashboard" / "app.js").read_text(encoding="utf-8")
+        kinds = set(re.findall(r'(\w+): "', re.search(r"const KINDS = \{(.*?)\};", app)[1]))
+        self.assertEqual(kinds, {f["kind"] for lang in self.data["languages"] for f in lang["forms"]})
+        parts = set(re.findall(r'\bpart\("(\w+)"', app))
+        self.assertEqual(parts, {"structure", "verdict", "why", "source"})
+        self.assertLessEqual(set(re.findall(r'#word-[\w-]+?--([a-z]+)', app)), parts)
+
     def test_each_word_cites_the_publication_it_was_copied_from(self):
         named = {}
         for lang in self.data["languages"]:

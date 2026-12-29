@@ -112,7 +112,7 @@ header > .ipa { font-size: 22px; margin: 4px 0 0; }
 .badges .badge { border: 1px solid var(--edge); border-radius: 3px; padding: 2px 8px; }
 .badge.right { color: var(--good); }
 .badge.wrong, .badge.killed { color: var(--bad); }
-.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px 28px; margin: 22px 0 0; padding: 14px 0; border-block: 1px solid var(--line); }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px 28px; margin: 22px 0 0; padding: 14px 0; border-block: 1px solid var(--line); }
 .fields dt { font-size: 14px; color: var(--soft); }
 .fields dd { margin: 2px 0 0; overflow-wrap: anywhere; }
 .tabs { display: flex; flex-wrap: wrap; margin-top: 18px; border-bottom: 1px solid var(--line); }
@@ -236,7 +236,7 @@ th, td { text-align: left; vertical-align: top; }
 .bars em { font-style: normal; font-weight: 600; margin-left: 8px; }
 
 /* Drawings */
-.graphs { display: flex; flex-wrap: wrap; gap: 28px; }
+.graphs { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 12px; }
 figure { margin: 0; max-width: 100%; }
 figcaption { font-size: 15px; color: var(--soft); max-width: 60ch; }
 svg { display: block; font: 15px var(--ui); }
@@ -262,6 +262,9 @@ label.row input { width: 220px; }
 .record .overview td { min-width: 0; overflow-wrap: anywhere; }
 .record .overview .counts td { min-width: 44px; }
 .overview td a.n { display: inline-block; min-width: 32px; }
+.counts small a { color: inherit; }
+.counts small.wrong { color: var(--bad); }
+.fields a .badge { text-decoration: inherit; }
 .overview tfoot th, .overview tfoot td { font-weight: 600; border-bottom: 0; }
 .overview .same th, .overview .same td { border-bottom-color: transparent; }
 
@@ -293,6 +296,9 @@ label.row input { width: 220px; }
   h1 { font-size: 29px; }
   .lead { font-size: 18px; }
   .syllables { font-size: 24px; }
+  .record .overview .counts th, .record .overview .counts td { padding-right: 7px; font-stretch: 85%; overflow-wrap: normal; }
+  .record .overview .counts thead th { font-size: 13px; }
+  .counts small { font-size: 12.5px; }
   .record .trial th, .record .trial td { padding: 10px 8px; }
   .record .trial thead th { min-width: 72px; font-size: 13px; font-stretch: 80%; }
   .trial tbody th { min-width: 128px; }

@@ -136,7 +136,7 @@ function machineGraph(machine) {
 
 // ---- addresses
 
-// Every record has a plain address, such as #word-tsonga-16a, and may add a tab: #word-tsonga-16a--structure.
+// Every record has a plain address, such as #word-tsonga-16a, and may add a part of its page: #word-tsonga-16a--why.
 // A section's address may add filters: #words--language-tsonga--verdict-wrong.
 // Only letters, digits and hyphens, because a published page passes nothing else on.
 const slug = (...parts) => parts.join("-").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -150,7 +150,7 @@ const cap = (list, word = "and") => (list.length < 2 ? list.join("") : list.slic
 
 // ---- the records, joined up once
 
-const KINDS = { applies: "The change happens", control: "No change expected", blocked: "Something blocks the change" };
+const KINDS = { applies: "The change happens", blocked: "Something blocks the change", control: "No change expected" };
 const LAYERS = { short: "More than we have", alone: "Nothing to compare" };
 const languages = Object.fromEntries(DATA.languages.map((l) => [l.id, l]));
 const words = [], grammars = [], rules = [];
@@ -435,10 +435,9 @@ function failure(g, rows) {
   return ["Another order would give that form for this word, but here ", go(g.rules[k].slug, ruleName(g.rules[k].name)), ` prefers the wrong one. The source’s form breaks that rule ${times(source.profile[k])}, and the wrong winner ${times(rows[0].profile[k])}.`];
 }
 
-function verdictTab(f, wanted) {
-  if (!f.input) return h("p", {}, `This word is recorded but not judged. The format does not cover ${cap(f.needs, "or")} yet.`);
+function verdictPart(f, wanted) {
   const options = grammars.filter((g) => g.lang === f.lang && f.tableaux[g.analysis]);
-  if (!options.length) return [h("p", {}, `No grammar has been written for ${f.lang.name}, so nothing has judged this word.`), publishedTable(f)];
+  if (!options.length) return h("p", {}, `No grammar has been written for ${f.lang.name}, so nothing has judged this word.`);
   const g = options.find((o) => slug(o.analysis) === wanted) || options.find((o) => o.run === f.lang.best) || options[0];
   const rows = f.tableaux[g.analysis], box = h("div");
   const other = runnerUp(rows), rule = other && g.rules[firstDifference(rows[0].profile, other.profile)];
@@ -458,7 +457,6 @@ function verdictTab(f, wanted) {
     h("p", { class: "finding" }, right ? h("b", {}, "The grammar gets this word right. ") : h("b", {}, `The grammar gets this word wrong. The source has ${f.target.map((v) => v || "·").join(" ")}. `),
       !right ? failure(g, rows) : rule ? ["The rule that settles it is ", go(rule.slug, ruleName(rule.name)), `. The runner-up breaks it ${other.profile[rule.rank - 1] === 1 ? "once" : other.profile[rule.rank - 1] + " times"}, and the winner ${rows[0].profile[rule.rank - 1] ? "fewer" : "never"}${rows[0].profile[rule.rank - 1] ? "" : " does"}.`] : "Only one candidate can win under any ranking, so no rule has to choose."),
     h("p", { class: "key" }, "How to read this: rules run from left to right, most important first. A number is how often a candidate breaks a rule. ", h("b", {}, "!"), " marks the break that knocks a candidate out, and nothing in the shaded cells after it matters. Pick a candidate to draw it."),
-    labelKey(f, Object.keys(f.lang.tiers)),
     box,
     h("p", { class: "muted" }, "Only candidates that would win under some order of the rules are listed. Grammar: ", go(g.slug, g.title), "."),
   ];
@@ -478,9 +476,8 @@ function layerTable(f, top) {
 }
 
 const HOW = { source: "The source draws these links.", model: "The links in the output come from our grammar, which gets this word right." };
-function structureTab(f, extra) {
-  if (!f.input) return h("p", {}, `Not drawn. The format does not cover ${cap(f.needs, "or")} yet.`);
-  if (extra === "3d") { view.solid = true; history.replaceState(null, "", `#${f.slug}--structure`); }
+function structurePart(f, extra) {
+  if (extra === "3d") { view.solid = true; keepState(f.slug + "--structure"); }
   const box = h("div"), output = { slots: f.input.slots, tiers: { [f.lang.surface]: f.out } };
   const paint = (focus) => {
     const flat = () => h("div", { class: "graphs" },
@@ -497,12 +494,11 @@ function structureTab(f, extra) {
   return [
     h("p", {}, `A word here is a row of ${f.lang.slot}s with layers attached: ${cap(Object.keys(f.lang.tiers))}. Linguists call the layers tiers. One label can be linked to several ${f.lang.slot}s, and it then changes all of them at once.`),
     labelKey(f, Object.keys(f.lang.tiers)),
-    box, h("p", { class: "muted" }, HOW[f.how] || `Only the label on each ${f.lang.slot} is known here, so links in the output are not grouped.`),
+    box, f.note ? h("p", {}, h("b", {}, "Our note. "), f.note) : null, h("p", { class: "muted" }, HOW[f.how] || `Only the label on each ${f.lang.slot} is known here, so links in the output are not grouped.`),
   ];
 }
 
-function whyTab(f) {
-  if (!f.input) return h("p", {}, "This word was not compared with the others.");
+function whyPart(f) {
   const lang = f.lang, extra = Object.keys(lang.tiers).filter((t) => t !== lang.surface);
   const sets = f.need.map((s) => cap(s)), rivals = f.rivals.map((id) => wordOf(lang.id, id));
   const rows = (g) => Object.fromEntries(extra.map((t) => [t, surfaceLabels({ surface: t }, g.input).join(" ")]));
@@ -517,7 +513,7 @@ function whyTab(f) {
     rivals.length ? h("div", { class: "scroll" }, h("table", {},
       h("thead", {}, h("tr", {}, ["Word", "Comes out as", "Differs on"].map((t) => h("th", { scope: "col" }, t)))),
       h("tbody", {}, h("tr", { class: "chosen" }, h("th", { scope: "row" }, f.gloss, h("small", {}, "This word")), h("td", {}, f.target.map((v) => v || "·").join(" ")), h("td", {}, "")),
-        rivals.map((r) => { const its = rows(r); return h("tr", {}, h("th", { scope: "row" }, go(r.slug + "--why", r.gloss), h("small", {}, r.id)), h("td", {}, r.target.map((v) => v || "·").join(" ")),
+        rivals.map((r) => { const its = rows(r); return h("tr", {}, h("th", { scope: "row" }, go(r.slug, r.gloss), h("small", {}, r.id)), h("td", {}, r.target.map((v) => v || "·").join(" ")),
           h("td", {}, cap(extra.filter((t) => its[t] !== mine[t])) || "nothing")); })))) : null,
     h("p", { class: "muted" }, "The count is a lower limit. It holds for the words entered, as we coded them. ", go("choice-tiers", "The same test for whole languages"), "."),
   ];
@@ -548,21 +544,26 @@ const further = (links) => (links && links.length ? [h("h2", {}, "Read further")
 const wordTable = (list, last) => h("div", { class: "scroll" }, h("table", {}, h("tbody", {}, list.map((f) => h("tr", {},
   h("th", { scope: "row" }, go(f.slug, f.gloss)), h("td", { class: "ipa" }, arrows(f.printed)), last ? h("td", {}, last(f)) : null)))));
 
-function wordRecord(f, tab, extra) {
+// A word's page answers four questions in turn. Each part has an address, such as #word-tsonga-16a--why.
+const part = (id, heading, ...kids) => h("section", { class: "stage", id: "at-" + id, tabindex: "-1" }, h("h2", {}, heading), ...kids);
+function wordRecord(f, open, extra) {
   const judged = grammars.filter((g) => g.lang === f.lang && f.tableaux && f.tableaux[g.analysis]);
+  const layers = f.layers && (LAYERS[f.layers] || `At least ${f.layers} of ${Object.keys(f.lang.tiers).length}`);
   return record({
-    name: title(f.gloss), ipa: arrows(f.printed), address: f.slug, tab,
+    name: title(f.gloss), ipa: arrows(f.printed),
     fields: [
       ["Language", go(slug("source", f.lang.id), f.lang.name)],
       ["What it shows", KINDS[f.kind] || title(f.kind)],
-      ["Verdict", judged.length ? judged.map((g) => h("div", {}, badge(g.run.misses.includes(f.id) ? "Wrong" : "Right"), judged.length > 1 ? " " + ruleName(g.analysis) : "")) : "Not judged"],
-      ["Layers needed", f.layers ? LAYERS[f.layers] || `At least ${f.layers} of ${Object.keys(f.lang.tiers).length}` : "Not compared"],
+      ["Verdict", judged.length ? judged.map((g) => h("div", {}, h("a", { href: `#${f.slug}--verdict--${slug(g.analysis)}` }, badge(g.run.misses.includes(f.id) ? "Wrong" : "Right"), judged.length > 1 ? " " + ruleName(g.analysis) : ""))) : "Not judged"],
+      ["Layers needed", layers ? go(f.slug + "--why", layers) : "Not compared"],
     ],
-    tabs: [
-      { id: "verdict", name: "Verdict", body: () => verdictTab(f, extra) },
-      { id: "structure", name: "Structure", body: () => structureTab(f, extra) },
-      { id: "why", name: "Why these layers", body: () => whyTab(f) },
-      { id: "source", name: "Source", body: () => [h("p", {}, cite(f), `. Number ${f.id}.`), f.note ? h("p", {}, f.note) : null, h("p", {}, linkify(publication(f).text)), h("p", {}, go(slug("source", f.lang.id), `All words from ${f.lang.name}`))] },
+    body: [
+      f.input ? [
+        part("structure", "What happens to the word", structurePart(f, open === "structure" && extra)),
+        part("verdict", "What our grammar picks", verdictPart(f, open === "verdict" && extra)),
+        part("why", "Which layers a rule must see", whyPart(f)),
+      ] : [h("p", {}, `This word is recorded, but not drawn, judged or compared with the others. The format does not cover ${cap(f.needs, "or")} yet.`), f.note ? h("p", {}, h("b", {}, "Our note. "), f.note) : null],
+      part("source", "Where it comes from", h("p", {}, cite(f), `. Number ${f.id}.`), h("p", {}, linkify(publication(f).text)), h("p", {}, go(slug("source", f.lang.id), `All words from ${f.lang.name}`))),
     ],
   });
 }
@@ -927,13 +928,22 @@ function languagesPage() {
     })));
 }
 
+// Languages down, kinds of word across. Under each count, the words a grammar gets wrong and those not judged.
 function wordsPage() {
-  const cell = (list, label, picks) => (list.length ? h("a", { class: "n", href: "#" + filtered("words", picks), "aria-label": `${list.length} ${label}` }, list.length) : h("span", { class: "muted" }, "0"));
-  const row = (name, list, picks) => [name, ...VERDICTS.map((v) => cell(list.filter((f) => f.fit === v), `${v.toLowerCase()}, ${picks.language ? languages[picks.language].name : "all languages"}`, { ...picks, verdict: verdictId(v) })), picks.language ? cell(list, languages[picks.language].name, picks) : list.length];
-  const box = table(["Language", ...VERDICTS, "All"], DATA.languages.map((l) => row(l.name, l.forms, { language: l.id }))), [name, ...rest] = row("All", words, {});
+  const cell = (list, picks) => {
+    if (!list.length) return h("span", { class: "muted" }, "0");
+    const where = [picks.shows && KINDS[picks.shows].toLowerCase(), picks.language ? languages[picks.language].name : "all languages"].filter(Boolean).join(", ");
+    const link = (n, text, verdict) => h("a", { class: "n", href: "#" + filtered("words", { ...picks, verdict }), "aria-label": `${n} ${text || "words"}: ${where}` }, n, text ? " " + text : "");
+    const wrong = list.filter((f) => f.fit === "Wrong").length, unjudged = list.filter((f) => f.fit === "Not judged").length;
+    return [picks.language || picks.shows ? link(list.length) : h("span", { class: "n" }, list.length),
+      wrong ? h("small", { class: "wrong" }, link(wrong, "wrong", verdictId("Wrong"))) : null, unjudged ? h("small", {}, link(unjudged, "unjudged", verdictId("Not judged"))) : null];
+  };
+  const row = (name, list, picks) => [name, ...Object.keys(KINDS).map((shows) => cell(list.filter((f) => f.kind === shows), { ...picks, shows })), cell(list, picks)];
+  const box = table(["Language", "Change happens", "Change blocked", "No change expected", "All"], DATA.languages.map((l) => row(l.name, l.forms, { language: l.id }))), [name, ...rest] = row("All languages", words, {});
   box.querySelector("table").classList.add("counts");
   box.querySelector("table").append(h("tfoot", {}, h("tr", {}, h("th", { scope: "row" }, name), rest.map((x) => h("td", {}, x)))));
-  return overview("Words", "A word is right when our grammar for its language picks the form printed in the source. Choose a number to list those words.", box);
+  return overview("Words", "A good word list shows a sound change happening, shows what stops it, and includes words it should leave alone. A zero marks a kind of word we do not have for that language.", box,
+    h("p", { class: "key" }, "Choose a number to list those words. A word is wrong when our grammar for its language does not pick the form printed in the source. It is unjudged when we have no grammar for it, or cannot code it yet. The rest came out right."));
 }
 
 function grammarsPage() {
@@ -1137,9 +1147,11 @@ function route() {
       h("h1", { tabindex: "-1" }, "No such record"), h("p", {}, `Nothing here has the address “${address}”. It may have been renamed since the link was made. Look for it under `, go("words", "Words"), " or go to the ", go("start", "guide"), "."),
     ])].flat(Infinity).filter(Boolean));
   }
-  const name = pane.querySelector("h1"), spot = visited && spots[visited.key], step = place.step && document.getElementById("at-" + place.step);
+  const name = pane.querySelector("h1"), spot = visited && spots[visited.key], step = !whole && (place.step || more[0]) && document.getElementById("at-" + (place.step || more[0]));
+  // Only a tab is carried on to the next record. A part of a page is not, so the next word opens at its top.
+  if (!pane.querySelector(".tabs")) current.tab = null;
   document.title = name.textContent;
-  if ((!same || whole) && before.place && !(browsing && sameSection && index.offsetParent)) (step || name).focus({ preventScroll: true });
+  if ((!same || whole || step) && before.place && !(browsing && sameSection && index.offsetParent)) (step || name).focus({ preventScroll: true });
   else if (same && current.tab) { const t = pane.querySelector(".tabs [aria-current]"); if (t) t.focus({ preventScroll: true }); }
   if (spot) {
     pane.querySelectorAll("details").forEach((d, i) => { d.open = Boolean(spot.open[i]); });
