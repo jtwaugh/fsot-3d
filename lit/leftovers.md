@@ -4,13 +4,15 @@ Written 2026-12-28. A search over extra tiers and constraints, with a grammar fo
 
 **Adopted the same day:** the *vowel* and *last word* tiers with their three constraints, in the Bemba model. It now gets 85 of 96, and 20 of the 28 forms are still missed. The other groups were not adopted.
 
+**Two simpler accounts were found later that day** while writing `remaining-20.md`, which explains the 20 for a general reader. Neither is adopted. The eleven Bemba forms need one label, *noun*, and two constraints, with no word marked. Giving Tlingit *tú* the label of the determiners swaps three dictionary misses for one.
+
 **Question.** For each form that the best listed analysis misses, which extra tier would fix it, and how few new constraints would that take?
 
 ## Conclusions
 
 1. **Every group can be fitted.** The five grammars below get all their forms right against every output, not a sample.
-2. **None can be fitted without a new tier**, within the constraint space below. So these misses are about missing distinctions, not about ranking.
-3. **Fitting is not explaining.** Only the Bemba vowel loss gives a rule with support on both sides. The Bemba toneless mora and Crippen's 51a come down to a mark on particular words. Kinyarwanda has 13 tiers that work equally well.
+2. **No group can be fitted without a new tier**, within the constraint space below. But the Bemba toneless mora is two groups, and its four adverb forms need only a constraint on the syllable row.
+3. **Fitting is not explaining.** The Bemba vowel loss gives a rule with support on both sides. The Bemba toneless mora has one too, resting on three nouns against one adjective. Crippen's 51a comes down to a mark on a particular word. Kinyarwanda has seven tiers that work equally well, and six more that are circular.
 4. **One form looks like an exception: áa-náx̱.** Without it the dictionary needs two extra labels and one constraint. With it, three of each.
 
 | Group | Missed | Extra tiers | New constraints | Right |
@@ -18,7 +20,8 @@ Written 2026-12-28. A search over extra tiers and constraints, with a grammar fo
 | Bemba, H lost from an initial vowel | 8 | *vowel*, *last word* | 3 | 85 of 85 (the next group left out) |
 | Bemba, toneless mora kept | 11 | *low*: one marked mora in five words | 1 | 88 of 88 (the group above left out) |
 | Bemba, both | 19 | *vowel*, *last word*, *low* | 4 | 96 of 96 |
-| Kinyarwanda | 4 | one mark, 13 candidates | 1 | 94 of 94 (four of the 13 checked) |
+| Bemba, both, no word marked | 19 | *vowel*, *last word*, *noun* | 5 | 96 of 96 |
+| Kinyarwanda | 4 | one mark, 13 candidates (6 circular) | 1 | 94 of 94 (four of the 13 checked) |
 | Tlingit, dictionary | 4 | three extra labels on stems and suffixes | 3 | 40 of 40 |
 | Tlingit, Crippen | 1 | one extra label on stems | 1 | 18 of 18 |
 
@@ -64,15 +67,19 @@ BK13-24a, BK13-24b, BK13-30c, BK13-30d, BK13-31a, BK13-31b, BK13-31c, BK13-33b, 
 - **A marked mora** needs one constraint: no H on it. In effect this is an underlying L. **A word class** without the position needs two.
 - The marks were read off these outputs, so this restates the exception compactly. The sources do not comment on it (KB15-20b).
 - **Both groups at once:** the word class also gets all 96, with five new constraints. Whether four would do was not settled.
-- **To decide:** the same five words in new contexts, or a source that writes an L on them.
+- **Without marking words**, the group splits in two:
+  - *Sáaná* and *paanóonó* (4 forms) need no new tier. The mora is the second half of a long vowel right before another H, and one constraint covers it: no spreading there. All 21 such moras in the data stay toneless, though the older constraints already keep 17 of them so.
+  - *Mulámu*, *Búupe* and *shínganga* (7 forms) need a tier. The label *noun*, on nouns whose stem has its own H, works with one constraint: at the end of the utterance such a noun does not spread its H to the last mora. *Mu-kúlu* "big", which does, is an adjective. The label was given by gloss, but the idea came after seeing the forms.
+- **To decide:** more nouns with an H early in the stem, at the end of an utterance. `remaining-20.md` says what each account predicts.
 
 ## Kinyarwanda
 
 15s-3, 15l-3, 19Hs-3, 19Hl-3. All four are tenses in *-aga* with three object markers, and keep a radical H on one mora.
 
-- Thirteen distinct marks work with one constraint ("no H on, or no radical H on, a marked slot", ranked among the others). Among them: the piece *aga*; three or more suffix moras; tone on the tense marker, or *aa*; and accidents such as the object marker *mu*.
+- Thirteen distinct marks work with one constraint ("no H on, or no radical H on, a marked slot", ranked among the others). Among them: the piece *aga*; three or more suffix moras; tone on the tense marker, or *aa*. **Six of the 13 are circular** (found while writing `remaining-20.md`): they use the pieces *mu* or *há* as printed, and the accent there is output tone. 10Hs-3 has the same marker printed *mú*. That leaves seven: *aga*, *aga* with *bi*, the tense mark, and four mora counts.
 - Checked against the checker's outputs as "a radical H covers one mora in marked words": *aga*, three suffix moras, the tense mark and *mu* each give 94 of 94. This agrees with `economy.md`.
-- **The forms cannot choose among them.** That *mu* works shows how little four forms settle.
+- *aga*, three suffix moras and the tense mark are now listed grammars, with a `marker` tier. `tools/rivals.py` builds verbs to separate them: *tu ra ki mu bon an ir a* separates suffix moras from the other two, and nothing in the known tenses separates those two. See `remaining-20.md`.
+- **The forms cannot choose among the seven.**
 - **To decide:** a tense without *-aga* that has a radical H, three object markers and three or more suffix moras.
 
 ## Tlingit, dictionary
@@ -89,6 +96,8 @@ BK13-24a, BK13-24b, BK13-30c, BK13-30d, BK13-31a, BK13-31b, BK13-31c, BK13-33b, 
 - **Without áa-náx̱**, two labels and only the second constraint cover the other three misses (128 of 1,141 labellings; checked in the engine, 39 of 39). Leaving out tú-náx̱ instead saves nothing.
 - So *tú* behaves like an ordinary stem except before *-dáx̱*, and áa-náx̱ may be a contracted form listed on its own. Three labels and three constraints for four forms is close to listing exceptions.
 
+- **A simpler change:** label *tú* like the determiners (n, not b), with the listed ranking. Then tú-g̱áa, tú-dé and tú-náx̱ come out right and tú-dáx̱ is newly wrong, so the misses are tú-dáx̱ and áa-náx̱. The same change in Crippen's data swaps 51a for 5a. `relabel.py` shows this.
+
 ## Tlingit, Crippen
 
 - **51a** conflicts with 46 when stems are not told apart. One stem label and one constraint (no H on a suffix after *tú*) fix it.
@@ -99,8 +108,9 @@ BK13-24a, BK13-24b, BK13-30c, BK13-30d, BK13-31a, BK13-31b, BK13-31c, BK13-33b, 
 
 | Command | Time | What it does |
 |---|---|---|
-| `python3 lit/leftovers/search.py tlingit dictionary kinyarwanda bemba` | up to about 1.5 minutes each | The search. Name one or more |
-| `python3 lit/leftovers/verify.py` | about 1 minute | The grammars above against every output |
+| `python3 lit/leftovers/search.py tlingit dictionary kinyarwanda bemba` | up to about 1.5 minutes each, Bemba nearly 3 | The search. Name one or more |
+| `python3 lit/leftovers/relabel.py` | a second | Tlingit *tú* labelled as a determiner |
+| `python3 lit/leftovers/verify.py` | about 2 minutes | The grammars above against every output |
 | `python3 lit/leftovers/refine.py loss vowel last` | about 40 seconds | Search, check, add the wrong winners, repeat |
 | `python3 lit/leftovers/refine.py all vowel last low` | about 9 minutes | The same for all 96 Bemba forms |
 

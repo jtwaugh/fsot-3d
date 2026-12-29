@@ -166,10 +166,10 @@ def _fuzhou(without=()):
 _FUZHOU = ("series", "one_step", "no_glottal_inside", "tight_inside", "ident")
 
 
-def _bemba(without=(), initial=False):
+def _bemba(without=(), full=False):
     """Slots are moras. Hs spread rightward only, and "." is toneless.
-    initial: add the vowel and last tiers and the three constraints on word-initial Hs. Without them this
-    is the grammar of C-007."""
+    full: add the vowel, last and noun tiers and the five constraints that need them or were found with them.
+    Without them this is the grammar of C-007."""
 
     def begins(x, tier):
         return x[tier][1]
@@ -235,25 +235,39 @@ def _bemba(without=(), initial=False):
         """late: an H starts on the slot before, which was toneless in the input."""
         return toned(o) and begins(o, "tone") and not was_H, int(late and was_H)
 
+    def second_half(due, was_H, o):
+        """due: the slot before continues a syllable, was toneless in the input and is H."""
+        return toned(o) and not was_H and o["syllable"] is not None and not begins(o, "syllable"), int(due and was_H)
+
+    def noun_end(state, was_H, o):
+        """own: this slot's plain noun has had an input H. spread: this slot is H and was toneless."""
+        own = o["noun"] is not None and (was_H or (state[0] and not begins(o, "noun")))
+        return (own, toned(o) and not was_H), 0
+
     tiers = {"tone": [None, "H"], "syllable": ["s"], "word": ["w"], "phrase": ["p"]}
-    if initial:
+    if full:
         constraints |= {
             # No H on the first mora of a word after an input-toneless mora, unless that mora continues an H.
             "quiet_start": correspondence(False, quiet_start, toned),
             # No H that starts on an input-toneless mora right before an input H.
             "late_start": correspondence(False, late_start, toned),
+            # No H spread to the second half of a long vowel right before an input H.
+            "second_half": correspondence(False, second_half, toned),
+            # Tentative. No H spread to the last mora of the utterance in a plain noun with an input H.
+            "noun_end": correspondence((False, False), noun_end, toned, lambda s: int(s[0] and s[1])),
             # No H on the initial vowel of a word that is not the last of the utterance.
             "initial_vowel": per_slot(lambda i, o: int(bool(o["vowel"]) and not o["last"] and toned(o))),
         }
-        constraints = {n: constraints[n] for n in _BEMBA_INITIAL}
-        tiers |= {"vowel": [None, "v"], "last": [None, "l"]}
+        constraints = {n: constraints[n] for n in _BEMBA_FULL}
+        tiers |= {"vowel": [None, "v"], "last": [None, "l"], "noun": [None, "n"]}
     constraints = {n: c for n, c in constraints.items() if n not in without}
     return FragmentGrammar(tiers, {"tone": [None, "H"]}, constraints)
 
 
 _BEMBA = ("keep", "bounded", "cross_word", "double", "ocp", "nonfinal", "spread")
-_BEMBA_INITIAL = (
-    "bounded", "cross_word", "double", "quiet_start", "late_start", "initial_vowel", "keep", "ocp", "nonfinal", "spread",
+_BEMBA_FULL = (
+    "bounded", "cross_word", "second_half", "noun_end", "double", "quiet_start", "late_start", "initial_vowel", "keep",
+    "ocp", "nonfinal", "spread",
 )  # fmt: skip
 
 
@@ -316,9 +330,10 @@ def _tlingit(without=()):
 _TLINGIT = ("stem", "closed", "clash", "suffix", "ident")
 
 
-def _kinyarwanda(without=()):
+def _kinyarwanda(without=(), short=None):
     """Slots are moras, and an H is linked to the morpheme it belongs to. The stem is everything from the
-    first object marker on, or from the radical if there is none."""
+    first object marker on, or from the radical if there is none.
+    short: one of _SHORT, a further constraint that keeps a radical's H to one mora in some words."""
     stem = ("root", "suf")  # the owners whose H can move within the stem
 
     def H(x):
@@ -392,7 +407,24 @@ def _kinyarwanda(without=()):
         waiting = waiting or (mine and not on(o, "root"))
         return waiting and not on(o, "root"), int(waiting and not mine)
 
+    def marked(o, label):
+        return bool(o["marker"]) and o["marker"][0] == label
+
+    # state: is a radical H longer than one mora, and how much of what the rule looks for has gone by?
+    def one_mora(looks_for, enough):
+        def step(state, _, o):
+            long, seen = state
+            return (long or H(o) == ("root", False), min(seen + looks_for(o), enough)), 0
+
+        return correspondence((False, 0), step, lambda i: None, lambda s: int(s[0] and s[1] == enough))
+
+    rivals = {
+        "short_with_aga": one_mora(lambda o: marked(o, "aga"), 1),
+        "short_with_three_suffix_moras": one_mora(lambda o: on(o, "suf"), 3),
+        "short_in_focused_past": one_mora(lambda o: marked(o, "focus"), 1),
+    }
     constraints = {
+        **({short: rivals[short]} if short else {}),
         # Each input H is at most one output H, and no H is new.
         "one_each": correspondence((frozenset(), frozenset()), copies, sees, lambda s: len(s[1] - s[0])),
         "not_initial": machine(True, lambda first, o: (False, int(first and bool(o["tone"])))),
@@ -417,6 +449,7 @@ def _kinyarwanda(without=()):
     constraints = {n: c for n, c in constraints.items() if n not in without}
     tones = [None, "H@neg", "H@tm", *(f"H@{m}" for m in stem)]
     tiers = {"tone": tones, "syllable": ["s"], "morph": ["neg", "inf", "sm", "tm", "om", "root", "suf"]}
+    tiers["marker"] = [None, "aga", "focus"]
     return FragmentGrammar(tiers, {"tone": tones}, constraints, owners={"tone": "morph"}, whole=False)
 
 
@@ -424,6 +457,13 @@ _KINYARWANDA = (
     "one_each", "not_initial", "some_H", "stay_in_stem", "not_rightward", "keep_H", "radical_on_feet",
     "suffix_not_on_first_om", "suffix_not_early", "to_om", "reach_radical", "short", "near",
 )  # fmt: skip
+
+# Analysis name: the constraint it puts on top of _KINYARWANDA. Three rival reasons for the same four forms.
+_SHORT = {
+    "aga": "short_with_aga",
+    "suffix-length": "short_with_three_suffix_moras",
+    "tense": "short_in_focused_past",
+}
 
 
 class _Models(Mapping):
@@ -489,12 +529,10 @@ def models():
                 "H spreads as far right as it can. Unless it is the last H of a word that ends its phrase, "
                 "it stops at the first mora of the syllable after the next mora. An initial vowel loses its H to "
                 "that spread unless its word is the last. Built here from Bickmore and Kula's rules, not a "
-                "published ranking",
-                _bemba(initial=True),
-                _BEMBA_INITIAL,
-                # Nouns and adverbs that keep a toneless mora.
-                frozenset("BK13-24a BK13-24b BK13-30c BK13-30d BK13-31a BK13-31b BK13-31c BK13-33b".split())
-                | frozenset("KB15-20b KB15-29b KB15-29c".split()),
+                "published ranking. noun_end is tentative: it was made to fit three nouns that hold back at the "
+                "end of an utterance",
+                _bemba(full=True),
+                _BEMBA_FULL,
             )
         },
         "paraguayan-guarani": lambda: {
@@ -537,8 +575,21 @@ def models():
                 "Built here to fit these forms, not a published ranking",
                 _kinyarwanda(),
                 _KINYARWANDA,
-                # Tenses in -aga with three object markers keep the H on one mora. The tiers do not mark -aga.
+                # Four verbs with three object markers keep the H on one mora. The analyses below say why, three ways.
                 frozenset({"15s-3", "15l-3", "19Hs-3", "19Hl-3"}),
-            )
+            ),
+            **{
+                name: Analysis(
+                    f"The same as owned, but a radical's H keeps to one mora {when}. "
+                    "Built here after seeing the four forms it fixes, not a published ranking",
+                    _kinyarwanda(short=_SHORT[name]),
+                    (_SHORT[name], *_KINYARWANDA),
+                )
+                for name, when in (
+                    ("aga", "in a word that ends in -aga"),
+                    ("suffix-length", "in a word whose suffixes have three moras or more"),
+                    ("tense", "in the two focused past tenses"),
+                )
+            },
         },
     })

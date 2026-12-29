@@ -205,7 +205,7 @@ def yes(cells):
 
 
 def bemba_marks(*use):
-    names = {"vowel": "vowel", "last": "last", "low": "low", "rootH": "rootH"}
+    names = {"vowel": "vowel", "last": "last", "low": "low", "rootH": "rootH", "noun": "noun"}
     return lambda f: {names[u]: yes(search.bemba_marks(f)[u]) for u in use}
 
 
@@ -249,10 +249,14 @@ def tlingit(folder, closed, stems, suffixes, new, skip=()):
 
 L = "low=y out=H"
 LOSS = ["in=none out=not- | word=w* out=H", "in=none out=H* | in=H", "vowel=y last=n out=H"]
+HALF = "in=none syllable=s- out=H | in=H"  # no spreading to the second half of a long vowel before an H
+NOUN = "in=none noun=y out=H | #"  # no spreading to the last mora of the utterance in a noun whose stem has an H
 V3 = "vowel=y last=n out=H | out=H- | in=none word=w- out=H-"
 GRAMMARS = {
     "bemba": bemba(("vowel", "last", "low"), [L, *LOSS]),
     "bemba, class": bemba(("vowel", "last", "rootH"), ["in=H | rootH=n out=none", "rootH=y out=H | #", *LOSS]),
+    "bemba, nouns": bemba(("vowel", "last", "noun"), [HALF, NOUN, *LOSS]),
+    "bemba, no noun label": bemba(("vowel", "last"), [HALF, *LOSS]),
     "bemba, one long pattern": bemba(("vowel", "last", "low"), [L, V3]),
     "crippen": tlingit("tlingit", False, {"t": ["tú"]}, {}, ["stem=t | morph=c out=H"]),
     "dictionary": tlingit(
@@ -277,7 +281,7 @@ MARKED = {
     "aga": lambda f: "aga" in f["printed"].split(),
     "3 suffix moras or more": lambda f: suffix_moras(f) >= 3,
     "tense ára or aa": lambda f: bool({"ára", "aa"} & set(f["printed"].split())),
-    "object marker mu": lambda f: "mu" in f["printed"].split(),
+    "printed mu (circular)": lambda f: "mu" in f["printed"].split(),
 }
 
 

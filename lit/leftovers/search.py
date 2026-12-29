@@ -391,6 +391,9 @@ def kinyarwanda():
 ROOT_H = ("mulámu", "mu-lámu", "Búupe", "shínganga", "sáaná", "paanóonó")  # words that keep a toneless mora
 LOW = {"mulámu": 2, "mu-lámu": 2, "Búupe": 2, "shínganga": 4, "sáaná": 1, "paanóonó": 3}  # and where, from 0
 VOWEL = "aeiouáéíóú"
+# Nouns whose stem has an H of its own, chosen by gloss and not by output.
+NOUNS = ("mulámu", "mu-lámu", "Búupe", "shínganga", "í-ci-báta", "í-ci-paapá", "ú-lu-tandá", "Kapembuá", "cuulá")
+ADVERB_FORMS = {"BK13-24a", "BK13-24b", "BK13-30c", "BK13-30d"}
 
 
 def bemba_words(f):
@@ -419,6 +422,7 @@ def bemba_marks(f):
         "first": [at[k] == 0 for k in range(n)],
         "phrase-final": [word[at[k]][2] in ends for k in range(n)],
         "rootH": [words[at[k]] in ROOT_H for k in range(n)],
+        "noun": [words[at[k]] in NOUNS for k in range(n)],
         "low": [LOW.get(words[at[k]]) == k - word[at[k]][1] for k in range(n)],
         "next word starts toneless": [at[k] + 1 < len(word) and was[word[at[k] + 1][1]] == "." for k in range(n)],
         "next word has an H": [at[k] + 1 < len(word) and tones[at[k] + 1] > 0 for k in range(n)],
@@ -511,6 +515,8 @@ def bemba():
     for title, skip, sets in (
         ("loss of an initial H", MORA, [("vowel",), *((c,) for c in CONTEXT), *(("vowel", c) for c in CONTEXT)]),
         ("a toneless mora is kept", LOSS, [("rootH",), ("low",), *((c,) for c in CONTEXT)]),
+        ("the same, adverbs only", {*LOSS, *MORA} - ADVERB_FORMS, []),
+        ("the same, nouns only", {*LOSS, *ADVERB_FORMS}, [("noun",)]),
     ):
         some = [f for f in forms if f["id"] not in skip]
         print(f" {title}: {len(some)} forms", flush=True)

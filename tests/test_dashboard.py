@@ -68,6 +68,7 @@ class Dashboard(unittest.TestCase):
         known |= {f["slug"] for lang in self.data["languages"] for f in lang["forms"]}
         known |= {slug("source", x) for x in ["novelty", "background", "candidates"]}
         known |= {slug("claim", c.lower()) for c in self.data["claims"]}
+        known |= {slug("grammar", g["id"]) for g in self.data["grammars"]}
         known |= {slug("choice", c["id"]) for c in self.data["choices"]}
         known |= {slug("note", n["id"]) for n in self.data["notes"]}
         page = app + (ROOT / "dashboard" / "index.html").read_text(encoding="utf-8")
@@ -100,7 +101,7 @@ class Dashboard(unittest.TestCase):
                         if c["name"] in other:
                             same = c["about"] == other[c["name"]]["about"]
                             self.assertEqual(c == other[c["name"]], same, (a["id"], b["id"], c["name"]))
-        self.assertEqual(pairs, 2)
+        self.assertEqual(pairs, 8)
 
     def test_each_word_cites_the_publication_it_was_copied_from(self):
         named = {}

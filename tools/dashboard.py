@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
 
 import evidence  # noqa: E402
+import rivals  # noqa: E402
 import tiers  # noqa: E402
 from fsot import examples, ot  # noqa: E402
 from fsot.fragments import EDGE, LINK, PerSlot, marks  # noqa: E402
@@ -59,6 +60,9 @@ ABOUT = {
         "unless it is the last H of a word that ends its phrase.",
         "cross_word": "No H on the last mora of a word before a toneless first mora of the next word.",
         "double": "An input H also covers the next mora of its word.",
+        "second_half": "No H spread to the second half of a long vowel right before an input H.",
+        "noun_end": "Tentative. In a noun that is not built from a verb and has an input H, no H spread to the last "
+        "mora of the utterance.",
         "quiet_start": "No H on the first mora of a word after a mora that is toneless in the input, unless that "
         "mora continues an H.",
         "late_start": "No H starting on a mora that is toneless in the input right before an input H.",
@@ -126,6 +130,13 @@ ABOUT = {
         "short": "One for each mora with an H.",
         "near": "One for each mora between where an H was and where it begins now.",
     },
+    "kinyarwanda/aga": {"short_with_aga": "In a word that ends in -aga, the radical's H covers one mora only."},
+    "kinyarwanda/suffix-length": {
+        "short_with_three_suffix_moras": "In a word whose suffixes have three moras or more, the radical's H covers one mora only."
+    },
+    "kinyarwanda/tense": {
+        "short_in_focused_past": "In the two focused past tenses (tense marker ára or aa), the radical's H covers one mora only."
+    },
     "kinyarwanda": {
         "max": "No deletion.",
         "dep": "No inserted tone.",
@@ -143,6 +154,10 @@ ABOUT = {
         "id": "Keep each input segment.",
     },
 }
+
+
+for _name in rivals.RIVALS:
+    ABOUT[f"kinyarwanda/{_name}"] |= ABOUT["kinyarwanda/owned"]
 
 
 def cell_name(cell):
@@ -326,6 +341,7 @@ def language(name):
         "publications": publications(lang["source"]),
         "analyses": [],
         "forms": [],
+        "undecided": rivals.undecided(usable) if name == rivals.LANGUAGE else None,
     }
     for key, a in analyses.items():
         out["analyses"].append(

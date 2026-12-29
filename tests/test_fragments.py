@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools"), str(ROOT)]
 
 import evidence  # noqa: E402
+import rivals  # noqa: E402
 from checker import graphs  # noqa: E402
 from fsot import closure, hg, ot  # noqa: E402
 from fsot.fragments import (  # noqa: E402
@@ -468,7 +469,7 @@ class Fuzhou(unittest.TestCase):
 
 
 class Bemba(unittest.TestCase):
-    TIERS = ("tone", "syllable", "word", "phrase", "vowel", "last")
+    TIERS = ("tone", "syllable", "word", "phrase", "vowel", "last", "noun")
     FULL = 8  # longest form for which compare lists every output graph
     WHOLE = 12  # the same for the listed ranking, which needs no contenders
     LOST = 2  # most keep violations of a winner that is longer than that
@@ -508,6 +509,7 @@ class Bemba(unittest.TestCase):
                 held = k and rows["tone"][-1] != "."
                 rows["tone"].append(rng.choice([".", ".", "H"] + ["-"] * bool(held)))
                 rows["vowel"].append(rng.choice(".v") if word else ".")
+                rows["noun"].append(rng.choice(".n") if word else rows["noun"][-1].replace("n", "-"))
             last = max(k for k, c in enumerate(rows["word"]) if c == "w")
             if rng.random() < 0.5:  # otherwise the last word is not marked, which no form has
                 last = len(rows["word"])
@@ -544,7 +546,7 @@ class Bemba(unittest.TestCase):
 
         self.assertTrue(fits(self.analysis.grammar))
         for name in self.analysis.ranking:
-            self.assertFalse(fits(_bemba(without=(name,), initial=True)), name)
+            self.assertFalse(fits(_bemba(without=(name,), full=True)), name)
 
     def test_the_vowel_row_is_needed(self):
         # Without it these two forms have the same rows and different outputs.
@@ -798,10 +800,10 @@ class OwnerLinks(unittest.TestCase):
 
 
 class Kinyarwanda(unittest.TestCase):
-    TIERS = ("tone", "syllable", "morph")
+    NAME, SHORT = "owned", None
 
     def setUp(self):
-        self.analysis = models()["kinyarwanda"]["owned"]
+        self.analysis = models()["kinyarwanda"][self.NAME]
         self.grammar = self.analysis.grammar
         self.score = ot(self.grammar.grammar, *self.analysis.ranking)
         self.forms = evidence.load(ROOT / "evidence" / "kinyarwanda" / "forms.toml")[1]
@@ -814,7 +816,7 @@ class Kinyarwanda(unittest.TestCase):
         self.assertEqual(self.analysis.ranking, self.grammar.names)
         wrong = set()
         for f in self.forms:
-            table = graphs.kinyarwanda_table(f)
+            table = graphs.kinyarwanda_table(f, short=self.SHORT)
             best, outs = self.grammar.optimum(f["fragment"], self.score)
             self.assertEqual(best, min(table), f["id"])
             self.assertEqual({self.links(y) for y in outs}, table[best], f["id"])
@@ -833,23 +835,79 @@ class Kinyarwanda(unittest.TestCase):
     def test_random_inputs_match_enumeration(self):
         rng = random.Random(5)
         for trial in range(100):
-            rows, used, kind = {"tone": [], "syllable": [], "morph": []}, set(), None
+            rows, used, kind = {"tone": [], "syllable": [], "morph": [], "marker": []}, set(), None
             for k in range(rng.randint(1, 4 if trial % 5 == 0 else 3)):
                 same = k and rng.random() < 0.3
                 kind = kind if same else rng.choice(["neg", "inf", "sm", "tm", "om", "om", "root", "suf"])
                 rows["morph"].append("-" if same else kind)
                 rows["syllable"].append("s")
+                rows["marker"].append(rng.choice([".", ".", "aga", "focus"]))
                 if kind in ("neg", "tm", "root", "suf") and kind not in used and rng.random() < 0.6:
                     used.add(kind)
                     rows["tone"].append("H")
                 else:
                     rows["tone"].append("-" if k and rows["tone"][-1] != "." and rng.random() < 0.2 else ".")
             form = {t: " ".join(r) for t, r in rows.items()}
-            table = graphs.kinyarwanda_table(form, single=False)
+            table = graphs.kinyarwanda_table(form, single=False, short=self.SHORT)
             mine = self.grammar.contenders(Fragment.parse(form))
             self.assertEqual(set(mine), graphs.winners(table))
             for p, outs in mine.items():
                 self.assertEqual({self.links(y) for y in outs}, table[p])
+
+
+class KinyarwandaAga(Kinyarwanda):
+    NAME = SHORT = "aga"
+
+
+class KinyarwandaSuffixLength(Kinyarwanda):
+    NAME = SHORT = "suffix-length"
+
+
+class KinyarwandaTense(Kinyarwanda):
+    NAME = SHORT = "tense"
+
+
+class KinyarwandaRivals(unittest.TestCase):
+    """tools/rivals.py against the checker."""
+
+    def setUp(self):
+        self.forms = evidence.load(ROOT / "evidence" / "kinyarwanda" / "forms.toml")[1]
+
+    def checked(self, verb):
+        out = {}
+        for name in rivals.RIVALS:
+            table = graphs.kinyarwanda_table(verb, short=name)
+            n = len(verb["tone"].split())
+            heard = {graphs.heard([("H", a, b) for _, a, b in g], n) for g in table[min(table)]}
+            out[name] = sorted(" ".join(row) for row in heard)
+        return out
+
+    def test_each_rival_only_adds_its_rule(self):
+        analyses = models()["kinyarwanda"]
+        for name in rivals.RIVALS:
+            self.assertEqual(analyses[name].ranking[1:], analyses["owned"].ranking)
+
+    def test_smallest_verb_that_separates_them(self):
+        """Every smaller verb is checked by enumeration too, so "smallest" does not rest on the engine."""
+        todo = rivals.verbs(self.forms)
+        first = next(k for k, v in enumerate(todo) if len({tuple(t) for t in self.checked(v).values()}) > 1)
+        self.assertEqual(todo[first]["printed"], "tu ra ki mu bon an ir a")
+        for v in todo[: first + 1]:
+            self.assertEqual(rivals.tones(v), self.checked(v), v["printed"])
+            self.assertIn(rivals.answers(v), (None, rivals.tones(v)))
+        got = self.checked(todo[first])
+        self.assertEqual(got["aga"], [". . H H H . . ."])
+        self.assertEqual(got["tense"], got["aga"])
+        self.assertEqual(got["suffix-length"], [". . H . . . . ."])
+
+    def test_aga_and_tense_pick_the_same_verbs(self):
+        self.assertTrue(rivals.same_words(self.forms))
+        todo = rivals.verbs(self.forms)
+        self.assertEqual(len(todo), 200)
+        for v in todo:
+            picked = {n: graphs.kinyarwanda_short(v, n) for n in rivals.RIVALS}
+            self.assertEqual(rivals.picks(v), picked)
+            self.assertEqual(picked["aga"], picked["tense"])
 
 
 class RankedCertificate(unittest.TestCase):

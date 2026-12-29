@@ -5,15 +5,15 @@
 
 [[choice]]
 id = "aga"
-title = "Four Kinyarwanda verbs the grammar gets wrong"
-question = "Our strictly ranked pitch (tone) grammar for Kinyarwanda, the language of Rwanda, gets 90 of 94 verbs right. Measured in bits (yes-or-no answers), is it shorter to list the other four as exceptions, or to add to the rules?"
+title = "Four Kinyarwanda verbs our first grammar gets wrong"
+question = "Our first strictly ranked pitch (tone) grammar for Kinyarwanda, the language of Rwanda, gets 90 of 94 verbs right. Measured in bits (yes-or-no answers), is it shorter to list the other four as exceptions, or to add to the rules?"
 status = "measurement"
 unit = "bits"
 verdict = "Labelling the ending beats listing. Between the label and extra memory, the count cannot decide."
 body = """
-Our strictly ranked pitch (tone) grammar—where a higher-priority rule can never be outvoted—gets 90 of 94 Kinyarwanda verbs right. All four missed verbs end in the suffix *-aga*. We compare three ways to fix those misses by counting total description length in **bits** (yes-or-no answers): listing the four verbs individually as exceptions costs 41 to 56 bits; tagging the *-aga* ending so a rule can see it costs 12 to 19 bits; and giving the rule’s simple checking machine extra memory states (distinct situations it can remember) to count how many timing beats follow the root costs 15 bits if the extra memory can be stated as a short phrase, or 52 bits if it has to be written out as a full table listing every memory state and every next step.
+Our first strictly ranked pitch (tone) grammar—where a higher-priority rule can never be outvoted—gets 90 of 94 Kinyarwanda verbs right. All four missed verbs end in the suffix *-aga*. We compare three ways to fix those misses by counting total description length in **bits** (yes-or-no answers): listing the four verbs individually as exceptions costs 41 to 56 bits; tagging the *-aga* ending so a rule can see it costs 12 to 19 bits; and giving the rule’s simple checking machine extra memory states (distinct situations it can remember) to count how many timing beats follow the root costs 15 bits if the extra memory can be stated as a short phrase, or 52 bits if it has to be written out as a full table listing every memory state and every next step.
 
-Both additions get all 94 verbs right, so these forms cannot separate them. A verb tense without *-aga* that has a high-pitched root, three object-marking prefixes on the verb, and at least three timing beats in its ending would settle the tie: the label predicts high pitch spreads, while counting predicts it stays on one beat.
+Both additions get all 94 verbs right, so these forms cannot separate them. A present-tense verb with a high-pitched root, two object-marking prefixes and at least three timing beats of suffixes would settle the tie, such as *tu ra ki mu bon an ir a*, which we built and no source gives: the label predicts high pitch on three beats, while counting predicts it stays on one. A third rule, which names the tense instead of the ending, also gets all 94 right, and no verb in the tenses we have separates it from the label. So [the reason is undecided](#grammar-kinyarwanda-aga).
 
 The coding schemes used to count bits were chosen by hand. The gap between listing exceptions and tagging *-aga* is wide enough to trust. Extra memory beats listing only if a short phrase can describe it; written as a full state-by-state table, its 52 bits fall inside the range for listing exceptions.
 """
@@ -107,7 +107,7 @@ verdict = "No. We believed this, tested it, and dropped it."
 body = """
 Given a fixed set of rules, picking one fitting ordering—or one fitting set of weights—out of all possibilities costs `−log₂(p)` bits (yes-or-no answers), where `p` is the share of rankings or weightings that get the words right (for example, 1 in 4 costs 2 bits, and 1 in 8 costs 3 bits). The smaller that share, the more bits you pay.
 
-Our database holds 11 hand-written language grammars across 8 languages, including 2 deliberately weaker test variants that fail to fit (for Western Bade and Guarani). Of the remaining 9 main grammars (leaving aside the few known out-of-scope misses in Bemba, Kinyarwanda, and Tlingit), we tested 7 and left out the two largest (Copperbelt Bemba and Kinyarwanda). Strict rankings took fewer bits in four grammars, numerical weights took fewer in two, and one was a tie. The smallest counterexample has just three rules: 0.58 bits for the ranking against 0.42 bits for the weights, because two weaker rules can team up under weighting.
+Our database holds 14 hand-written language grammars across 8 languages, including 2 deliberately weaker test variants that fail to fit (for Western Bade and Guarani) and 3 rival repairs of the Kinyarwanda grammar, added later. Of the remaining 9 main grammars (leaving aside the few known out-of-scope misses in Bemba, Kinyarwanda, and Tlingit), we tested 7 and left out the two largest (Copperbelt Bemba and Kinyarwanda). Strict rankings took fewer bits in four grammars, numerical weights took fewer in two, and one was a tie. The smallest counterexample has just three rules: 0.58 bits for the ranking against 0.42 bits for the weights, because two weaker rules can team up under weighting.
 
 So economy (description length) does not explain strict ranking on its own. Weight shares were estimated from 300,000 random draws per grammar.
 """

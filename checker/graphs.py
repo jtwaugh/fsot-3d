@@ -186,16 +186,22 @@ def bemba(tone, syllable, word, phrase, out):
     )
 
 
-def bemba_initial(tone, syllable, word, phrase, vowel, last, out):
-    """Violations: bounded, cross_word, double, quiet_start, late_start, initial_vowel, keep, ocp, nonfinal, spread."""
+def bemba_full(tone, syllable, word, phrase, vowel, last, noun, out):
+    """Violations: bounded, cross_word, second_half, noun_end, double, quiet_start, late_start, initial_vowel, keep, ocp,
+    nonfinal, spread."""
     keep, bounded, cross_word, double, *rest = bemba(tone, syllable, word, phrase, out)
     was, now, vowels, final = ({k for _, a, b in g for k in range(a, b + 1)} for g in (tone, out, vowel, last))
     begins = {a for _, a, _ in out}
     # Moras that an H reaches from the left.
     reached = {k for _, a, b in out for k in range(a + 1, b + 1)}
+    inside = {k for _, a, b in syllable for k in range(a + 1, b + 1)}
+    end = word[-1][2]
+    ends_in_noun = any(b == end and was & set(range(a, b + 1)) for _, a, b in noun)
     return (
         bounded,
         cross_word,
+        sum(k in now - was and k + 1 in was for k in inside),
+        int(ends_in_noun and end in now - was),
         double,
         sum(a > 0 and a in now and a - 1 not in was | reached for _, a, _ in word),
         len({k + 1 for k in begins - was} & was),
@@ -330,10 +336,10 @@ def fuzhou_table(form, finals):
 
 def bemba_table(form, most=None):
     """With empty slots there are about 2.6^n graphs. most: only the graphs with at most this many keep
-    violations. A form with a vowel row is scored by bemba_initial, any other by bemba."""
+    violations. A form with a vowel row is scored by bemba_full, any other by bemba."""
     count, tiers = bemba, ["tone", "syllable", "word", "phrase"]
     if "vowel" in form:
-        count, tiers = bemba_initial, tiers + ["vowel", "last"]
+        count, tiers = bemba_full, tiers + ["vowel", "last", "noun"]
     tone, *rest = (read(form[t]) for t in tiers)
     n = len(form["tone"].split())
     graphs = tier_graphs(n, "H", empty=True) if most is None else bemba_near(tone, n, most)
@@ -362,10 +368,19 @@ def tlingit_table(form, closed=True):
     return tabulate(len(form["tone"].split()), "HL", count)
 
 
-def kinyarwanda_table(form, single=True):
+def kinyarwanda_short(form, why):
+    """Is this a word where the rule keeps a radical's H to one mora? why: "aga", "suffix-length" or "tense"."""
+    if why == "suffix-length":
+        return sum(last - first + 1 for x, first, last in read(form["morph"]) if x == "suf") > 2
+    return {"aga": "aga", "tense": "focus"}[why] in form["marker"].split()
+
+
+def kinyarwanda_table(form, single=True, short=None):
     """{violations: set of output graphs}. single: only graphs with no one_each violation, which are
-    those where each input H is one element or none. Otherwise every graph, for short words only."""
+    those where each input H is one element or none. Otherwise every graph, for short words only.
+    short: a rule of kinyarwanda_short, counted first."""
     morph = read(form["morph"])
+    marked = short and kinyarwanda_short(form, short)
     before, n = owned(read(form["tone"]), morph), morph[-1][2] + 1
     if single:
         spans = [(a, b) for a in range(n) for b in range(a, n)]
@@ -379,7 +394,10 @@ def kinyarwanda_table(form, single=True):
         graphs = tier_graphs(n, ("neg", "tm", "root", "suf"), empty=True)
     out = {}
     for g in graphs:
-        out.setdefault(kinyarwanda(before, morph, g), set()).add(tuple(g))
+        counts = kinyarwanda(before, morph, g)
+        if short:
+            counts = (int(bool(marked) and any(x == "root" and a < b for x, a, b in g)), *counts)
+        out.setdefault(counts, set()).add(tuple(g))
     return out
 
 

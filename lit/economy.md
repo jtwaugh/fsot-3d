@@ -22,7 +22,7 @@ Written 2026-12-23. Follows `odd-constraints.md`. This is a **proposal**, with a
 - Exactly one span labelling passes the local checks, and its cost equals the original, for both constraints. Tested on all 72,315 candidate outputs of the 94 forms (those with no `one_each` violation), and on every word of up to 6 moras with morphemes in order, a radical, and any placement of root and suffix H. No disagreement.
 - The span label is the machine's state drawn on the graph. It saves nothing until several constraints use it.
 
-**Lexical: *-aga*.** `5L-2` and `18-2` have the same input rows, and only `18-2` ends in *-aga*. No machine reading those rows can tell them apart, however many states it has. This shows the label is new information, not that it is needed: no two of the 94 forms have the same input rows and different outputs.
+**Lexical: *-aga*.** Leave out the `marker` row, which was added later to state this rule. Then `5L-2` and `18-2` have the same input rows, and only `18-2` ends in *-aga*. No machine reading those rows can tell them apart, however many states it has. This shows the label is new information, not that it is needed: no two of the 94 forms have the same input rows and different outputs.
 
 So states and strata compete directly only when the stratum is derived. A lexical label competes with another generalisation, or with a list of exceptions.
 
@@ -50,7 +50,7 @@ Limits:
 
 - The result is about the rows as coded. A richer input on the surface tier could remove a clash without a new tier. In Guarani the nasal row leaves out nasal consonants, so part of what "onset" supplies is nasality.
 - The Tlingit labels were added after the forms were read, to state a model.
-- No clash does not mean a tier set is enough for any reasonable grammar. With all tiers only 4 of the 94 Kinyarwanda forms share an input.
+- No clash does not mean a tier set is enough for any reasonable grammar. With all tiers only 2 of the 94 Kinyarwanda forms share an input (4 without `marker`).
 
 ## The test case
 
@@ -65,7 +65,8 @@ The grammar misses `15s-3`, `15l-3`, `19Hs-3` and `19Hl-3`, which keep a radical
 - **Exceptions lose.** Each costs 10 to 14 bits, so either rule pays for itself after about two.
 - **Label against states is a tie.** The ranges overlap, and the order depends on how the rules are written down.
 - **The 94 forms cannot settle it.** Both rules get all of them, and both were made after seeing the misses, so this is fit and not prediction.
-- **What would settle it:** a tense without *-aga*, with a radical H, three object markers and three or more suffix moras. The label predicts that the H spreads, counting that it stays on one mora.
+- **What would settle it:** a tense without *-aga*, with a radical H, two object markers and three or more suffix moras. The label predicts that the H spreads, counting that it stays on one mora. The shortest verb `tools/rivals.py` builds is *tu ra ki mu bon an ir a*. No source gives it.
+- **A third rule is harder to rule out.** Naming the focused past tense also gets all 94, and no verb in the known tenses separates it from the label (200 built, up to 14 moras).
 
 Bits assume that a label and a state are equally dear. A label is learned once per morpheme, while a state is memory used in every word. If memory is dearer, rich graphs with simple machines win. That exchange rate is left open.
 
@@ -121,7 +122,7 @@ Two searches, summaries and snippets only.
 
 ## Next
 
-1. Look for the Kinyarwanda form that separates *-aga* from suffix counting.
+1. Look in published work, or ask a speaker, for the Kinyarwanda verb that separates *-aga* from suffix counting (named above).
 2. Test reuse: does one span or foot stratum serve constraints in more than one language?
 3. Compute, for each pair of rival analyses we have, the exchange rate at which the choice flips.
 4. Say which data favour ranking over weights.

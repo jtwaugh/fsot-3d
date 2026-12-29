@@ -55,8 +55,11 @@ Must never import from `src/fsot`.
 | `tools/cards.py` | Checks the claim cards |
 | `tools/dashboard.py` | Builds the site: `collect` computes the data, `site` and `page` write it |
 | `tools/tiers.py` | Which layers each form forces |
+| `tools/score.py` | Prices every model in bits against listing its forms |
+| `tools/rivals.py` | The smallest Kinyarwanda verb that rival rules disagree on |
 | `tools/push_public.sh` | Pushes to the public repository. Use it instead of `git push` |
 | `tests/test_engine.py` | The engine against `checker/brute.py` |
+| `tests/test_score.py` | The scorer on cases with a known answer |
 | `tests/test_fragments.py` | Fragments and models against `checker/graphs.py`, one class per language |
 | `tests/test_native.py` | The Rust port against the Python engine |
 | `tests/test_dashboard.py` | The site's data, and that `site/` is up to date |
@@ -86,6 +89,8 @@ Must never import from `src/fsot`.
 | `lit/strata.md` | Where strata come from |
 | `lit/finnish.md` | The principle applied to Finnish harmony |
 | `lit/tsua.md` | The principle applied to Tsua depression |
+| `lit/score.md` | Whether each grammar is shorter than a list of its forms |
+| `lit/remaining-20.md` | The 20 forms still missed, explained for a general reader |
 | `lit/leftovers.md` | The forms the listed models get wrong. Its scripts are in `lit/leftovers/` |
 | `lit/cua-prompt.md` | Brief for a new session: Cua. Not run |
 | `lit/khoekhoe-prompt.md` | Brief for a new session: Khoekhoe. Not run |

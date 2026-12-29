@@ -147,7 +147,8 @@ const go = (address, ...kids) => h("a", { href: "#" + address }, ...kids);
 const badge = (word) => h("span", { class: `badge ${slug(word).toLowerCase()}` }, MARKS[word.toLowerCase()] || "", word);
 // Records are typed with ->, which reads better as an arrow.
 const arrows = (text) => text.replace(/->/g, "→");
-const MARKS = { right: "✓ ", wrong: "✕ ", killed: "✕ " };
+const UNDECIDED = "Right, reason undecided";
+const MARKS = { right: "✓ ", [UNDECIDED.toLowerCase()]: "✓ ", wrong: "✕ ", killed: "✕ " };
 const cap = (list, word = "and") => (list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + ` ${word} ` + list.at(-1));
 
 // ---- the records, joined up once
@@ -156,6 +157,8 @@ const KINDS = { applies: "The change happens", blocked: "Something blocks the ch
 const LAYERS = { short: "More than we have", alone: "Nothing to compare" };
 const languages = Object.fromEntries(DATA.languages.map((l) => [l.id, l]));
 const words = [], grammars = [], rules = [];
+// Words that several grammars get right for different reasons, and that the grammar without those reasons misses.
+const isUndecided = (f) => !!f.lang.undecided && f.lang.undecided.words.includes(f.id);
 for (const lang of DATA.languages) {
   // The grammar with the fewest misses speaks for the language in lists.
   lang.best = [...lang.analyses].sort((a, b) => a.misses.length - b.misses.length)[0];
@@ -163,7 +166,7 @@ for (const lang of DATA.languages) {
     f.lang = lang;
     // What the other words show about the layers this one needs. A word with no other to compare shows nothing.
     f.layers = !f.need ? null : f.stuck.length ? "short" : !f.rivals.length && !f.alike ? "alone" : 1 + f.need[0].length;
-    f.fit = !f.input || !lang.best ? "Not judged" : lang.best.misses.includes(f.id) ? "Wrong" : "Right";
+    f.fit = !f.input || !lang.best ? "Not judged" : lang.best.misses.includes(f.id) ? "Wrong" : isUndecided(f) ? UNDECIDED : "Right";
     words.push(f);
   }
 }
@@ -372,6 +375,7 @@ const LABELS = {
   tone: TONES, stress: { S: "stressed" }, nasal: { N: "nasal" }, onset: { M: "starts with a nasal consonant" },
   syllable: { s: "start of a syllable" }, word: { w: "start of a word" }, phrase: { p: "start of a phrase" }, domain: { d: "start of a domain" },
   "kinyarwanda morph": { neg: "negative", inf: "infinitive", sm: "subject marker", tm: "tense marker", om: "object marker", root: "verb root", suf: "suffix" },
+  "kinyarwanda marker": { aga: "the ending -aga", focus: "tense marker of a focused past" },
   "tlingit morph": { b: "relational noun or the pronoun á", n: "any other stem", ...SUFFIXES },
   "tlingit-dictionary morph": { b: "relational base or the pronoun á", n: "determiner", ...SUFFIXES },
   "tsonga laryngeal": { V: "voiced stop", B: "breathy consonant", A: "aspirated consonant" },
@@ -461,6 +465,7 @@ function verdictPart(f, wanted) {
     options.length > 1 ? h("p", { class: "row" }, "Judged by", options.map((o) => h("a", { class: "pill", href: `#${f.slug}--verdict--${slug(o.analysis)}`, "aria-current": o === g && "true" }, ruleName(o.analysis)))) : null,
     h("p", { class: "finding" }, right ? h("b", {}, "The grammar gets this word right. ") : h("b", {}, `The grammar gets this word wrong. The source has ${f.target.map((v) => v || "·").join(" ")}. `),
       !right ? failure(g, rows) : rule ? ["The rule that settles it is ", go(rule.slug, ruleName(rule.name)), `. The runner-up breaks it ${other.profile[rule.rank - 1] === 1 ? "once" : other.profile[rule.rank - 1] + " times"}, and the winner ${rows[0].profile[rule.rank - 1] ? "fewer" : "never"}${rows[0].profile[rule.rank - 1] ? "" : " does"}.`] : "Only one candidate can win under any ranking, so no rule has to choose."),
+    right && isUndecided(f) ? [h("p", {}, h("b", {}, "Right, reason undecided. "), undecidedText(f.lang)[0]), h("p", {}, go(`${g.slug}--misses`, "What would decide it"))] : null,
     h("p", { class: "key" }, "How to read this: rules run from left to right, most important first. A number is how often a candidate breaks a rule. ", h("b", {}, "!"), " marks the break that knocks a candidate out, and nothing in the shaded cells after it matters. Pick a candidate to draw it."),
     box,
     h("p", { class: "muted" }, "Only candidates that would win under some order of the rules are listed. Grammar: ", go(g.slug, g.title), "."),
@@ -557,7 +562,7 @@ function wordRecord(f, open, extra) {
     fields: [
       ["Language", go(slug("source", f.lang.id), f.lang.name)],
       ["What it shows", KINDS[f.kind] || title(f.kind)],
-      ["Verdict", judged.length ? judged.map((g) => h("div", {}, h("a", { href: `#${f.slug}--verdict--${slug(g.analysis)}` }, badge(g.run.misses.includes(f.id) ? "Wrong" : "Right"), judged.length > 1 ? " " + ruleName(g.analysis) : ""))) : "Not judged"],
+      ["Verdict", judged.length ? judged.map((g) => h("div", {}, h("a", { href: `#${f.slug}--verdict--${slug(g.analysis)}` }, badge(g.run.misses.includes(f.id) ? "Wrong" : isUndecided(f) ? UNDECIDED : "Right"), judged.length > 1 ? " " + ruleName(g.analysis) : ""))) : "Not judged"],
       ["Layers needed", layers ? go(f.slug + "--why", layers) : "Not compared"],
     ],
     body: [
@@ -578,14 +583,44 @@ const lineup = (rows) => h("div", { class: "scroll" }, h("table", { class: "line
   h("tr", {}, h("th", { scope: "row" }, name), labels.map((v, i) => h("td", { class: v === rows[0][1][i] ? "" : "off" }, v || "·")))))));
 const picked = (g, f) => surfaceLabels(g.lang, f.tableaux[g.analysis][0].outputs[0]);
 const verdictLink = (g, f) => go(`${f.slug}--verdict--${slug(g.analysis)}`, title(f.gloss));
+// The only language with rival reasons so far is Kinyarwanda, so the wording is about its rules.
+const REASONS = { aga: "the ending -aga", "suffix-length": "the length of the suffixes", tense: "the tense" };
+const undecidedText = (lang) => {
+  const u = lang.undecided, link = (id) => go(grammars.find((g) => g.lang === lang && g.analysis === id).slug, REASONS[id]);
+  return [[`${title(["", "one", "two", "three", "four"][u.rivals.length] || String(u.rivals.length))} rules give all ${lang.forms.length} forms. They disagree about why the high tone stays short in ${u.words.length} of them: `, link(u.rivals[0]), ", ", link(u.rivals[1]), " or ", link(u.rivals[2]), ". Our data can’t tell them apart."]];
+};
+const splitOf = (lang, a, b) => lang.undecided && lang.undecided.pairs.find((p) => p.rivals.includes(a) && p.rivals.includes(b));
+// The verb that would decide between two rivals, or why none would.
+function splitPart(lang, a, b) {
+  const u = lang.undecided, { verb } = splitOf(lang, a, b);
+  if (!verb) return h("p", {}, `No verb in the tenses we have separates ${REASONS[a]} from ${REASONS[b]}. `,
+    u.never.some((n) => n.includes(a) && n.includes(b)) ? "Where the root has a high tone, the tenses that end in -aga are exactly the two focused pasts, so by our reasoning, which nobody else has checked yet, a longer verb would not help either. Two speakers could follow different rules and never notice. Only indirect evidence could decide, such as made-up words, children’s mistakes or related dialects." : `We tried ${u.tried}, up to ${u.largest} beats long.`);
+  const groups = new Map();
+  for (const n of u.rivals) { const k = verb.tones[n].join(" or "); groups.set(k, [...(groups.get(k) || []), n]); }
+  return [
+    h("p", {}, "A speaker could decide between ", REASONS[a], " and ", REASONS[b], " by saying this verb: ", h("span", { class: "ipa" }, verb.printed), "."),
+    lineup([...groups].map(([k, names]) => [title(cap(names.map((n) => REASONS[n]), "or")), k.split(" ").map((t) => (t === "." ? null : t))])),
+    h("p", { class: "muted" }, `It is the shortest of the ${u.tried} verbs we built from parts of the ones we have. No source gives it, and it may need sound changes we have not made.`),
+  ];
+}
+function undecidedPart(g) {
+  const u = g.lang.undecided, named = [...new Set([...u.pairs.filter((p) => p.verb).slice(0, 1), ...u.pairs.filter((p) => !p.verb)])];
+  return [
+    h("p", {}, undecidedText(g.lang)[0]),
+    h("ul", {}, u.words.map((id) => h("li", {}, verdictLink(g, wordOf(g.lang.id, id))))),
+    named.map((p) => splitPart(g.lang, ...p.rivals)),
+  ];
+}
 function missesPart(g) {
+  const open = g.lang.undecided, rival = open && open.rivals.includes(g.analysis);
   const wrong = g.judged.filter((f) => g.run.misses.includes(f.id)), clash = g.run.conflict.map((id) => wordOf(g.lang.id, id));
-  if (!wrong.length) return h("p", {}, `None. All ${g.judged.length} come out as the source prints them.`);
+  if (!wrong.length) return [h("p", {}, `None. All ${g.judged.length} come out as the source prints them.`), rival ? [h("h3", {}, "Right, but the reason is undecided"), undecidedPart(g)] : null];
   const [reachable, never] = [true, false].map((want) => wrong.filter((f) => f.tableaux[g.analysis].some((r) => r.attested) === want));
   const show = (list, why) => h("ul", { class: "misses" }, list.map((f) => h("li", {}, h("h4", {}, verdictLink(g, f)),
     lineup([["Source", f.target], ["Ours", picked(g, f)]]), h("div", {}, why ? h("p", {}, why(f)) : null, f.note ? h("p", { class: "muted" }, "Our note. ", f.note) : null))));
   const weighed = choices.filter((c) => c.words.some((w) => wrong.some((f) => w === `${g.lang.id}/${f.id}`)));
   return [
+    open && g.analysis === open.base ? h("p", {}, undecidedText(g.lang)[0]) : null,
     weighed.map((c) => h("p", {}, "Ways to fix these are weighed up in ", go(c.slug, c.title), ".")),
     never.length ? [h("h3", {}, "No order of these rules gives the source’s form"), h("p", {}, "The fault is in the rules themselves, not in their order."), show(never)] : null,
     reachable.length ? [h("h3", {}, "Another order would give the source’s form"),
@@ -597,7 +632,9 @@ function missesPart(g) {
 const rivalsOf = (g) => (g.run ? grammars.filter((o) => o.lang === g.lang && o.run && o !== g) : []);
 function rivalPart(a, b) {
   const names = [...new Set([...a.rules, ...b.rules].map((r) => r.name))], find = (g, n) => g.rules.find((r) => r.name === n);
-  const moved = (n) => find(a, n) && find(b, n) && find(a, n).rank !== find(b, n).rank;
+  // Its place among the rules both have, so that an extra rule on top moves nothing.
+  const place = (g, o, n) => g.rules.filter((r) => find(o, r.name)).findIndex((r) => r.name === n);
+  const moved = (n) => find(a, n) && find(b, n) && place(a, b, n) !== place(b, a, n);
   const apart = names.filter((n) => !find(a, n) || !find(b, n) || moved(n) || find(a, n).about !== find(b, n).about);
   const cell = (g, n) => { const r = find(g, n); return r ? [go(r.slug, r.about), moved(n) ? h("small", {}, `Rank ${r.rank}`) : null] : "Not in this grammar"; };
   const outputs = (g, f) => f.tableaux[g.analysis][0].outputs.map((o) => JSON.stringify((o.tiers[g.lang.surface] || []).map((e) => e.slice(0, 3)))).sort().join();
@@ -610,6 +647,7 @@ function rivalPart(a, b) {
     differ.length ? [h("h3", {}, `The ${differ.length === 1 ? "word" : `${differ.length} words`} on which they disagree`),
       h("ul", { class: "misses" }, differ.map((f) => h("li", {}, h("h4", {}, verdictLink(a, f)), lineup([["Source", f.target], [mark(a, f), picked(a, f)], [mark(b, f), picked(b, f)]]), f.note ? h("p", { class: "muted" }, "Our note. ", f.note) : null)))] : null,
     h("p", { class: "muted" }, `They pick the same form for the other ${both.length - differ.length} words, so ${differ.length ? `only ${differ.length === 1 ? "this word tells" : "these words tell"} them apart` : "no word here tells them apart"}.`),
+    !differ.length && splitOf(a.lang, a.analysis, b.analysis) ? splitPart(a.lang, a.analysis, b.analysis) : null,
   ];
 }
 // A grammar's page starts where it fails. Each part has an address, such as #grammar-kinyarwanda-owned--misses.
@@ -625,7 +663,7 @@ function grammarRecord(g) {
     ],
     body: [
       g.run ? part("misses", "Words it gets wrong", missesPart(g)) : null,
-      rivals.length ? part("rival", "Beside its rival", rivals.map((o) => rivalPart(g, o))) : null,
+      rivals.length ? part("rival", rivals.length > 1 ? "Beside its rivals" : "Beside its rival", rivals.map((o) => [rivals.length > 1 ? h("h3", {}, ruleName(o.analysis)) : null, rivalPart(g, o)])) : null,
       part("rules", "Rules in order", h("p", {}, "Most important first. A lower rule matters only when every rule above it is tied.", g.run ? " A rule rules a candidate out when it is the highest rule on which that candidate does worse than the winner. It settles a word when that candidate is the runner-up." : ""),
         h("div", { class: "scroll" }, h("table", { class: "ranking" }, h("thead", {}, h("tr", {}, ["", "Rule", ...(g.run ? ["Words where it rules a candidate out", "Words it settles"] : [])].map((t) => h("th", { scope: "col" }, t)))),
           h("tbody", {}, g.rules.map((r) => h("tr", {}, h("td", { class: "n" }, r.rank), h("th", { scope: "row" }, go(r.slug, ruleName(r.name)), h("small", {}, r.about)), g.run ? [h("td", { class: "n" }, r.excludes.length), h("td", { class: "n" }, r.decides.length)] : null))))),
@@ -905,7 +943,7 @@ function start() {
           stat("choice-finnish", "Finnish · 91,636 words", "67 → 33,529 bits", "Front/back vowel layer cost vs. saved over an adjacent-letter baseline."),
           stat("choice-aga", "Kinyarwanda · 94 verbs", "12–19 vs. 41–56", "Tagging the ending -aga beats listing the 4 missed verbs as exceptions."),
           stat("choice-ranking", "Ranking vs. weights · 7 grammars", "4 · 2 · 1 tie", "Guess that rankings always cost fewer bits was refuted (weights won in Tsonga and Tlingit).")),
-        h("p", {}, "The Finnish test uses a separate dictionary, not one of our word lists. A vowel layer with a single penalty for front/back clashes, added to a baseline that predicts each letter only from its neighbour, costs 67 bits to state and saves 33,529. In Kinyarwanda, the four verbs our grammar gets wrong all end in the suffix ", say("-aga"), ", and tagging that ending beats listing the verbs one by one. On a list of only 94 verbs, though, differences of a few dozen bits depend partly on how the rules are coded."),
+        h("p", {}, "The Finnish test uses a separate dictionary, not one of our word lists. A vowel layer with a single penalty for front/back clashes, added to a baseline that predicts each letter only from its neighbour, costs 67 bits to state and saves 33,529. In Kinyarwanda, the four verbs our first grammar gets wrong all end in the suffix ", say("-aga"), ", and tagging that ending beats listing the verbs one by one. On a list of only 94 verbs, though, differences of a few dozen bits depend partly on how the rules are coded. Two other rules fix the same four verbs, so ", go("grammar-kinyarwanda-aga--misses", "the reason is undecided"), "."),
         h("p", {}, "The same measurements also show what economy does ", h("i", {}, "not"), " settle:"),
         h("ul", {},
           h("li", {}, h("b", {}, "Real distinctions win; rival representations often tie."), " In Finnish, a flat three-state machine with no separate layer that simply remembers the most recent vowel makes the exact same predictions and costs only 101 bits more to write down (0.3% of the total gain—small enough that a slightly different coding scheme could flip the winner). In Kinyarwanda, tagging ", say("-aga"), " (12–19 bits) overlaps with giving a rule extra memory states to count how many beats follow the root (15–52 bits). Economy cleanly separates genuine patterns from noise, but often cannot decide between a layer, memory states, and an arbitrary dictionary tag attached to specific words (a ", h("b", {}, "lexical mark"), ")."),
@@ -971,15 +1009,15 @@ const select = (id, name, options, value) => ({ id, name, options, value });
 
 const overview = (name, lead, ...body) => [h("header", {}, h("h1", { tabindex: "-1" }, name), h("p", { class: "lead" }, lead)), h("div", { class: "body overview" }, body)];
 const filtered = (section, picks) => [section, ...Object.entries(picks).filter(([, v]) => v).map(([k, v]) => `${k}-${v}`)].join("--");
-const VERDICTS = ["Right", "Wrong", "Not judged"];
+const VERDICTS = ["Right", UNDECIDED, "Wrong", "Not judged"];
 const verdictId = (v) => slug(v).toLowerCase();
 
 function languagesPage() {
   return overview("Languages", `${DATA.languages.length} word lists from ${tongues(DATA.languages)} languages, copied from published work. Where a language has more than one grammar, the fit is the best one’s.`,
     table(["Language", "Family", "Words", "Grammar’s fit", "Layers"], DATA.languages.map((l) => {
-      const count = (v) => l.forms.filter((f) => f.fit === v).length, wrong = count("Wrong"), judged = wrong + count("Right");
+      const count = (v) => l.forms.filter((f) => f.fit === v).length, wrong = count("Wrong"), open = count(UNDECIDED), judged = wrong + open + count("Right");
       return [go(slug("source", l.id), l.name), l.family, go(filtered("words", { language: l.id }), l.forms.length),
-        !l.best ? h("span", { class: "muted" }, "No grammar written") : [`${judged - wrong} of ${judged} right`, wrong ? [", ", go(filtered("words", { language: l.id, verdict: "wrong" }), `${wrong} wrong`)] : null],
+        !l.best ? h("span", { class: "muted" }, "No grammar written") : [`${judged - wrong} of ${judged} right`, wrong ? [", ", go(filtered("words", { language: l.id, verdict: "wrong" }), `${wrong} wrong`)] : null, open ? [", ", go(filtered("words", { language: l.id, verdict: verdictId(UNDECIDED) }), `${open} for an undecided reason`)] : null],
         Object.keys(l.tiers).join(", ")];
     })));
 }
@@ -990,9 +1028,9 @@ function wordsPage() {
     if (!list.length) return h("span", { class: "muted" }, "0");
     const where = [picks.shows && KINDS[picks.shows].toLowerCase(), picks.language ? languages[picks.language].name : "all languages"].filter(Boolean).join(", ");
     const link = (n, text, verdict) => h("a", { class: "n", href: "#" + filtered("words", { ...picks, verdict }), "aria-label": `${n} ${text || "words"}: ${where}` }, n, text ? " " + text : "");
-    const wrong = list.filter((f) => f.fit === "Wrong").length, unjudged = list.filter((f) => f.fit === "Not judged").length;
+    const wrong = list.filter((f) => f.fit === "Wrong").length, open = list.filter((f) => f.fit === UNDECIDED).length, unjudged = list.filter((f) => f.fit === "Not judged").length;
     return [picks.language || picks.shows ? link(list.length) : h("span", { class: "n" }, list.length),
-      wrong ? h("small", { class: "wrong" }, link(wrong, "wrong", verdictId("Wrong"))) : null, unjudged ? h("small", {}, link(unjudged, "unjudged", verdictId("Not judged"))) : null];
+      wrong ? h("small", { class: "wrong" }, link(wrong, "wrong", verdictId("Wrong"))) : null, open ? h("small", {}, link(open, "undecided", verdictId(UNDECIDED))) : null, unjudged ? h("small", {}, link(unjudged, "unjudged", verdictId("Not judged"))) : null];
   };
   const row = (name, list, picks) => [name, ...Object.keys(KINDS).map((shows) => cell(list.filter((f) => f.kind === shows), { ...picks, shows })), cell(list, picks)];
   const box = table(["Language", "Change happens", "Change blocked", "No change expected", "All"], DATA.languages.map((l) => row(l.name, l.forms, { language: l.id }))), [name, ...rest] = row("All languages", words, {});
@@ -1050,7 +1088,7 @@ const SECTIONS = [
   { id: "languages", name: "Languages", group_: "Evidence", items: lists, count: lists.length, draw: sourceRecord, page: languagesPage },
   {
     id: "words", name: "Words", group_: "Evidence", items: words, count: words.length, draw: wordRecord, page: wordsPage, group: (f) => f.lang.name,
-    cols: ["Word", "Layers", "Verdict"], row: (f) => [f.gloss, f.layers === "short" ? ">" + Object.keys(f.lang.tiers).length : f.layers === "alone" ? h("span", { class: "muted", title: LAYERS.alone }, "–") : f.layers || "", f.fit === "Not judged" ? h("span", { class: "muted" }, "None") : badge(f.fit)], sub: (f) => arrows(f.printed), ipa: true,
+    cols: ["Word", "Layers", "Verdict"], row: (f) => [f.gloss, f.layers === "short" ? ">" + Object.keys(f.lang.tiers).length : f.layers === "alone" ? h("span", { class: "muted", title: LAYERS.alone }, "–") : f.layers || "", f.fit === "Not judged" ? h("span", { class: "muted" }, "None") : badge(f.fit === UNDECIDED ? "Undecided" : f.fit)], sub: (f) => arrows(f.printed), ipa: true,
     text: (f) => `${f.id} ${f.gloss} ${f.printed} ${f.lang.name}`,
     filters: [
       select("language", "Language", DATA.languages.map((l) => [l.id, l.name]), (f) => f.lang.id),
