@@ -65,23 +65,23 @@ def output(analyses, f, surface):
     return [[part, k, k] for k, cell in enumerate(f["target"]) if cell for part in cell.split("/")], "labels"
 
 
+def language(name):
+    lang, forms = evidence.load(ROOT / "evidence" / name / "forms.toml")
+    forms = [f for f in forms if "fragment" in f]
+    surface = lang["surface"]
+    tiers = [surface, *(t for t in lang["tiers"] if t != surface)]
+    counts = forced(forms, surface, tiers)
+    rows = []
+    for f in forms:
+        need, rivals, stuck, alike = counts[f["id"]]
+        links, how = output(models().get(name, {}), f, surface)
+        rows.append({
+            **{k: f[k] for k in ("id", "gloss", "printed", "page")},
+            "n": len(f["fragment"]), "tiers": {t: graph(f["fragment"], t) for t in tiers},
+            "out": links, "how": how, "need": need, "rivals": rivals, "stuck": stuck, "alike": alike,
+        })
+    return {"key": name, "name": lang["name"], "slot": lang["slot"], "tiers": tiers, "forms": rows}
+
+
 def collect():
-    known = models()
-    languages = []
-    for folder in sorted(p for p in (ROOT / "evidence").iterdir() if p.is_dir()):
-        lang, forms = evidence.load(folder / "forms.toml")
-        forms = [f for f in forms if "fragment" in f]
-        surface = lang["surface"]
-        tiers = [surface, *(t for t in lang["tiers"] if t != surface)]
-        counts = forced(forms, surface, tiers)
-        rows = []
-        for f in forms:
-            need, rivals, stuck, alike = counts[f["id"]]
-            links, how = output(known.get(folder.name, {}), f, surface)
-            rows.append({
-                **{k: f[k] for k in ("id", "gloss", "printed", "page")},
-                "n": len(f["fragment"]), "tiers": {t: graph(f["fragment"], t) for t in tiers},
-                "out": links, "how": how, "need": need, "rivals": rivals, "stuck": stuck, "alike": alike,
-            })
-        languages.append({"key": folder.name, "name": lang["name"], "slot": lang["slot"], "tiers": tiers, "forms": rows})
-    return languages
+    return [language(p.name) for p in sorted((ROOT / "evidence").iterdir()) if p.is_dir()]

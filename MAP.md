@@ -1,0 +1,93 @@
+# Map
+
+Where things are, so that nobody has to search for them. `tests/test_map.py` fails if a path here does not exist, or if a file in `src/fsot`, `tools`, `checker`, `tests` or `dashboard`, or a note in `lit/`, is not listed.
+
+## Start here
+
+| Path | Contents |
+|---|---|
+| `STATUS.md` | What is known, what is open, what to do next, and dead ends |
+| `SPEC.md` | What the engine computes (1–5), graph fragments (6), the evidence format and candidate languages (7), the Rust port (8) |
+| `CLAUDE.md` | Rules for working here |
+| `README.md` | What the project is, and the commands |
+
+## To change…
+
+| What | Where | Then |
+|---|---|---|
+| The look of the site | `dashboard/style.css`, `dashboard/app.js`, `dashboard/index.html` | `python3 tools/dashboard.py --look` |
+| The words of the guide | `dashboard/notes.toml`; the first page is `start()` in `dashboard/app.js` | `python3 tools/dashboard.py --site` |
+| The comparisons between grammars | `dashboard/choices.toml` | `python3 tools/dashboard.py --site` |
+| What is said about a constraint on the site | `ABOUT` in `tools/dashboard.py` | `python3 tools/dashboard.py --site` |
+| A language's data | `evidence/<language>/forms.toml` | `python3 tools/evidence.py <language>` |
+| A language's constraints | `src/fsot/models.py`, one function per language, listed in `models()` | The language's class in `tests/test_fragments.py` |
+| The engine | `SPEC.md` first, then `src/fsot/` and `rust/src/` | `python3 tools/test.py` |
+| A claim | `claims/C-…/card.toml`, and its row in `lit/novelty.md` | `python3 tools/cards.py` |
+
+## Engine: `src/fsot/`
+
+| Path | Contents |
+|---|---|
+| `src/fsot/grammar.py` | `Grammar`: a table of symbol pairs and constraint machines, compiled to arcs |
+| `src/fsot/engine.py` | `contenders`, `optimum`, and the scores `ot` and `hg` |
+| `src/fsot/rational.py` | `closure`: the certificate that a map is finite-state |
+| `src/fsot/fragments.py` | Graph fragments and `FragmentGrammar`, which compiles them to the engine |
+| `src/fsot/models.py` | The constraints and rankings of each language. `models()` builds a language when it is first asked for |
+| `src/fsot/examples.py` | Small string grammars used by tests and claims |
+| `src/fsot/native.py` | Calls the Rust port in `rust/`, with the same arguments and results |
+| `src/fsot/__init__.py` | What `from fsot import …` offers |
+
+## Independent checks: `checker/`
+
+Must never import from `src/fsot`.
+
+| Path | Contents |
+|---|---|
+| `checker/brute.py` | Brute force over strings |
+| `checker/graphs.py` | Brute force over graphs, with every language's constraints written a second time: `<language>` counts violations, `<language>_table` scores every output |
+
+## Tools and tests
+
+| Path | Contents |
+|---|---|
+| `tools/test.py` | Runs the tests, several at a time |
+| `tools/evidence.py` | Runs every model on every published form |
+| `tools/cards.py` | Checks the claim cards |
+| `tools/dashboard.py` | Builds the site: `collect` computes the data, `site` and `page` write it |
+| `tools/tiers.py` | Which layers each form forces |
+| `tools/push_public.sh` | Pushes to the public repository. Use it instead of `git push` |
+| `tests/test_engine.py` | The engine against `checker/brute.py` |
+| `tests/test_fragments.py` | Fragments and models against `checker/graphs.py`, one class per language |
+| `tests/test_native.py` | The Rust port against the Python engine |
+| `tests/test_dashboard.py` | The site's data, and that `site/` is up to date |
+| `tests/test_tiers.py` | `tools/tiers.py` against the raw files |
+| `tests/test_map.py` | This file |
+
+## Site
+
+| Path | Contents |
+|---|---|
+| `dashboard/index.html` | The empty page |
+| `dashboard/style.css` | All styles. Colours are variables at the top |
+| `dashboard/app.js` | Everything drawn in the browser. One function per kind of record: `wordRecord`, `grammarRecord`, `ruleRecord`, `choiceRecord`, `claimRecord`, `sourceRecord` |
+| `dashboard/notes.toml` | The guide's essays, and the plain wording of each claim |
+| `dashboard/choices.toml` | The comparisons between grammars |
+| `site/` | Built from the above and deployed. Do not edit it. `site/data.js` is about 1.7 MB: do not read it whole |
+
+## Research
+
+| Path | Contents |
+|---|---|
+| `evidence/` | Published forms, one `forms.toml` per language |
+| `claims/` | One folder per claim: `card.toml`, usually `kill.py`, and `proof.md` if there is a proof |
+| `lit/novelty.md` | Each claim against the closest published result |
+| `lit/odd-constraints.md` | What makes a constraint odd |
+| `lit/economy.md` | The economy principle. Its scripts are in `lit/economy/` |
+| `lit/strata.md` | Where strata come from |
+| `lit/finnish.md` | The principle applied to Finnish harmony |
+| `lit/tsua.md` | The principle applied to Tsua depression |
+| `lit/leftovers.md` | The forms the listed models get wrong. Its scripts are in `lit/leftovers/` |
+| `lit/cua-prompt.md` | Brief for a new session: Cua. Not run |
+| `lit/khoekhoe-prompt.md` | Brief for a new session: Khoekhoe. Not run |
+| `lit/uyghur-prompt.md` | Brief for a new session: Uyghur. Not run |
+| `lit/tsua-prompt.md` | Brief for a new session: Tsua. Run in part |

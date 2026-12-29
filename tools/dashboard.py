@@ -2,11 +2,11 @@
 
 usage: dashboard.py [output file]     (default: build/dashboard.html, one self-contained page)
        dashboard.py --site            (the same page as separate files in site/, which is what gets deployed)
+       dashboard.py --look            (only the HTML, CSS and JavaScript in site/; the data there is left as it is)
 Everything shown is computed or read here at build time, so rebuild after a change. The prose records are written by
-hand in dashboard/choices.toml and dashboard/notes.toml. The slow parts run in four processes.
+hand in dashboard/choices.toml and dashboard/notes.toml. Each language is worked out in one process, four at a time.
 """
 
-import functools
 import importlib.util
 import json
 import re
@@ -22,9 +22,7 @@ import evidence  # noqa: E402
 import tiers  # noqa: E402
 from fsot import examples, ot  # noqa: E402
 from fsot.fragments import EDGE, LINK, PerSlot, marks  # noqa: E402
-from fsot.models import models as build_models  # noqa: E402
-
-models = functools.cache(build_models)  # building them takes seconds, so once per process
+from fsot.models import models  # noqa: E402
 
 # One line per constraint. A test fails if a constraint has no line here.
 ABOUT = {
@@ -297,13 +295,6 @@ def tableau(analysis, form, surface):
     ]
 
 
-def tableaux(folder, ids):
-    """{form id: {analysis: tableau}} for some forms of one language."""
-    lang, forms = evidence.load(ROOT / "evidence" / folder / "forms.toml")
-    analyses = models().get(folder, {})
-    return {f["id"]: {n: tableau(a, f, lang["surface"]) for n, a in analyses.items()} for f in forms if f["id"] in ids}
-
-
 def publications(source):
     """[{key, name, text, unit}]: the publications behind a word list. key is the start of the ids of its words.
 
@@ -321,10 +312,11 @@ def publications(source):
 
 
 def language(name):
-    """One language, without its tableaux."""
+    """One language, with its tableaux and the tiers its forms force."""
     folder, analyses = ROOT / "evidence" / name, models().get(name, {})
     lang, forms = evidence.load(folder / "forms.toml")
     usable = [f for f in forms if "fragment" in f]
+    need = {f["id"]: f for f in tiers.language(name)["forms"]}
     out = {
         "id": folder.name,
         **{k: lang[k] for k in ("name", "family", "slot", "surface", "source", "read", "tiers")},
@@ -332,10 +324,10 @@ def language(name):
         "analyses": [],
         "forms": [],
     }
-    for name, a in analyses.items():
+    for key, a in analyses.items():
         out["analyses"].append(
             {
-                "id": name,
+                "id": key,
                 "about": a.about,
                 "ranking": a.ranking,
                 "misses": evidence.misses(a, usable, lang["surface"]),
@@ -346,29 +338,33 @@ def language(name):
         row = {k: f.get(k) for k in ("id", "page", "gloss", "printed", "kind", "needs", "note")}
         if "fragment" in f:
             row["input"], row["target"] = graph(f["fragment"]), f["target"]
+            row["tableaux"] = {key: tableau(a, f, lang["surface"]) for key, a in analyses.items()}
+            row |= {k: need[f["id"]][k] for k in ("out", "how", "need", "rivals", "stuck", "alike")}
         out["forms"].append(row)
     return out
 
 
-def grammars():
+def language_grammars(folder):
     out = []
-    for folder, analyses in models().items():
-        for name, a in analyses.items():
-            notes = ABOUT[folder] | ABOUT.get(f"{folder}/{name}", {})
-            out.append(
-                {
-                    "id": f"{folder}/{name}",
-                    "title": f"{folder.replace('-', ' ').title()}, {name}",
-                    "about": a.about + ".",
-                    "claim": None,
-                    "origin": "language",
-                    "language": folder,
-                    "analysis": name,
-                    "constraints": [
-                        {"name": n, "about": notes[n], **fragment_constraint(a.grammar, n)} for n in a.ranking
-                    ],
-                }
-            )
+    for name, a in models().get(folder, {}).items():
+        notes = ABOUT[folder] | ABOUT.get(f"{folder}/{name}", {})
+        out.append(
+            {
+                "id": f"{folder}/{name}",
+                "title": f"{folder.replace('-', ' ').title()}, {name}",
+                "about": a.about + ".",
+                "claim": None,
+                "origin": "language",
+                "language": folder,
+                "analysis": name,
+                "constraints": [{"name": n, "about": notes[n], **fragment_constraint(a.grammar, n)} for n in a.ranking],
+            }
+        )
+    return out
+
+
+def other_grammars():
+    out = []
     for id_, title, about, claim, g in string_grammars():
         out.append(
             {
@@ -447,24 +443,16 @@ def slugs(languages):
             f["slug"] = slug
 
 
+def work(name):
+    return language(name), language_grammars(name)
+
+
 def parts(folders):
-    """(languages, string and language grammars): the slow work, split over four processes."""
+    """(languages, language and string grammars). A language's grammars are built once, in the process that uses them."""
     with ProcessPoolExecutor(4) as pool:
-        ids = {p.name: [f["id"] for f in evidence.load(p / "forms.toml")[1] if "fragment" in f] for p in folders}
-        chunks = [(name, all_[i : i + 8]) for name, all_ in ids.items() for i in range(0, len(all_), 8)]
-        machines, forced = pool.submit(grammars), pool.submit(tiers.collect)
-        tables = [(name, pool.submit(tableaux, name, chunk)) for name, chunk in chunks]
-        languages = list(pool.map(language, ids))
-        found = {}
-        for name, job in tables:
-            found.setdefault(name, {}).update(job.result())
-        need = {l["key"]: {f["id"]: f for f in l["forms"]} for l in forced.result()}
-        for l in languages:
-            for f in l["forms"]:
-                if "input" in f:
-                    f["tableaux"] = found[l["id"]][f["id"]]
-                    f |= {k: need[l["id"]][f["id"]][k] for k in ("out", "how", "need", "rivals", "stuck", "alike")}
-        return languages, machines.result()
+        strings = pool.submit(other_grammars)
+        done = {l["id"]: (l, gs) for l, gs in pool.map(work, [p.name for p in folders])}
+        return [l for l, _ in done.values()], [g for name in models() for g in done[name][1]] + strings.result()
 
 
 def collect():
@@ -507,8 +495,8 @@ def page(data):
     return html
 
 
-def site(data):
-    """The same page as separate files, by name."""
+def look():
+    """The files of the site that hold no data, by name."""
     html = (ROOT / "dashboard" / "index.html").read_text(encoding="utf-8")
     for old, new in (
         ("<style>/*STYLE*/</style>", '<link rel="stylesheet" href="style.css">'),
@@ -518,14 +506,19 @@ def site(data):
         before, after = html.split(old)
         html = before + new + after
     files = {name: (ROOT / "dashboard" / name).read_text(encoding="utf-8") for name in ("style.css", "app.js")}
+    return files | {"index.html": html}
+
+
+def site(data):
+    """The same page as separate files, by name."""
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    return files | {"index.html": html, "data.js": f"window.FSOT = {text};\n"}
+    return look() | {"data.js": f"window.FSOT = {text};\n"}
 
 
 def main(args):
-    if args == ["--site"]:
+    if args in (["--site"], ["--look"]):
         (ROOT / "site").mkdir(exist_ok=True)
-        for name, text in site(collect()).items():
+        for name, text in (look() if args == ["--look"] else site(collect())).items():
             (ROOT / "site" / name).write_text(text, encoding="utf-8")
         print(ROOT / "site")
         return 0
