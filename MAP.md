@@ -55,7 +55,9 @@ Must never import from `src/fsot`.
 | `tools/cards.py` | Checks the claim cards |
 | `tools/dashboard.py` | Builds the site: `collect` computes the data, `site` and `page` write it |
 | `tools/tiers.py` | Which layers each form forces |
-| `tools/score.py` | Prices every model in bits against listing its forms |
+| `tools/score.py` | Prices every model in bits, against shuffled outputs and against its rivals |
+| `tools/templates.py` | The constraint templates every language shares, their price, and each constraint stated with them |
+| `tools/labels.py` | Which labels we made up, and the price of each. A new tier needs a line here |
 | `tools/rivals.py` | The smallest Kinyarwanda verb that rival rules disagree on |
 | `tools/push_public.sh` | Pushes to the public repository. Use it instead of `git push` |
 | `tests/test_engine.py` | The engine against `checker/brute.py` |
@@ -89,7 +91,7 @@ Must never import from `src/fsot`.
 | `lit/strata.md` | Where strata come from |
 | `lit/finnish.md` | The principle applied to Finnish harmony |
 | `lit/tsua.md` | The principle applied to Tsua depression |
-| `lit/score.md` | Whether each grammar is shorter than a list of its forms |
+| `lit/score.md` | How much each grammar saves over shuffled outputs, and which rival is shorter |
 | `lit/remaining-20.md` | The last 20 forms missed, explained for a general reader |
 | `lit/leftovers.md` | The forms the listed models get wrong. Its scripts are in `lit/leftovers/` |
 | `lit/cua-prompt.md` | Brief for a new session: Cua. Not run |

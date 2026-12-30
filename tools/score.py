@@ -1,59 +1,61 @@
-"""Price every listed grammar in bits against simply listing its forms.
+"""Price every listed grammar in bits, against shuffled outputs and against its rivals on the same forms.
 
-usage: score.py [language folder ...] [-v]     -v also prints each constraint's price
+usage: score.py [language folder ...] [-v] [--old]
+  -v      each constraint's price, how many more forms are missed without it, and what those would cost. The
+          others keep their order, so a constraint that reranking could replace still looks needed. A label
+          nobody else uses is part of a constraint's price
+  --old   the two older codes as well. Slow: Kinyarwanda alone takes most of a minute
 
-Both codes were written down before any total was run. Do not tune them to a result: change one only with a
-reason that does not mention a total, and rerun everything.
-
-What is priced. Both sides are given the input rows and have to supply the outputs. Forms with the same input
-and output count once.
+What is priced. Both sides are given the input rows, tiers and the labels the source supplies, and have to supply
+the outputs. Forms with the same input and output count once.
 
   List      which slots change, log2(n + 1) + log2 C(n, k), and what each becomes, log2(other values of a slot)
   Grammar   its constraints, log2(m!) for the ranking of m of them, which forms it misses (the same subset
             code), and the list code for those forms alone
+  Labels    each label we made up that a constraint uses: which items have it (labels.py)
 
-Two codes for the constraints. Neither uses a size chosen by hand for a particular constraint.
+A grammar is not expected to beat the list on forms this few. What is worth reading is how much more it saves on
+the real outputs than on shuffled ones, and which of two grammars for the same forms is shorter.
+
+The code for constraints is in templates.py. A constraint that fits no template is priced as a program. Prices
+are upper bounds: a shorter description may exist. No code was tuned after a total was seen.
+
+The two older codes spell each constraint out from nothing.
 
   machine   The constraint as a finite-state machine with the fewest states. Each state is a decision tree over
             the slot. A node costs 1 bit, plus log2(tests) if it asks a question, or log2(states) +
             log2(largest cost + 1) if it is a leaf. Trees are built greedily.
   program   The constraint as the code in models.py that defines it, 5 bits per syntax node and 5 per name or
             constant. A function or table used by several constraints is paid for once. Helpers from
-            fragments.py cost one symbol. A list of banned fragments is written out in full.
-
-Both are upper bounds: a shorter description may exist. So "costs more than the list" is about these
-descriptions, not about every way to state the grammar. The room per constraint does not depend on them."""
+            fragments.py cost one symbol. A list of banned fragments is written out in full."""
 
 import ast
 import random
 import sys
-from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from functools import cache
-from math import comb, inf, lgamma, log, log2
+from math import inf, lgamma, log, log2
 from os import cpu_count
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import evidence  # noqa: E402
+import labels  # noqa: E402
+import templates  # noqa: E402
 
 from fsot import models as model_source  # noqa: E402
 from fsot import ot  # noqa: E402
 from fsot.fragments import Correspondence, PerSlot, marks  # noqa: E402
 from fsot.models import models  # noqa: E402
+from labels import subset  # noqa: E402
 
 SYMBOL = 5  # bits, as in code A of lit/economy/tsua.py
 SHUFFLES = 200
 
 
 # --- the forms --------------------------------------------------------------
-
-
-def subset(k, n):
-    """Bits to say which k of n things are marked, k included."""
-    return log2(n + 1) + log2(comb(n, k))
 
 
 def heard(fragment, surface):
@@ -332,6 +334,30 @@ def program_bits(constraint, paid):
     return total
 
 
+def strings(value, seen=None):
+    """Every string constant in a constraint's code and in what it closes over or calls."""
+    seen = set() if seen is None else seen
+    if isinstance(value, str):
+        return {value}
+    if id(value) in seen:
+        return set()
+    seen.add(id(value))
+    if isinstance(value, dict):
+        inner = [*value, *value.values()]
+    elif isinstance(value, (tuple, list, set, frozenset)):
+        inner = value
+    elif hasattr(value, "__dataclass_fields__"):
+        inner = [getattr(value, f) for f in value.__dataclass_fields__]
+    elif hasattr(value, "__code__"):
+        inner = [value.__code__, value.__defaults__, *(c.cell_contents for c in value.__closure__ or ())]
+        inner += [f for n in value.__code__.co_names if hasattr(f := value.__globals__.get(n), "__code__")]
+    elif hasattr(value, "co_consts"):
+        inner = value.co_consts
+    else:
+        inner = ()
+    return set().union(*(strings(x, seen) for x in inner))
+
+
 # --- one grammar ------------------------------------------------------------
 
 
@@ -348,47 +374,63 @@ class Score:
     program: dict
     states: dict
     chance: float  # the most bits the grammar saved on shuffled outputs, before its own cost
+    template: dict
+    needed: dict  # {constraint: (forms missed without it, bits those cost)}, the others ranked as before
+    labels: dict  # {label we made up: bits}, for those a constraint uses
+    uses: dict  # {constraint: the made-up labels it uses}
 
     def grammar(self, code):
         return self.ranking + sum(getattr(self, code).values())
 
     def total(self, code):
-        return self.grammar(code) + self.left
+        return self.grammar(code) + self.given
+
+    @property
+    def given(self):
+        """Bits for what is listed item by item: the misses, and the labels we made up."""
+        return self.left + sum(self.labels.values())
+
+    def own_labels(self, constraint):
+        """Bits for the labels only this constraint uses."""
+        others = {l for c, ls in self.uses.items() if c != constraint for l in ls}
+        return sum(self.labels[l] for l in self.uses[constraint] if l not in others)
 
     @property
     def saves(self):
         """Bits it saves on the outputs, before its own cost."""
         return self.listed - self.left
 
-    def needs(self, code):
-        """How many forms like these it would take to pay for the grammar."""
-        return self.grammar(code) / (self.saves / self.forms) if self.saves > 0 else inf
-
     @property
-    def room(self):
-        """The most a constraint may cost, on average, before the list is shorter. No code for constraints needed."""
-        return (self.saves - self.ranking) / len(self.program)
+    def above(self):
+        """Bits a form it saves beyond the best shuffle."""
+        return (self.saves - self.chance) / self.forms
 
-    @property
-    def verdict(self):
-        wins = {self.total(c) < self.listed for c in ("machine", "program")}
-        return "depends on the code" if len(wins) == 2 else "compresses" if True in wins else "does not compress"
+
+def flips(a, b):
+    """How many times dearer the constraints would have to be for the other of two rivals to win, or None if one
+    grammar is shorter and also needs fewer bits for misses and labels. Below 1, they would have to be cheaper."""
+    grammar, listed = b.grammar("template") - a.grammar("template"), a.given - b.given
+    return listed / grammar if grammar * listed > 0 else None
 
 
 def distinct(forms):
     return list({(f["fragment"], f["target"]): f for f in forms}.values())
 
 
-def score(analysis, forms, surface, folder="", name="", shuffles=SHUFFLES, machines=None):
-    """machines: {constraint: machine_bits(...)} if they are known already."""
+def score(analysis, forms, surface, folder="", name="", shuffles=SHUFFLES, machines=None, old=True, drop=False):
+    """machines: {constraint: machine_bits(...)} if they are known already. old: also use the two older codes.
+    drop: also leave out each constraint in turn."""
     g, forms = analysis.grammar, distinct(forms)
     values = slot_values(g, surface)
     order = ot(g.grammar, *analysis.ranking)
-    # An output counts only if every tied one sounds like it, as in evidence.attested.
-    says = []
-    for f in forms:
-        sounds = {heard(y, surface) for y in g.optimum(f["fragment"], order)[1]}
-        says.append(sounds.pop() if len(sounds) == 1 else None)
+
+    def spoken(order):
+        # An output counts only if every tied one sounds like it, as in evidence.attested.
+        for f in forms:
+            sounds = {heard(y, surface) for y in g.optimum(f["fragment"], order)[1]}
+            yield sounds.pop() if len(sounds) == 1 else None
+
+    says = list(spoken(order))
     inputs, targets = [heard(f["fragment"], surface) for f in forms], [f["target"] for f in forms]
 
     def saved(outs):
@@ -397,14 +439,32 @@ def score(analysis, forms, surface, folder="", name="", shuffles=SHUFFLES, machi
 
     right = [a == b for a, b in zip(says, targets)]
     pairs = list(zip(inputs, targets))
-    machine, states, program, paid = {}, {}, {}, set()
+    left = data_bits(pairs, right, values)
+    machine, states, program, template, needed, paid = {}, {}, {}, {}, {}, set()
+    made, uses = {}, {}
+    if folder and (stray := labels.undeclared(folder, g.labels)):
+        raise ValueError(f"{folder}: say in tools/labels.py where these labels come from: {', '.join(stray)}")
     for n in analysis.ranking:
-        machine[n], states[n] = machines[n] if machines else machine_bits(g, n)
-        program[n] = program_bits(g.constraints[n], paid)
+        if old:
+            machine[n], states[n] = machines[n] if machines else machine_bits(g, n)
+            program[n] = program_bits(g.constraints[n], paid)
+        clauses = templates.statement(folder, name, n)
+        template[n] = (templates.statement_bits(clauses, g, grammar_free(g)) if clauses
+                       else log2(len(templates.TEMPLATES)) + program_bits(g.constraints[n], set()))
+        uses[n] = []
+        for m in labels.used(folder, clauses, strings(g.constraints[n]) if clauses is None else ()):
+            uses[n].append(label := f"{m.tier}:{m.listed}")
+            made[label] = labels.price(folder, m)
+        if not drop:
+            continue
+        rest = [g.grammar.names.index(x) for x in analysis.ranking if x != n]
+        still = [a == b for a, b in zip(spoken(lambda p: tuple(p[k] for k in rest)), targets)]
+        needed[n] = still.count(False) - right.count(False), data_bits(pairs, still, values) - left
     return Score(
-        folder, name, len(forms), right.count(False), list_bits(pairs, values), data_bits(pairs, right, values),
+        folder, name, len(forms), right.count(False), list_bits(pairs, values), left,
         lgamma(len(analysis.ranking) + 1) / log(2), machine, program, states,
         max((saved(shuffle(targets, random.Random(k))) for k in range(shuffles)), default=0.0),
+        template, needed, made, uses,
     )  # fmt: skip
 
 
@@ -424,15 +484,19 @@ def machine_job(key):
     return machine_bits(models()[folder][name].grammar, constraint)
 
 
-def score_job(key, machines):
+def score_job(key, machines, old=True, drop=False):
     folder, name = key
     lang, forms = evidence.load(evidence.ROOT / "evidence" / folder / "forms.toml")
     usable = [f for f in forms if "fragment" in f]
-    return score(models()[folder][name], usable, lang["surface"], folder, name, machines=machines)
+    return score(models()[folder][name], usable, lang["surface"], folder, name, machines=machines, old=old, drop=drop)
 
 
-def score_all(keys):
+def score_all(keys, old=True, drop=False):
     """{(folder, analysis): Score}. Each different constraint of a language is priced once."""
+    if not old:
+        with ProcessPoolExecutor(min(6, cpu_count() or 1)) as pool:
+            jobs = {k: pool.submit(score_job, k, None, False, drop) for k in keys}
+            return {k: j.result() for k, j in jobs.items()}
     same = {}  # (folder, identity): the first (folder, analysis, constraint) that has it
     first = {}
     for folder, name in keys:
@@ -443,30 +507,47 @@ def score_all(keys):
     todo = sorted(same.values(), key=lambda k: k[0] != "kinyarwanda")
     with ProcessPoolExecutor(min(6, cpu_count() or 1)) as pool:
         priced = dict(zip(todo, pool.map(machine_job, todo)))
-        jobs = {k: pool.submit(score_job, k, {n: priced[first[*k, n]] for n in models()[k[0]][k[1]].ranking})
+        jobs = {k: pool.submit(score_job, k, {n: priced[first[*k, n]] for n in models()[k[0]][k[1]].ranking},
+                               True, drop)
                 for k in keys}
         return {k: j.result() for k, j in jobs.items()}
 
 
 def main(args):
-    wanted = [a for a in args if a != "-v"]
+    wanted = [a for a in args if a not in ("-v", "--old")]
     if stray := set(wanted) - set(models()):
         print(f"no model for: {', '.join(sorted(stray))}")
         return 1
     keys = [(f, n) for f in models() if not wanted or f in wanted for n in models()[f]]
-    found = score_all(keys)
-    print(f"{'':<38}{'bits for the outputs':>38} |{'room per':>11} |{'grammar, bits':>16} |{'forms to repay it':>18}")
-    print(f"{'':<38}{'forms':>6}{'missed':>7}{'list':>7}{'saves':>7}{'by chance':>11} |{'constraint':>11} |"
-          f"{'machine':>8}{'program':>8} |{'machine':>9}{'program':>9}  verdict")
-    for key in keys:
-        s = found[key]
-        print(f"{s.folder + ' ' + s.name:<38}{s.forms:>6}{s.missed:>7}{s.listed:>7.0f}{s.saves:>7.0f}{s.chance:>11.0f} |"
-              f"{s.room:>11.1f} |{s.grammar('machine'):>8.0f}{s.grammar('program'):>8.0f} |"
-              f"{s.needs('machine'):>9.0f}{s.needs('program'):>9.0f}  {s.verdict}")
-        if "-v" in args:
-            for n in s.machine:
-                print(f"    {n:<32}{s.states[n]:>4} states{s.machine[n]:>9.0f}{s.program[n]:>8.0f}")
-    print("Verdicts: " + ", ".join(f"{n} {v}" for v, n in Counter(s.verdict for s in found.values()).items()))
+    old = "--old" in args
+    verbose = old or "-v" in args
+    found = score_all(keys, old, verbose)
+    print("Bits the grammar saves on the outputs, most above its best shuffle first:")
+    print(f"{'':<38}{'forms':>6}{'missed':>7}{'list':>7}{'saves':>7}{'best shuffle':>13}{'above it, a form':>17}"
+          f"{'grammar':>9}")
+    for s in sorted(found.values(), key=lambda s: -s.above):
+        print(f"{s.folder + ' ' + s.name:<38}{s.forms:>6}{s.missed:>7}{s.listed:>7.0f}{s.saves:>7.0f}{s.chance:>13.0f}"
+              f"{s.above:>17.1f}{s.grammar('template'):>9.0f}")
+        if verbose:
+            print(f"    {'':<32}{'needed for':>11}{'worth':>7}{'price':>7}{'label':>7}"
+                  + (f"{'machine':>9}{'program':>9}" if old else ""))
+            place = log2(len(s.template))  # what one more constraint adds to the ranking
+            for n, price in s.template.items():
+                forms, bits = s.needed[n]
+                label = s.own_labels(n)
+                print(f"    {n:<32}{forms:>11}{bits:>7.0f}{price:>7.0f}{label:>7.0f}"
+                      + (f"{s.machine[n]:>9.0f}{s.program[n]:>9.0f}" if old else "")
+                      + ("  no template" if not templates.statement(s.folder, s.name, n) else "")
+                      + ("  costs more than it is worth" if price + place + label > bits else ""))
+    print("\nRivals on the same forms, shortest first:")
+    for folder in dict.fromkeys(f for f, _ in keys):
+        rivals = sorted((s for (f, _), s in found.items() if f == folder), key=lambda s: s.total("template"))
+        for s in rivals if len(rivals) > 1 else []:
+            flip = flips(rivals[0], s)
+            print(f"{folder + ' ' + s.name:<38}{s.grammar('template'):>7.0f} grammar +{s.left:>4.0f} misses +"
+                  f"{s.given - s.left:>4.0f} labels ="
+                  f"{s.total('template'):>6.0f}"
+                  + (f"   wins if constraints cost {flip:.2f} times this" if flip else ""))
     return 0
 
 
