@@ -10,7 +10,7 @@ Started 2026-12-29. One language is audited at a time by the loop in `.claude/sk
 |---|---|
 | **Which of the two types is it?** *Markedness* ignores the input. *Faithfulness* never charges the candidate that changes nothing. *Neither* is outside the classical theory | Computed by `tools/audit.py` over the grammar's whole alphabet. A search that hits its limit prints "unsettled" |
 | **Is it violable in practice?** | Computed: in how many correct forms the winner violates it. Zero means the data would look the same if it were a hard limit on candidates |
-| **Is it needed?** | Drop it and ask whether any ranking still fits the forms the grammar gets right |
+| **Is it needed?** | Drop it and ask whether any ranking still fits the forms the grammar gets right. This is relative to the other listed constraints: batch 5 shows that a new one can make several unnecessary |
 | **Is it local?** | The window in `odd-constraints.md` |
 | **Does it make one complaint?** | By hand, from its statement in `tools/templates.py`. Look for clauses joined by "+" and for exemptions ("unless …") |
 | **Does it use names we made up?** | `tools/labels.py`. The loop reports this and does not decide it |
@@ -40,9 +40,9 @@ Recounted 2026-12-29, after Uyghur and two more Bemba constraints were added. Th
 | 2 | Copperbelt Bemba | done 2026-12-29 |
 | 3 | Kinyarwanda | done 2026-12-29 |
 | 4 | Itunyoso Triqui | done 2026-12-30 |
-| 5 | Tsonga | next |
-| 6 | Fuzhou | |
-| 7 | Tlingit, both sets | |
+| 5 | Tsonga | done 2026-12-30 |
+| 6 | Fuzhou | done 2026-12-30 |
+| 7 | Tlingit, both sets | next |
 | 8 | Uyghur. Its `harmony` is the best candidate so far for a real third type, see `meta-constraint.md` | |
 | 9 | Second pass over everything, against the account as it then stands | |
 
@@ -224,6 +224,102 @@ If the language lacks those extra patterns, our grammar does not say so; our cho
 - **No chain shifts.** Each winner fed back in as an input comes out unchanged.
 
 The scripts are not in the repository, and `models.py` has not been changed. The linked version was enumerated by one program only.
+
+## Batch 5: Tsonga
+
+**Verdict: classical, and more complicated than it needs to be.** Four markedness constraints fight three faithfulness constraints. The grammar gets all 29 forms, and dropping any one constraint leaves no ranking that fits. Even so, one constraint can do the work of three, and an exemption we had written into `spread` can then be left to the ranking.
+
+The 29 forms contain only 12 different inputs, so this evidence is thin. The checks below use those 12.
+
+| Constraint | Type | Winner violates it (of 29 forms) | How OT |
+|---|---|---|---|
+| `anchor` | faithfulness | 0 | Medium. A tone may start only on a slot that had it, so spreading goes rightward only. Another ban on new material in one place, like Bade's `anchor` |
+| `no_fusion` | faithfulness | 0 | High. Two input tones may not become one |
+| `ocp` | markedness | 0 | High. No two H tones side by side on the tone tier |
+| `no_H_through_depressor` | markedness | 0 | High. One slot, output only. An H may not run on into a depressor onset |
+| `spread` | markedness | 20 | Medium. It really says "a slot without H is bad, **unless it is the last**". That is two statements |
+| `no_contour` | markedness | 5 | Highest. One slot, no context, violated when spreading H meets an L that has nowhere else to go |
+| `ident` | faithfulness | 4 | Highest |
+
+**What was tried.** A list of 24 replacements for single constraints was fixed before any was run, and each was refitted against every output (`checker/graphs.py`). Five fit. The useful one is **"no tone is lost"**: each input tone must keep at least one of its slots. The combinations below were tried after seeing that result.
+
+| Grammar | Constraints | Fits the forms | Each one needed |
+|---|---|---|---|
+| Listed | 7 | yes | yes |
+| Listed, with the exemption in `spread` replaced by "every slot has H" and "no H on the last slot" | 8 | **no ranking** | |
+| `anchor`, no tone is lost, `no_H_through_depressor`, `spread`, `no_contour` | 5 | yes | yes |
+| The same, with the exemption replaced in the same way | 6 | **yes** | yes |
+| The same six and `ocp` | 7 | yes | all but `ocp` |
+
+The ranking for the last row is `anchor`, no tone is lost, `ocp`, `no_H_through_depressor`, no H on the last slot, every slot has H, `no_contour`. A final H that was there from the start survives, because losing a tone is worse than having H at the end. A spreading H stops one slot short, because reaching the end is worse than leaving a slot without H.
+
+**Off the entered forms.** We compared the last row with the listed grammar on every input of up to four slots, with or without a depressor on each:
+
+- Where no two neighbouring input tones are equal (340 inputs), the two give the same outputs.
+- Where some are equal, they differ on 176 of 696. For `H L L`, the listed grammar gives H H L and the new one H H/L L. The source writes neighbouring L syllables as one L, so no entered form decides.
+- Without `ocp` they also differ on 40 of the 340, such as `H L H -` with a depressor on the last slot. No entered form decides that either.
+
+**Other findings**
+
+- **The onset constraint has a rival.** "No H on a depressor" fits in place of "no H *through* a depressor", once "no tone is lost" protects an H that starts there. They differ on inputs such as `L H -` with a depressor on the second slot. No entered form decides.
+- **A known gap in the evidence is a prediction.** The source has no L-toned noun with a depressor onset. Both grammars say H would not spread into one: `H L -` with a depressor on the second slot stays H L L.
+- **The inputs are narrow, for a plain reason.** Every entered form begins with an H prefix. From all four-slot inputs without equal neighbours, the listed grammar gives 21 outputs, and 11 of them come from inputs that begin H L. The rest mostly need a word that begins with L, which the data never tries. That is a gap in our sample and not evidence of a hidden restriction.
+- **No chain shifts.** Each winner fed back in settles within one step.
+
+**What it teaches**
+
+- **"Needed" depends on the company.** Each of the seven is needed as long as the other six are the only alternatives. Three of them can go once one new constraint is allowed. The "needed" column in every batch above has the same limit.
+- **So does "the exemption is needed".** Tested against Tsonga's listed constraints, the exemption in `spread` looks unavoidable. Add "no tone is lost" and it is not. The four exemptions tested earlier were tested only against their own grammars.
+- **The same demand turned up in Triqui.** There, too, "no input tone is lost" could stand in for a listed constraint. As in Triqui, it is local only if links between input and output tones are drawn, because a tone can cover any number of slots.
+
+The scripts are not in the repository, and `models.py` has not been changed. The new constraints were enumerated by one program only, and they have not been priced.
+
+## Batch 6: Fuzhou
+
+**Verdict: classical, but resting on two things we supplied: a table of finals and a list of possible outputs.** Three faithfulness constraints fight two markedness constraints. All 23 forms are right, and dropping any one constraint leaves no ranking that fits. Three of the five can be reworded so that every exemption goes into the ranking, and the outputs do not change.
+
+A syllable's *final* is its vowel with any glide and coda. In our table each final belongs to a series and has a *depth*: 0 at the tight end, 1 or 2 towards the loose end. The tones MLM and MHM are loose.
+
+| Constraint | Type | Winner violates it (of 23 forms) | How OT |
+|---|---|---|---|
+| `series` | faithfulness | 0 | Low. It keeps a class that is not in the sound, only in our table |
+| `one_step` | faithfulness | 0 | Low. It measures a distance on our depth scale |
+| `no_glottal_inside` | markedness | 0 | Medium. "No final glottal stop, **unless the syllable is last in its word**" |
+| `tight_inside` | markedness | 2 | Medium. It has the same exemption, it charges by depth, and the tone it reads is the input's |
+| `ident` | faithfulness | 12 | Highest |
+
+**How it was checked.** Every constraint here adds up over syllables, given each one's tone and whether it is last in its word. So 5 tones × 32 finals × 2 positions = 320 cases cover words of any length in which each syllable has its own final. The script's violation counts matched `checker/graphs.py` on every pair of outputs for four forms.
+
+| Change | Fits the 23 forms | Cases that differ from the listed grammar |
+|---|---|---|
+| Both exemptions dropped, and "a last syllable does not change" added | yes | 0 of 320 |
+| Also `one_step` replaced by "a glide-vowel sequence with ɔ or ɑ does not lose a vowel" | yes | 0 of 320 |
+| Also depth replaced by two yes/no bans, on depth above 0 and on depth 2 | yes | 0 of 320 |
+| Table dropped: five faithfulness constraints on the letters of a final, and bans on ɔ/ɑ and on e, o, ø before a high vowel | yes | 0 of 320 |
+| `one_step` replaced by "no vowel is lost", for all finals | **no ranking** | |
+| `series` replaced by "the coda is kept" alone | **no ranking** | |
+
+In each grammar that fits, every constraint is needed. The last version has ten constraints in place of five. We chose its letter constraints ourselves after seeing the earlier results, so its fit shows that the table can be avoided and not that these are the right constraints. It also reads *w* as *u* and *oi* as *ɔy*.
+
+**The list of outputs does hidden work.** The grammar may only output one of the 32 finals found in the forms. That list has *øyʔ* but no *yʔ*.
+
+- With the list as it is, "no *new* glottal stop" fits in place of `no_glottal_inside`. The glottal stop of *øyʔ* is then lost only because *yʔ* is not on offer.
+- Add a glottal twin for each final without a coda (49 finals), and that replacement fails on 30c. The listed grammar and the four rewordings in the table still fit, and still agree on all 320 cases.
+
+**The chain shift is allowed.** Under a loose tone, *ɔy* becomes *øy* and *øy* becomes *y*. Moreton rules out only circles, and there are none: winners fed back in settle within two steps. The top step is seen in two forms (5c, 32a). The step from plain *øy* under a loose tone is a prediction, because no such form is entered.
+
+**The trigger is usually not heard.** In all 12 forms that change, the first syllable ends up with a tight tone, so the loose tone that caused the change is gone. We tried letting markedness read the output tone from `printed` instead:
+
+- One form stands in the way: 6c, where *øy* stays under a tight tone. Without it a ranking fits, and the exemption for last syllables is not needed at all.
+- No other form has a loose-end final inside a word under a tight tone. So the case for reading the input tone rests on one form in Wright's transcription.
+
+**What it teaches**
+
+- **A clause can be shorthand and nothing more.** In Tsonga, removing the exemption gave a different grammar. Here it gives the same one.
+- **What GEN may output has to be declared**, like the inputs and the drawing. A replacement passed only because a candidate was missing.
+- **A scale can hide in a table.** Neither the type test nor the window shows that `one_step` and `tight_inside` count along an order we wrote down.
+
+The scripts are not in the repository, and `models.py` has not been changed. The new constraints were enumerated by one program only, and they have not been priced.
 
 ## The undo test
 
