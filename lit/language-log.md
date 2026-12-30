@@ -114,3 +114,5 @@ Nothing that would have counted against the choice happened: 69 usable forms, an
 **For the next choice.** Prefer a source with many forms per pattern. Here most patterns that cost a constraint have two to seven forms, too few to pay for one. More Uyghur words of the harmony kind would settle whether harmony pays; a corpus count of the neutral-only roots would test the two published accounts.
 
 **Not tested.** Whether the maps are finite-state.
+
+**Ruling, 2026-12-29.** James Waugh: `raised` counts as made up, for now. The prices above already charge for it, so none changes. A rule that says which vowels raise, without naming words, would reopen it.

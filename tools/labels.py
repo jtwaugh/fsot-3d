@@ -108,7 +108,7 @@ MADE = {
     "kinyarwanda": tuple(Made("marker", (l,), l, kinyarwanda_morphemes, "morphemes") for l in ("aga", "focus")),
     "tlingit": _STEMS,
     "tlingit-dictionary": _STEMS,
-    # Charged until someone rules on it: which vowels raise was read off the outputs (lit/language-log.md, round 1).
+    # Ruled made up for now, 2026-12-29: which vowels raise was read off the outputs (lit/language-log.md, round 1).
     "uyghur": (Made("raised", ("r",), "r", uyghur_stem, "stems"),),
 }
 
