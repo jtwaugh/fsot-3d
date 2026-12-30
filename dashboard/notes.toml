@@ -60,11 +60,58 @@ In our 94-verb pitch (tone) grammar for Kinyarwanda (the language of Rwanda), [f
 
 Notice how this judge behaves: small costs add up, so enough exceptions will eventually pay for a new rule. Inside a strictly ranked grammar, by contrast, lower-ranked rule breaks never add up to outvote a higher rule.
 
-Economy did not build the grammars on this site—those were written by hand. It is a proposal for how a theory could choose among them without a preset universal menu of rules.
+Economy did not build the grammars on this site—those were written by hand. It is a proposal for how a theory could choose among them without a preset universal menu of rules. On very small word lists—such as our 69 printed Uyghur forms—raw bit-counting favours giving up altogether; [What should an exception cost?](#note-exception-price) reviews how published frameworks set the exchange rate between a rule and an exception.
 """
 [[note.links]]
 title = "Rasin and Katzir 2016, scoring Optimality Theory grammars by length"
 url = "https://dspace.mit.edu/handle/1721.1/106917"
+
+[[note]]
+id = "exception-price"
+hook = "On 69 printed Uyghur forms, bit-counting prefers no harmony at all. What five published frameworks say an exception should cost, and why printed papers distort the sample."
+title = "What should an exception cost?"
+kind = "argument"
+body = """
+In our first language added by the loop, Uyghur vowel harmony (69 usable forms on 62 roots, copied from a paper’s printed examples), a rule costs 20 to 28 bits and a missed form costs 4 to 6.5 bits, because a suffix vowel is a binary choice between front and back. Adding harmony over heard vowels saves 22 bits of misses for 25 bits of rule, so “no harmony at all” is the shortest description (187 bits against 190, while our listed [`input-trigger`](#grammar-uyghur-input-trigger) grammar costs 267 and a 13-root labelled repair costs 343).
+
+A natural fix proposed in conversation is to charge each missed form as much as one constraint—about 20 bits. That flips the table (717, 482, 403, and 337 bits) so the 13-root labelled grammar wins. Yet at 20 bits a miss, any ad-hoc label that rescues two words pays for itself. [Copperbelt Bemba’s](#grammar-copperbelt-bemba-bounded) `noun_end` rule is the warning: it rested on three nouns, had to be narrowed after a counterexample, and was contradicted by the very next noun entered (`KB15-26a`). Charging every missed form *k* times is algebraically identical to assuming every printed form stands for *k* words in the language—true of a regular harmony example, false of an isolated exception.
+
+**What the literature says.** Our review (`lit/exception-price.md`, 16 primary papers read directly and secondary leads audited) found that **no published work settles a single universal exchange rate between a rule and an exception, and nobody has a formal weighting rule for scoring grammars on a linguist’s printed examples.** Instead, published frameworks get their exchange rate from five different places:
+
+**1. Coding length (two-part MDL and Bayesian MAP).** Rasin and Katzir (2016), Rasin, Berger, Lan, Shefi, and Katzir (2021), Goldsmith (2001), and Perfors, Tenenbaum, and Regier (2011) minimize `|G| + |D : G|` (grammar bits plus data bits). It is explicitly documented in print that this picks memorization or an empty grammar when data are few. Perfors, Tenenbaum, and Regier (2011, Table 2) test Bayesian grammar selection across nested subsets of child-directed English: at 8 sentence types pure memorization wins; at 37 and **67 types** (essentially our Uyghur size) the trivial one-state grammar beats every structured grammar; only at 268 types does hierarchical structure pay for its prior. Grünwald (2005) warns that on small samples, crude two-part MDL is governed by the analyst’s coding convention for `|G|`.
+
+**2. Processing time (Yang’s Tolerance Principle).** Charles Yang (2005, 2016; Belth and others 2021) derives a cutoff from serial search over a Zipfian lexicon of word **types**: a rule over *N* types stays productive iff exceptions *e* satisfy `e ≤ N / ln N` (exact serial search: `T(N, e) < T(N, N)`). On our Uyghur counts, harmony passes (`8 ≤ 15.02` over 62 roots; `3 ≤ 11.43` over 43 non-neutral roots) and the back default for neutral-only roots barely passes (`5 ≤ 6.45` over 19 roots—though it fails under critics Andreae and Kuiper’s `N / log₂ N = 4.47`). Critics (Goldberg 2018; Kapatsinski 2018) also question the serial-search model and binary tipping point, and the formula breaks down at tiny *N* (for the 5 printed front-vowel + uvular roots, `3 ≤ 5 / ln 5 = 3.11` lets a 2-hit minority rule pass!).
+
+**3. Statistical confidence limits.** Albright and Hayes (2003, p. 127), adopting Mikheev (1997), discount a rule’s raw reliability `x / n` to a lower confidence limit `p* − t · sqrt(p*(1 − p*) / n)` (at `α = 0.75`, `5/5` drops to `0.825` while `1000/1000` stays `0.999`, and Bemba’s 3-noun `noun_end` drops to `0.719`, then `0.525` after `KB15-26a`). Hayes and Wilson (2008, p. 393 fn. 9) use an analogous upper confidence limit (`α = 0.975`) on observed-to-expected violations during constraint search. Both penalize small samples smoothly, at the cost of a hand-chosen confidence level `α`.
+
+**4. Hand-set Gaussian priors in Maximum Entropy.** Wilson (2006), Hayes and Wilson (2008, `σ = 1`), Hayes, Zuraw, Siptár, and Londe (2009, `σ = 100,000`), and Mayer (2021) penalize constraint weights by `w² / (2σ²)`. Because there is no fixed discrete start-up fee, harmony gains `+25.3 bits` at `σ = 1` on Uyghur (`54/62`), the neutral back default gains `+2.6 bits` (`14/19`), and even a single exceptional root gets a small shrunk weight (`w* = 0.40`). The trade-off is set by `σ`, which Mayer notes must shrink as sample size grows.
+
+**5. Hard exact fit—or multiplying data bits by *k*.** No paper was found setting one missed form equal to one constraint, but two published moves sit right beside it. On **70 phonology textbook datasets** (58 languages), Ellis, Albright, Solar-Lezama, Tenenbaum, and O’Donnell (2022, Eq. 1) impose a hard exact-fit indicator (`k = ∞`): any missed form gets probability zero, so only zero-miss grammars (`G3` in our table) survive—a choice that works on curated exceptionless exercises but not on real exceptions. Meanwhile, Rasin, Berger, Lan, Shefi, and Katzir (2021, pp. 42, 44, 48) literally multiply `|D : G|` by **10** (and by **50** on a 91-word French dataset) to “simulate a larger corpus”—and prove the two-sided danger: on a gapped 245-word dataset, multiplying `|D : G|` past `1,039×` makes memorization overtake the general rule again. In statistics, weighting data code length by `η` is generalized Bayes / likelihood tempering (Grünwald and van Ommen 2017), though SafeBayes uses `η < 1` to *prevent* overfitting under misspecification, the opposite of upweighting misses.
+
+**Why a linguist’s printed examples break uniform scaling.** Pedagogical sampling (Shafto, Goodman, and Griffiths 2014) explains why teacher-chosen examples license stronger inference than random draws, yet a descriptive phonology paper does something more lopsided: it prints 2 to 5 examples of a regular class and *almost every known exception*. Connor Mayer’s (2021, ch. 4) real Uyghur newspaper corpus measures the distortion directly. The corpus has **5,021 regular harmonizing roots** (~160× the ~31 printed), **389 neutral-only roots** (~20× the 19 printed), and **43 front-vowel + uvular (`FQ`) roots**—of which **only 3** take back suffixes (`tæstiq`, `tætqiq`, `tæʃwiq`). Every single one of those 3 exceptions appears in our 62-root file alongside just 2 regular `FQ` roots, inflating the exception rate nearly ninefold (from 7% to 60%).
+
+**Exceptions that follow a rate.** In Hungarian neutral-vowel stems, Hayes and Londe (2006) and Hayes, Zuraw, Siptár, and Londe (2009) keep both full lexical listing of attested words (following Zuraw 2000, with no bit charge) and a stochastic/MaxEnt grammar that matches lexical proportions in wug tests—while Becker, Ketrez, and Nevins (2011) show on Turkish voicing that speakers filter out phonologically unnatural lexical trends rather than matching every correlation. For Uyghur, Mayer, Major, and Yakup (2022) rule out an acoustic covert contrast between `/i/` and `/ɯ/` (`p = 0.77`) and model neutral and opaque roots with lexically indexed constraints in MaxEnt (following Pater 2004, 2010), where high token frequency preserves exceptionality.
+
+**Three options open to us (none novel).** Rather than picking a new price by fiat, three published moves are on the table, each with clear assumptions. **First, report break-even points instead of a verdict** (as in Rasin et al. 2021, p. 48, and our own flip ratios in `lit/score.md`): heard harmony (`G1`) overtakes no harmony (`G0`) at **`k* = 1.14×`** the miss bits, whereas the 13-root label (`G3`) overtakes `G1` at **`k* = 2.50×`** only if the same 62 roots repeat as tokens—if *new roots* are added at the same exception share, the label grows too and `G3` does not overtake `G2` until `~8.5×` (~527 roots). **Second, report a type-count threshold** such as Yang’s `N / ln N` alongside bit length—simple and parameter-free, though vulnerable to biased printed samples and tiny scopes (`N ≤ 5`). **Third, weight each printed form by the lexicon class it stands for** (like survey post-stratification)—which cleanly rescues harmony without rewarding 3-word exception labels, but requires external corpus or dictionary counts such as Mayer (2021) or [our Finnish list](#choice-finnish).
+"""
+[[note.links]]
+title = "Rasin, Berger, Lan, Shefi & Katzir 2021, Approaching explanatory adequacy in phonology using MDL (JLM)"
+url = "https://doi.org/10.15398/jlm.v9i1.266"
+[[note.links]]
+title = "Perfors, Tenenbaum & Regier 2011, The learnability of abstract syntactic principles (Cognition)"
+url = "http://perfors.net/files/2011/PerforsTenenbaumRegier2011.pdf"
+[[note.links]]
+title = "Ellis, Albright, Solar-Lezama, Tenenbaum & O'Donnell 2022, Synthesizing theories of human language (Nature Communications)"
+url = "https://doi.org/10.1038/s41467-022-32012-w"
+[[note.links]]
+title = "Mayer, Major & Yakup 2022, Are neutral roots in Uyghur really neutral? (AMP 9)"
+url = "https://doi.org/10.3765/amp.v9i0.5174"
+[[note.links]]
+title = "Albright & Hayes 2003, Rules vs. analogy in English past tenses (Cognition)"
+url = "https://brucehayes.org/papers/AlbrightHayes2003RulesVsAnalogy.pdf"
+[[note.links]]
+title = "Hayes & Wilson 2008, A Maximum Entropy Model of Phonotactics (Linguistic Inquiry)"
+url = "https://brucehayes.org/papers/HayesAndWilsonPhonotactics2008.pdf"
 
 [[note]]
 id = "models"

@@ -831,9 +831,21 @@ function sourceRecord(x) {
   });
 }
 
+function exceptionPriceTable() {
+  return [
+    table(["Uyghur grammar (69 forms, 62 roots)", "Rules & labels", "Missed", "Miss bits (k = 1)", "Total (k = 1)", "Total (k = 2)", "Total (k = 10)", "At 20 bits/miss"], [
+      ["No harmony at all (G0)", "57", "33", "130", h("b", {}, "187"), "317", "1,357", "717"],
+      ["Harmony over heard vowels (G1)", "82", "20", "108", "190", h("b", {}, "298"), "1,162", "482"],
+      [go("grammar-uyghur-input-trigger", "input-trigger, as listed (G2)"), "203", "10", "65", "267*", "333", "853", "403"],
+      ["13-root label + 3 constraints (G3)", "337", "0", "6", "343", "349", h("b", {}, "397"), h("b", {}, "337")],
+    ]),
+    h("p", { class: "key" }, "Bold marks the shortest total in each column. G1 beats G0 above k = 1.14×; G3 beats G1 above k = 2.50× (token repetition) or 13.4 bits/miss. *203 + 65 rounds to 267 from unrounded floats. Full formula table and sources in ", h("code", {}, "lit/exception-price.md"), "."),
+  ];
+}
+
 const noteRecord = (n) => record({
   name: n.title, badges: [title(n.kind)],
-  body: [n.id === "architecture" ? architectureDiagram() : null, prose(n.body), n.id === "architecture" ? depositColumn() : null, further(n.links)],
+  body: [n.id === "architecture" ? architectureDiagram() : n.id === "exception-price" ? exceptionPriceTable() : null, prose(n.body), n.id === "architecture" ? depositColumn() : null, further(n.links)],
 });
 
 // ---- the first page: each heading is a question the last answer raises
@@ -1010,6 +1022,9 @@ function start() {
           h("li", {}, h("b", {}, "Economy does not explain strict ranking."), " We guessed that a fitting ranking would always take fewer bits to specify than fitting weights. We tested 7 of the 9 main grammars in our earlier 8-language set, and the guess was refuted (", go("choice-ranking", "see the numbers"), "): rankings took fewer bits in 4, weights in 2, and 1 tied."),
           h("li", {}, h("b", {}, "Not assumption-free—and searching for rules stays hard."), " The notation you use to write grammars still sets the exchange rate between a label and a memory state, so economy removes a preset universal menu of sound features, not every built-in assumption about simplicity. Nor does it make discovering new constraints easy: when no ranking fits a word list, deciding whether banning one new class of sounds repairs the grammar is computationally as hard as classic search puzzles (", go("claim-c-009", "Claim C-009"), ")."),
           h("li", {}, h("b", {}, "A flat bit-price cannot tell a constraint from its mirror image before seeing data."), " Our scorer charges the same number of bits for every label on a layer. Swapping every label for the next label on its layer leaves all ", h("b", {}, "46 of 46"), " label-naming rules at the exact same bit price: Tsonga’s ban on high tone after a pitch-lowering consonant (20.40 bits) costs the exact same as the unattested ban on low tone after it (", go("note-architecture", "what the measure cannot see yet"), "). Given data, bit-counting still chooses; before data, it faces the same symmetry gap linguists Noam Chomsky and Morris Halle noted in 1968.")),
+        h("h3", {}, "What should an exception cost on a small printed list?"),
+        h("p", {}, "On a dictionary of 91,636 Finnish words, harmony pays for itself 500 times over. On our 69 printed Uyghur forms (62 roots), harmony misses paying by 3 bits (190 bits against 187 for no harmony at all), because a rule costs 20–28 bits while a missed binary suffix vowel costs only 4–6.5. Charging every missed form as much as a constraint flips the verdict to a 13-root labelled repair—but at that price any label fixing two words pays, repeating the trap of Copperbelt Bemba’s three-noun ", h("code", {}, "noun_end"), " rule (", go("grammar-copperbelt-bemba-bounded", "contradicted by the next noun entered"), ")."),
+        h("p", {}, "Our literature review (", go("note-exception-price", "What should an exception cost?"), ") found no universal published exchange rate and no weighting rule for a linguist’s printed examples. Bayesian and MDL learners are known to prefer memorization or an empty grammar on small samples (at 67 types in Perfors, Tenenbaum & Regier 2011; Rasin et al. 2021 multiply data bits by 10 or 50 to simulate a larger corpus), while Connor Mayer’s (2021) real Uyghur corpus explains why uniform scaling fails on printed papers: the paper prints all 3 of the language’s 43 exceptional front-vowel + uvular roots alongside just 2 regular ones, inflating that exception rate from 7% to 60%."),
         deeper("Go deeper: Where the universal menu and the yardstick came from, and how ranking and compilers were tested",
           h("p", {}, "The first is the mainstream Chomskyan method: build each language’s formal grammar out of a preset universal menu of built-in sound categories. In 1952, linguists Roman Jakobson, Gunnar Fant, and Morris Halle proposed a small universal table of acoustic on/off sound properties called ", h("b", {}, "features"), "—written with ", h("code", {}, "+"), " or ", h("code", {}, "−"), ", such as ", h("code", {}, "[±voice]"), " (buzzing vs. not), ", h("code", {}, "[±nasal]"), " (nasal vs. oral), and ", h("code", {}, "[±back]"), " (back vs. front vowel). In 1968, Noam Chomsky and Morris Halle rebuilt that universal feature table around vocal-tract movements and paired it with step-by-step ordered sound rules; classical Optimality Theory later extended the same universal-menu approach by proposing a single universal inventory of constraints shared by all languages. To be fair, that paradigm worked remarkably well: it turned messy sound changes into explicit, falsifiable systems and unified patterns across hundreds of languages. Our objection is not that it failed, but that it bakes a language’s categories in from the start instead of asking how they earn their keep. (Within phonology, Larry Hyman—who studied how automatic physical effects of speech harden into grammar rules—Juliette Blevins—who proposed ", h("i", {}, "Evolutionary Phonology"), ", tracing sound patterns to recurring mishearings and shifts across generations—and Jeff Mielke—who surveyed hundreds of languages to argue that sound classes emerge from usage and history rather than an innate feature table—have long argued for emergent categories instead.)"),
           h("p", {}, "The yardstick descends from Noam Chomsky’s 1950s proposal that linguistics needs an explicit simplicity metric to score competing grammars: linguists John Goldsmith and Jason Riggle (2012) measured Finnish vowel harmony in bits to show that a vowel layer compresses a word list dramatically, and Ezer Rasin and Roni Katzir (2016) applied Minimum Description Length to Optimality Theory to select both constraints and rankings from examples."),
@@ -1058,7 +1073,7 @@ function start() {
       h("h2", { id: "at-essays", tabindex: "-1" }, "Where next?"),
       why([[go("note-reading", next("reading").title), next("reading").hook], [go("words", "Browse the words"), "Real words, with their layers in 3D and the competing pronunciations each one beat."], [go("comparisons", "Browse the economy comparisons"), "Bit-length comparisons on Finnish, Kinyarwanda, Tsua, layer deletion, and ranking vs. weights."], [go("note-economy", next("economy").title), next("economy").hook], [go("note-machines", next("machines").title), next("machines").hook]]),
       h("h3", {}, "Essays and philosophical notes"),
-      why(["architecture", "models", "chomsky", "deleuze"].map((id) => [go("note-" + id, next(id).title), next(id).hook])),
+      why(["architecture", "exception-price", "models", "chomsky", "deleuze"].map((id) => [go("note-" + id, next(id).title), next(id).hook])),
       further([
         { title: "Jean Berko 1958, the study with wugs", url: "https://doi.org/10.1080/00437956.1958.11659661" },
         { title: "Optimality Theory, an overview", url: "https://en.wikipedia.org/wiki/Optimality_theory" },

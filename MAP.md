@@ -110,4 +110,6 @@ Must never import from `src/fsot`.
 | `lit/cua-prompt.md` | Brief for a new session: Cua. Not run |
 | `lit/khoekhoe-prompt.md` | Brief for a new session: Khoekhoe. Not run |
 | `lit/uyghur-prompt.md` | Brief for a new session: Uyghur. Not run |
+| `lit/exception-price.md` | Literature review on what an exception should cost next to a rule, small-sample MDL, printed examples, and formulas applied to Uyghur |
+| `lit/exception-price-prompt.md` | Brief for a new session: a literature review on what an exception should cost next to a rule. Run 2026-12-30 |
 | `lit/tsua-prompt.md` | Brief for a new session: Tsua. Run in part |
