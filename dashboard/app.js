@@ -139,34 +139,33 @@ function machineGraph(machine) {
 // ---- architecture diagram & stratigraphic deposit column
 
 function architectureDiagram() {
-  const arrowTip = (x, y) => s("path", { d: "M0 0L-7 -3.5L-7 3.5Z", class: "tip", transform: `translate(${x} ${y})` });
+  const arrowTip = (x, y, deg = 0) => s("path", { d: "M0 0L-7 -3.5L-7 3.5Z", class: "tip", transform: `translate(${x} ${y}) rotate(${deg})` });
   const linkBox = (href, cls, x, y, w, hi, head, sub) => s("a", { href: "#" + href, class: "arch-node" },
-    s("rect", { class: cls, x, y, width: w, height: hi, rx: 6 }),
+    s("rect", { class: cls, x, y, width: w, height: hi, rx: 5 }),
     s("text", { class: "arch-th", x: x + w / 2, y: y + 19 }, head),
     s("text", { class: "arch-ts", x: x + w / 2, y: y + 39 }, sub));
   const sideBox = (x, y, w, hi, head, lines) => s("g", {},
-    s("rect", { class: "arch-box", x, y, width: w, height: hi, rx: 6 }),
+    s("rect", { class: "arch-box", x, y, width: w, height: hi, rx: 5 }),
     s("text", { class: "arch-th", x: x + w / 2, y: y + 24 }, head),
     ...lines.map((t, i) => s("text", { class: "arch-ts", x: x + w / 2, y: y + 46 + i * 17 }, t)));
   const conn = (x1, x2, y) => s("g", {}, s("line", { class: "arch-arr", x1, y1: y, x2: x2 - 6, y2: y }), arrowTip(x2, y));
+  const up = (x, y1, y2) => s("g", {}, s("line", { class: "arch-arr", x1: x, y1, x2: x, y2: y2 + 6 }), arrowTip(x, y2, -90));
   return h("figure", {},
-    s("svg", { class: "arch-svg", viewBox: "0 0 680 492", role: "img", "aria-label": "Six stacked layers of fsot, from Evidence at the bottom to Site at the top. Solid green layers are deposited over time; dashed purple layers are fixed in form. A loop of agents and a person on the left writes to Evidence, Grammars and Account, and each writes to a Log on the right." },
-      linkBox("start", "arch-box", 190, 24, 300, 56, "Site", "Built, never edited by hand"),
-      linkBox("note-architecture", "arch-dep", 190, 92, 300, 56, "Account", "What a constraint may be"),
-      linkBox("comparisons", "arch-fix", 190, 160, 300, 56, "Measure", "Every rule priced in bits"),
-      linkBox("grammars", "arch-dep", 190, 228, 145, 56, "Grammars", "Rivals kept"),
-      linkBox("claims", "arch-fix", 345, 228, 145, 56, "Checker", "Written twice"),
-      linkBox("claims", "arch-fix", 190, 296, 300, 56, "Engine", "Ranking, weights, finite memory"),
-      linkBox("languages", "arch-dep", 190, 364, 300, 56, "Evidence", "Published forms, by source"),
-      sideBox(36, 92, 114, 328, "Loop", ["Agents and", "a person", "enter, fit,", "audit, price"]),
-      sideBox(530, 24, 114, 396, "Log", ["Dated, killed,", "dropped —", "only grows"]),
-      conn(150, 188, 120), conn(150, 188, 256), conn(150, 188, 392),
-      conn(490, 528, 120), conn(490, 528, 256), conn(490, 528, 392),
-      s("rect", { class: "arch-dep", x: 190, y: 446, width: 14, height: 14, rx: 3 }),
-      s("text", { class: "arch-ts side", x: 212, y: 453 }, "Deposited over time"),
-      s("rect", { class: "arch-fix", x: 368, y: 446, width: 14, height: 14, rx: 3 }),
-      s("text", { class: "arch-ts side", x: 390, y: 453 }, "Fixed in form")),
-    h("figcaption", {}, "Click any layer to jump to its records. Solid layers are historical deposits; dashed layers are the thin formal apparatus."));
+    s("svg", { class: "arch-svg", viewBox: "0 0 680 468", role: "img", "aria-label": "Six stacked layers of fsot, from Evidence at the bottom up through Engine, Grammars and Checker, Measure, Account, to Site at the top. Solid green layers are deposited over time; dashed purple layers are fixed in form. A loop of agents and a person on the left writes to Evidence, Grammars and Account, and each writes to a Log on the right." },
+      linkBox("start", "arch-box", 180, 18, 320, 56, "Site", "Built, never edited by hand"),
+      linkBox("note-architecture", "arch-dep", 180, 94, 320, 56, "Account", "What a constraint may be"),
+      linkBox("comparisons", "arch-fix", 180, 170, 320, 56, "Measure", "Every rule priced in bits"),
+      linkBox("grammars", "arch-dep", 180, 246, 154, 56, "Grammars", "Rivals kept"),
+      linkBox("claims", "arch-fix", 346, 246, 154, 56, "Checker", "Written twice"),
+      linkBox("claims", "arch-fix", 180, 322, 320, 56, "Engine", "Ranking, weights, finite memory"),
+      linkBox("languages", "arch-dep", 180, 398, 320, 56, "Evidence", "Published forms, by source"),
+      sideBox(24, 94, 118, 360, "Loop", ["Agents and", "a person", "enter, fit,", "audit, price"]),
+      sideBox(538, 18, 118, 436, "Log", ["Dated, killed,", "dropped —", "only grows"]),
+      conn(142, 178, 122), conn(142, 178, 274), conn(142, 178, 426),
+      conn(500, 536, 122), conn(500, 536, 274), conn(500, 536, 426),
+      up(340, 398, 380), up(257, 322, 304), up(423, 322, 304),
+      up(257, 246, 228), up(423, 246, 228), up(340, 170, 152), up(340, 94, 76)),
+    h("figcaption", {}, "Click any layer to jump to its records. Solid green layers are deposited over time; dashed purple layers are fixed in form."));
 }
 
 function depositColumn() {
@@ -267,7 +266,7 @@ const sources = [
 // ---- drawing in three dimensions
 
 // The timeline is a rod and each layer is a page hinged on it. Drawn only when something changes.
-const TURN = { yaw: -0.42, pitch: 0.2, roll: 0.12, zoom: 1, output: true, hide: false };
+const TURN = { yaw: -0.48, pitch: 0.28, roll: 0.18, zoom: 1, output: true, hide: false };
 function scene(f, need) {
   const lang = f.lang, tiers = [lang.surface, ...Object.keys(lang.tiers).filter((t) => t !== lang.surface)];
   const n = f.input.slots;
@@ -928,8 +927,8 @@ const deeper = (label, ...kids) => h("details", { class: "deeper" }, h("summary"
 // #step-1), so that the browser does not scroll by itself before route() has saved the old position.
 const STEPS = [["step-1", "Unwritten computation"], ["step-2", "The finite-memory cliff"], ["step-3", "Multipartite tiers"],
   ["step-4", "Economy in bits"], ["step-5", "Historical sediment"], ["step-6", "The philosophical stake"], ["essays", "Essays"]];
-const stage = (id, num, heading, ...kids) => h("section", { class: "stage", id: "at-" + id, tabindex: "-1" },
-  h("p", { class: "step-tag" }, `${num} / 06 · ${STEPS.find(([x]) => x === id)[1]}`), h("h2", {}, heading), ...kids);
+const stage = (id, _num, heading, ...kids) => h("section", { class: "stage", id: "at-" + id, tabindex: "-1" },
+  h("h2", {}, heading), ...kids);
 
 function start() {
   const built = grammars.filter((g) => g.run);
@@ -940,17 +939,13 @@ function start() {
   const unmodelledNames = [...new Set(DATA.languages.map(tongueName).filter((n) => !modelledTongues.has(n)))];
   const needExtra = DATA.deletions.filter((r) => r.alone > r.all).length;
   const next = (id) => notes.find((n) => n.id === id), why = (list) => h("dl", { class: "why" }, list.map(([link, text]) => [h("dt", {}, link), h("dd", {}, text)]));
-  const stat = (slug_, k, v, d) => h("a", { class: "stat", href: "#" + slug_ },
-    h("span", { class: "stat-k" }, k), h("span", { class: "stat-v" }, v), h("span", { class: "stat-d" }, d));
+  const ledgerItem = (slug_, k, v, d) => h("a", { href: "#" + slug_ },
+    h("span", { class: "ledger-k" }, k), h("span", { class: "ledger-v" }, v), h("span", { class: "ledger-d" }, d));
   return [
     h("header", { class: "hero" },
-      h("p", { class: "eyebrow" }, `James Waugh’s 2018 thesis, extended · ${words.length} words · ${tongues(DATA.languages)} languages · interactive 3D`),
       h("h1", { tabindex: "-1" }, "How sound settles into grammar"),
-      h("p", { class: "thesis" }, "English speakers say ", say("cat-s"), ", ", say("dog-z"), " and ", say("bus-iz"), " without ever being taught the rule. Every spoken language follows unwritten sound patterns like these. Mainstream formal linguistics has long assumed that the categories behind them come wired in, as a preset universal menu. ", h("b", {}, "This project tests an alternative:"), " history and the physics of speech generate new sound differences, and a general compression principle keeps only the rules and layers that pay for themselves."),
-      h("p", { class: "stakes" }, "It adds three things to ", h("b", {}, "my 2018 thesis"), `: parallel layers of sound that must each earn their keep in bits, proofs of when weighted rules over those layers run on fixed memory, and a living, dated repository of ${words.length} real words you can turn in 3D—where agents and a person enter published sources, test old constraints first, and log what breaks. Some parts are proved, some are measured, and the broader picture is a working research programme. No linguistics background is needed.`),
-      h("div", { class: "hero-actions" },
-        h("a", { class: "pill cta", href: "#step-1" }, "Start with a word game ↓"),
-        h("a", { class: "pill", href: "#word-paraguayan-guarani-CS23-14b--structure--3d" }, "Spin a word in 3D →"))),
+      h("p", { class: "thesis" }, "English speakers say ", say("cat-s"), ", ", say("dog-z"), " and ", say("bus-iz"), " without ever being taught the rule. Mainstream formal linguistics has long assumed that the categories behind such patterns come wired in, as a preset universal menu. ", h("b", {}, "This project tests an alternative:"), " history and the physics of speech generate sound differences, and a general compression principle keeps only the rules and layers that pay for themselves."),
+      h("p", { class: "stakes" }, "Extending ", h("b", {}, "James Waugh’s 2018 thesis"), `, it brings together parallel sound layers that must earn their keep in bits, theorems on when weighted rules over those layers run on fixed memory, and a dated repository of ${words.length} real words across ${tongues(DATA.languages)} languages (`, go("word-paraguayan-guarani-CS23-14b--structure--3d", "inspect one in 3D"), ").")),
     h("div", { class: "body guide" },
       stage("step-1", "01", "You resolve competing sound rules without knowing it",
         h("p", {}, "Here is one ", say("wug"), ". Now there are two of them. There are two… Say it aloud. Then do the same with one ", say("blick"), ", and with one ", say("niss"), "."),
@@ -1004,10 +999,10 @@ function start() {
       stage("step-4", "04", "Minimum Description Length replaces a hardcoded universal menu",
         h("p", {}, "There are two ways to stop linguistic theories from inventing arbitrary layers and categories. The first is the mainstream one: build every grammar from a preset universal menu. That menu is a small table of on/off sound properties called ", h("b", {}, "features"), ", such as ", h("code", {}, "[±voice]"), " (buzzing vs. not), and in classical Optimality Theory also a single list of constraints shared by all languages. It worked remarkably well, turning messy sound changes into explicit, falsifiable systems across hundreds of languages. Our objection is not that it failed, but that it bakes a language’s categories in from the start instead of asking how they earn their keep."),
         h("p", {}, "The second way—the one this site tests—is ", h("b", {}, "Minimum Description Length (MDL)"), ", also called ", h("b", {}, "economy"), " across the other sections (", go("note-economy", "who judges the grammars?"), "). Instead of hardcoding a universal menu of layers and features, fix one explicit yardstick: count everything you have to write down, in ", h("b", {}, "bits"), " (yes-or-no answers)—the grammar’s layers, labels, memory states, and constraints, plus the cost of spelling out the words and any remaining exceptions—and prefer the shortest total."),
-        h("div", { class: "stats" },
-          stat("choice-finnish", "Finnish · 91,636 words", "67 → 33,529 bits", "Front/back vowel layer cost vs. saved over an adjacent-letter baseline."),
-          stat("choice-aga", "Kinyarwanda · 94 verbs", "12–19 vs. 41–56", "Tagging the ending -aga beats listing the 4 missed verbs as exceptions."),
-          stat("choice-ranking", "Ranking vs. weights · 7 grammars", "4 · 2 · 1 tie", "Guess that rankings always cost fewer bits was refuted (weights won in Tsonga and Tlingit).")),
+        h("div", { class: "ledger" },
+          ledgerItem("choice-finnish", "Finnish (91,636 words)", "67 → 33,529 bits", "Vowel layer cost vs. saved"),
+          ledgerItem("choice-aga", "Kinyarwanda (94 verbs)", "12–19 vs. 41–56", "Tagging -aga vs. 4 exceptions"),
+          ledgerItem("choice-ranking", "Ranking vs. weights (7)", "4 · 2 · 1 tie", "Weights beat rankings in 2")),
         h("p", {}, "The Finnish test uses a separate dictionary, not one of our word lists. A vowel layer with a single penalty for front/back clashes, added to a baseline that predicts each letter only from its neighbour, costs 67 bits to state and saves 33,529. In Kinyarwanda, the four verbs our first grammar gets wrong all end in the suffix ", say("-aga"), ", and tagging that ending beats listing the verbs one by one. On a list of only 94 verbs, though, differences of a few dozen bits depend partly on how the rules are coded. Two other rules fix the same four verbs, so ", go("grammar-kinyarwanda-aga--misses", "the reason is undecided"), "."),
         h("p", {}, "The same measurements also show what economy does ", h("i", {}, "not"), " settle:"),
         h("ul", {},
@@ -1040,10 +1035,10 @@ function start() {
         h("p", {}, "Pull back from any single language and look at the repository itself. The dashed layers below are thin and purely formal—how rules compete, how fixed memory works, and how grammars are priced in bits—without hardcoding a single sound feature, tier, or constraint. The solid layers are historical deposits added with dates and forcing words by agents and a person, and this site is a generated snapshot nobody edits by hand. On this reading, what linguists call ", h("b", {}, "Universal Grammar"), " need not be a preset menu of sound categories at all; it can be the shared apparatus that turns fluid speech pressures into discrete strata, while history supplies the deposits."),
         h("p", {}, "That joins two traditions that usually talk past each other: linguist ", h("b", {}, "John Goldsmith"), " (who argued that grammars compete on bit length, compiler included, but worked strictly on single-moment snapshots without language history) and linguist ", h("b", {}, "Salikoko Mufwene"), " (who models languages as historical populations of competing features shaped by founder effects—where early arrivals constrain what fits later—but rejects bit-length scoring). History lives in the close bit-length ties, where compression is indifferent and languages drift apart; sharp bit-length wins mark what compression enforces."),
         architectureDiagram(),
-        h("div", { class: "stats" },
-          stat("note-architecture", "Old-stock kill test · 9 languages", "0 / 9 fit", "Reusing every rule from the other 8 languages reaches 28/29 in Tsonga and 55/59 in Uyghur, yet fits 0 of 9 fully (Triqui, Fuzhou, Bemba, and Kinyarwanda miss 40–52%)."),
-          stat("note-architecture", "Order-of-entry replay · 9! orders", "47–52 / 75 rules", "Total new rules stay tight across entry orders, while local founder effects are sharp (Bade→Tsonga 21/29 vs. Bantu-first 0/29) and core rule-shape pressures hit by median step 2."),
-          stat("note-architecture", "Mirror-image check · 46 rules", "46 / 46 tie", "Every label-naming rule costs the same as its mirror image before data; a dated 1-bit aerodynamic tilt breaks ties without flipping verdicts, though it does not yet pay back its ~77-bit overhead.")),
+        h("div", { class: "ledger" },
+          ledgerItem("note-architecture", "Old-stock reuse (9 languages)", "0 / 9 fit", "Carry-over never reaches full fit"),
+          ledgerItem("note-architecture", "Entry-order replay (9! orders)", "47–52 / 75 rules", "Core rule-shape pressures hit by step 2"),
+          ledgerItem("note-architecture", "Mirror-image price (46 rules)", "46 / 46 tie", "Flat pricing is symmetric before data")),
         h("p", {}, "Testing those claims on our own data produced both confirmations and self-corrections. Reusing rules from the other 8 languages never fits a 9th language on its own, yet generic faithfulness and closely related consonant-tone blocking do carry over (Tsonga reaches 28 of 29 forms; Uyghur reaches 55 of 59, needing only one rule for velar disharmony). Replaying all 9! = 362,880 possible orders in which our 9 modelled languages could have been entered overturned our earlier guess that Bantu languages biased our rule-shape account: all five core pressures on what a constraint may look like arrive at median step 2 regardless of entry order, while engine features such as contour tones and owner links stay genuinely order-dependent (median step 5). Read ", go("note-architecture", "What kind of object this project is"), " for the full argument and the filterable stratigraphic log of every dated deposit."),
         deeper("Go deeper: The Archimedean inversion—how scores inside a grammar differ from scores between grammars",
           h("p", {}, "In mathematics, an ordered scale is ", h("b", {}, "Archimedean"), " if enough small penalties eventually outweigh a big one. Numerical weights inside a grammar are Archimedean (", go("claim-c-002", "Claim C-002"), ", ", go("claim-c-010", "Claim C-010"), "), while strict Optimality Theory rankings are not (", go("claim-c-001", "Claim C-001"), ", ", go("claim-c-008", "Claim C-008"), "). Between rival grammars, bit-counting is Archimedean too: enough missed words will always buy a new rule or layer. By contrast, a fixed-stock universal-menu theory claims an external “Archimedean point” outside every language, yet runs a ", h("i", {}, "non-Archimedean"), " theory of evidence—no number of real words can ever buy a new feature outside the preset list.")),
@@ -1125,8 +1120,8 @@ function grammarsPage() {
     [...by(grammars, section.group)].map(([name, list]) => {
       const run = list.some((g) => g.run);
       return [h("h2", {}, name), table(["Grammar", run ? "Words it gets wrong" : null, "Rules", "Runs on a fixed memory?"].filter(Boolean), list.map((g) => {
-        const claim = memoryClaims(g);
-        return [[go(g.slug, g.title), rivalsOf(g).map((o) => h("small", {}, go(`${g.slug}--rival`, `Compare with ${ruleName(o.analysis).toLowerCase()}`)))], ...(run ? [g.run ? go(`${g.slug}--misses`, `${g.run.misses.length || "None"} of ${g.judged.length}`) : ""] : []), g.rules.length, claim.length ? claim.map((c) => h("div", {}, go(c.slug, c.plain))) : h("span", { class: "muted" }, "Not shown")];
+        const claim = memoryClaims(g), rivals = rivalsOf(g);
+        return [[go(g.slug, g.title), rivals.length ? h("small", {}, "Compare: ", rivals.flatMap((o, i) => [i ? ", " : "", go(`${g.slug}--rival`, ruleName(o.analysis).toLowerCase())])) : null], ...(run ? [g.run ? go(`${g.slug}--misses`, `${g.run.misses.length || "None"} of ${g.judged.length}`) : ""] : []), g.rules.length, claim.length ? claim.map((c) => h("div", {}, go(c.slug, c.plain))) : h("span", { class: "muted", title: "Not shown" }, "—")];
       }))];
     }));
 }
