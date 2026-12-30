@@ -36,3 +36,19 @@ Written 2026-12-29, before any form was entered.
 4. The grammar still saves bits over the best shuffle, but under 1 bit a form, since each suffix is a choice between two.
 
 **This would count against the choice:** fewer than 25 usable forms, or a grammar no better than shuffled outputs.
+
+### Source
+
+Written 2026-12-29, before any model.
+
+**Read.** Mayer, McCollum & Eziz, sections 2, 5.1 and 5.2 (pages 2–9 and 18–20 of the PDF). These are the sections on backness harmony and on how vowel raising affects it. Sections 3 and 4, on rounding and raising, were left.
+
+**Entered.** 80 forms in `evidence/uyghur/forms.toml`, 69 of them usable: every suffixed word printed as an example in those pages, the misfits included. The syllables, and which consonants count as fixed, are our coding. The file's header lists each decision.
+
+**Left out, with reasons in the file.** 11 forms. Six are printed with two outputs, and the format holds one. Five show harmony only in a consonant, and one tier is compared. The six variable forms are where the source is least sure of the pattern, so leaving them out makes the data look tidier than it is.
+
+**Noticed while entering.**
+
+- Raised vowels were not in the expectations. A low vowel that surfaces as *i* or *e* still decides the suffix in most of the printed words. A constraint that sees only the output should fail there.
+- Two suffixes end in a front vowel whatever the root (*-diki-gæ*, *-niŋki-gæ*). The source treats them as suffixes that impose their own value.
+- *iz* 'trace' takes a back suffix as a noun and a front one in its verb, so a label on roots would have to split it.

@@ -1,0 +1,964 @@
+# Uyghur (Turkic): a suffix vowel written /A/ comes out front (æ) or back (ɑ) to agree with the last front or
+# back vowel of the root. The vowels /i e/ take no part and are skipped. If a root has nothing else, its velars
+# (k g) or uvulars (q ʁ) may decide, and otherwise the word does.
+#
+# Coding decisions:
+# - A slot is a syllable. The source does not print syllables, but no form depends on where a consonant goes.
+# - "back" has F for /y ø æ/, B for /u o ɑ/ and "." for /i e/. A suffix vowel the source leaves open (/A/) is
+#   "." in the input and has an A on "open". Suffix vowels that never change (-wɑt, -du, -mæn, -Dæk) are F or B.
+# - "dorsal" has K for a fixed k or g in the syllable, and Q for a fixed q or ʁ. The dorsal that starts -GA
+#   or -GAn, or ends -mAK or -lUQ, changes with the vowel, so it is not entered. The source counts neither
+#   χ nor ŋ (fn. 2).
+# - "raised" has an r where a low vowel of the input comes out as i or e. Which vowels do so is given here, not
+#   explained: the source treats it as a separate process (section 4). Its value on "back" is then "." in "out".
+# - "out" is the backness of each vowel. The consonants of the suffix are only in "printed".
+# - Vowels that came to be /i e/ in every form of the word, (38)-(39), are entered as /i e/. Their history
+#   is not in the row, only in "note".
+# - The source prints outputs. Inputs follow its own division of the word and its use of /A/.
+# Kinds:
+# - Every open vowel is filled in, so nearly every form "applies". "blocked" is a suffix that keeps its own
+#   vowel against the root's. Forms where an open vowel does not follow the pattern are among "applies".
+# Gaps:
+# - Forms printed with two outputs, (9), (12) and (36), cannot be compared: "out" holds one.
+# - -lUQ and -Gitʃæ show harmony in a consonant only, and one tier is compared.
+# - Sections 3 and 4, on rounding and raising, are not entered.
+
+[language]
+name = "Uyghur"
+family = "Turkic"
+slot = "syllable"
+surface = "back"
+source = "Mayer, McCollum & Eziz, Issues in Uyghur phonology, revised manuscript, https://sites.socsci.uci.edu/~cjmayer/papers/cmayer_amccollum_geziz_issues_uyghur_phonology_revised.pdf (page of the PDF)"
+read = "sections 2, 5.1 and 5.2 (pp. 2-9, 18-20), 2026-12-29"
+
+[language.tiers]
+back = ["F", "B"]
+open = ["A"]
+dorsal = ["K", "Q"]
+raised = ["r"]
+
+[[form]]
+id = "1a"
+page = 4
+gloss = "type-LOC"
+printed = "tyr-dæ"
+back = "F ."
+open = ". A"
+dorsal = ". ."
+raised = ". ."
+out = "F F"
+kind = "applies"
+
+[[form]]
+id = "1b"
+page = 4
+gloss = "science-PL"
+printed = "pæn-lær"
+back = "F ."
+open = ". A"
+dorsal = ". ."
+raised = ". ."
+out = "F F"
+kind = "applies"
+
+[[form]]
+id = "1c"
+page = 4
+gloss = "podium-DAT"
+printed = "munbær-gæ"
+back = "B F ."
+open = ". . A"
+dorsal = ". . ."
+raised = ". . ."
+out = "B F F"
+kind = "applies"
+
+[[form]]
+id = "2a"
+page = 4
+gloss = "money-DAT"
+printed = "pul-ʁɑ"
+back = "B ."
+open = ". A"
+dorsal = ". ."
+raised = ". ."
+out = "B B"
+kind = "applies"
+
+[[form]]
+id = "2b"
+page = 4
+gloss = "ball-DAT"
+printed = "top-qɑ"
+back = "B ."
+open = ". A"
+dorsal = ". ."
+raised = ". ."
+out = "B B"
+kind = "applies"
+
+[[form]]
+id = "2c"
+page = 4
+gloss = "surroundings-LOC"
+printed = "ætrɑp-tɑ"
+back = "F B ."
+open = ". . A"
+dorsal = ". . ."
+raised = ". . ."
+out = "F B B"
+kind = "applies"
+
+[[form]]
+id = "3a"
+page = 4
+gloss = "mosque-LOC"
+printed = "mæstʃit-tæ"
+back = "F . ."
+open = ". . A"
+dorsal = ". . ."
+raised = ". . ."
+out = "F . F"
+kind = "applies"
+
+[[form]]
+id = "3b"
+page = 4
+gloss = "hope-PL"
+printed = "ymid-lær"
+back = "F . ."
+open = ". . A"
+dorsal = ". . ."
+raised = ". . ."
+out = "F . F"
+kind = "applies"
+
+[[form]]
+id = "3c"
+page = 4
+gloss = "believer-DAT"
+printed = "mømin-gæ"
+back = "F . ."
+open = ". . A"
+dorsal = ". . ."
+raised = ". . ."
+out = "F . F"
+kind = "applies"
+
+[[form]]
+id = "4a"
+page = 4
+gloss = "student-PL"
+printed = "student-lɑr"
+back = "B . ."
+open = ". . A"
+dorsal = ". . ."
+raised = ". . ."
+out = "B . B"
+kind = "applies"
+
+[[form]]
+id = "4b"
+page = 4
+gloss = "university-LOC"
+printed = "uniwersitet-tɑ"
+back = "B . . . . ."
+open = ". . . . . A"
+dorsal = ". . . . . ."
+raised = ". . . . . ."
+out = "B . . . . B"
+kind = "applies"
+
+[[form]]
+id = "4c"
+page = 4
+gloss = "element-DAT"
+printed = "ɑmil-ʁɑ"
+back = "B . ."
+open = ". . A"
+dorsal = ". . ."
+raised = ". . ."
+out = "B . B"
+kind = "applies"
+
+[[form]]
+id = "fn3a"
+page = 4
+gloss = "people-DAT"
+printed = "χælq-qæ"
+back = "F ."
+open = ". A"
+dorsal = "Q ."
+raised = ". ."
+out = "F F"
+kind = "applies"
+
+[[form]]
+id = "fn3b"
+page = 4
+gloss = "people-3.POS-DAT"
+printed = "χælq-i-gæ"
+back = "F . ."
+open = ". . A"
+dorsal = "Q . ."
+raised = ". . ."
+out = "F . F"
+kind = "applies"
+
+[[form]]
+id = "5a"
+page = 5
+gloss = "secret-PL"
+printed = "sir-lɑr"
+back = ". ."
+open = ". A"
+dorsal = ". ."
+raised = ". ."
+out = ". B"
+kind = "applies"
+
+[[form]]
+id = "5b"
+page = 5
+gloss = "religion-DAT"
+printed = "din-ʁɑ"
+back = ". ."
+open = ". A"
+dorsal = ". ."
+raised = ". ."
+out = ". B"
+kind = "applies"
+
+[[form]]
+id = "5c"
+page = 5
+gloss = "festival-LOC"
+printed = "hejt-tɑ"
+back = ". ."
+open = ". A"
+dorsal = ". ."
+raised = ". ."
+out = ". B"
+kind = "applies"
+
+[[form]]
+id = "5d"
+page = 5
+gloss = "verb-PL"
+printed = "peʔil-lɑr"
+back = ". . ."
+open = ". . A"
+dorsal = ". . ."
+raised = ". . ."
+out = ". . B"
+kind = "applies"
+
+[[form]]
+id = "5e"
+page = 5
+gloss = "type-DAT"
+printed = "tip-qɑ"
+back = ". ."
+open = ". A"
+dorsal = ". ."
+raised = ". ."
+out = ". B"
+kind = "applies"
+
+[[form]]
+id = "6a"
+page = 5
+gloss = "us-DAT"
+printed = "biz-gæ"
+back = ". ."
+open = ". A"
+dorsal = ". ."
+raised = ". ."
+out = ". F"
+kind = "applies"
+
+[[form]]
+id = "6b"
+page = 5
+gloss = "knowledge-DAT"
+printed = "bilim-gæ"
+back = ". . ."
+open = ". . A"
+dorsal = ". . ."
+raised = ". . ."
+out = ". . F"
+kind = "applies"
+
+[[form]]
+id = "6c"
+page = 5
+gloss = "bicycle-PL"
+printed = "welsipit-lær"
+back = ". . . ."
+open = ". . . A"
+dorsal = ". . . ."
+raised = ". . . ."
+out = ". . . F"
+kind = "applies"
+
+[[form]]
+id = "7a"
+page = 5
+gloss = "girl-PL"
+printed = "qiz-lɑr"
+back = ". ."
+open = ". A"
+dorsal = "Q ."
+raised = ". ."
+out = ". B"
+kind = "applies"
+
+[[form]]
+id = "7b"
+page = 5
+gloss = "meeting-LOC"
+printed = "jiʁin-dɑ"
+back = ". . ."
+open = ". . A"
+dorsal = ". Q ."
+raised = ". . ."
+out = ". . B"
+kind = "applies"
+
+[[form]]
+id = "8a"
+page = 5
+gloss = "person-PL"
+printed = "kishi-lær"
+back = ". . ."
+open = ". . A"
+dorsal = "K . ."
+raised = ". . ."
+out = ". . F"
+kind = "applies"
+
+[[form]]
+id = "8b"
+page = 5
+gloss = "basis-DAT"
+printed = "negiz-gæ"
+back = ". . ."
+open = ". . A"
+dorsal = ". K ."
+raised = ". . ."
+out = ". . F"
+kind = "applies"
+
+[[form]]
+id = "10a"
+page = 5
+gloss = "logic-DAT"
+printed = "mæntiq-qæ"
+back = "F . ."
+open = ". . A"
+dorsal = ". Q ."
+raised = ". . ."
+out = "F . F"
+kind = "applies"
+
+[[form]]
+id = "10b"
+page = 5
+gloss = "intelligence-DAT"
+printed = "æqil-gæ"
+back = "F . ."
+open = ". . A"
+dorsal = ". Q ."
+raised = ". . ."
+out = "F . F"
+kind = "applies"
+
+[[form]]
+id = "10c"
+page = 5
+gloss = "cancer-PL"
+printed = "rɑk-lɑr"
+back = "B ."
+open = ". A"
+dorsal = "K ."
+raised = ". ."
+out = "B B"
+kind = "applies"
+
+[[form]]
+id = "10d"
+page = 5
+gloss = "fact-PL"
+printed = "pɑkit-lɑr"
+back = "B . ."
+open = ". . A"
+dorsal = ". K ."
+raised = ". . ."
+out = "B . B"
+kind = "applies"
+
+[[form]]
+id = "11a"
+page = 6
+gloss = "approval-DAT"
+printed = "tæstiq-qɑ"
+back = "F . ."
+open = ". . A"
+dorsal = ". Q ."
+raised = ". . ."
+out = "F . B"
+kind = "applies"
+
+[[form]]
+id = "11b"
+page = 6
+gloss = "publicity-PL"
+printed = "tæʃwiq-lɑr"
+back = "F . ."
+open = ". . A"
+dorsal = ". Q ."
+raised = ". . ."
+out = "F . B"
+kind = "applies"
+
+[[form]]
+id = "11c"
+page = 6
+gloss = "research-PL"
+printed = "tætqiq-lɑr"
+back = "F . ."
+open = ". . A"
+dorsal = ". Q ."
+raised = ". . ."
+out = "F . B"
+kind = "applies"
+
+[[form]]
+id = "12c"
+page = 6
+gloss = "shore-DAT"
+printed = "sɑhil-ʁɑ"
+back = "B . ."
+open = ". . A"
+dorsal = ". . ."
+raised = ". . ."
+out = "B . B"
+kind = "applies"
+
+[[form]]
+id = "13a"
+page = 6
+gloss = "dirt-DAT"
+printed = "kir-gæ"
+back = ". ."
+open = ". A"
+dorsal = "K ."
+raised = ". ."
+out = ". F"
+kind = "applies"
+
+[[form]]
+id = "13b"
+page = 6
+gloss = "girl-DAT"
+printed = "qiz-ʁɑ"
+back = ". ."
+open = ". A"
+dorsal = "Q ."
+raised = ". ."
+out = ". B"
+kind = "applies"
+
+[[form]]
+id = "p7a"
+page = 7
+gloss = "trace-PL"
+printed = "iz-lɑr"
+back = ". ."
+open = ". A"
+dorsal = ". ."
+raised = ". ."
+out = ". B"
+kind = "applies"
+
+[[form]]
+id = "p7b"
+page = 7
+gloss = "search-INF"
+printed = "izli-mæk"
+back = ". . ."
+open = ". A A"
+dorsal = ". . ."
+raised = ". r ."
+out = ". . F"
+kind = "applies"
+note = "The verb of iz 'trace', with the suffix /-lA/. The low vowel of that suffix is raised"
+
+[[form]]
+id = "14c"
+page = 8
+gloss = "wage-DAT"
+printed = "hæq-qæ"
+back = "F ."
+open = ". A"
+dorsal = "Q ."
+raised = ". ."
+out = "F F"
+kind = "applies"
+
+[[form]]
+id = "p8a"
+page = 8
+gloss = "difference-LIQ-PL"
+printed = "pærq-liq-lær"
+back = "F . ."
+open = ". . A"
+dorsal = "Q . ."
+raised = ". . ."
+out = "F . F"
+kind = "applies"
+
+[[form]]
+id = "15a"
+page = 9
+gloss = "laugh-PROG-PERF"
+printed = "kyl-iwɑt-qɑn"
+back = "F . B ."
+open = ". . . A"
+dorsal = "K . . ."
+raised = ". . . ."
+out = "F . B B"
+kind = "applies"
+
+[[form]]
+id = "15b"
+page = 9
+gloss = "laugh-PERF"
+printed = "kyl-gæn"
+back = "F ."
+open = ". A"
+dorsal = "K ."
+raised = ". ."
+out = "F F"
+kind = "applies"
+
+[[form]]
+id = "15c"
+page = 9
+gloss = "region-PL-LOC.REL-DAT"
+printed = "rɑjon-lɑr-diki-gæ"
+back = "B B . . . ."
+open = ". . A . . A"
+dorsal = ". . . . K ."
+raised = ". . . . . ."
+out = "B B B . . F"
+kind = "applies"
+
+[[form]]
+id = "15d"
+page = 9
+gloss = "region-PL-DAT"
+printed = "rɑjon-lɑr-ʁɑ"
+back = "B B . ."
+open = ". . A A"
+dorsal = ". . . ."
+raised = ". . . ."
+out = "B B B B"
+kind = "applies"
+
+[[form]]
+id = "15e"
+page = 9
+gloss = "Uyghur-PL-GEN.REL-DAT"
+printed = "ujʁur-lɑr-niŋki-gæ"
+back = "B B . . . ."
+open = ". . A . . A"
+dorsal = ". Q . . K ."
+raised = ". . . . . ."
+out = "B B B . . F"
+kind = "applies"
+
+[[form]]
+id = "15f"
+page = 9
+gloss = "Uyghur-PL-DAT"
+printed = "ujʁur-lɑr-ʁɑ"
+back = "B B . ."
+open = ". . A A"
+dorsal = ". Q . ."
+raised = ". . . ."
+out = "B B B B"
+kind = "applies"
+
+[[form]]
+id = "15g"
+page = 9
+gloss = "stone-SIMIL"
+printed = "tɑʃ-tæk"
+back = "B F"
+open = ". ."
+dorsal = ". K"
+raised = ". ."
+out = "B F"
+kind = "blocked"
+
+[[form]]
+id = "15h"
+page = 9
+gloss = "accept-NONPAST-3"
+printed = "køn-i-du"
+back = "F . B"
+open = ". . ."
+dorsal = "K . ."
+raised = ". . ."
+out = "F . B"
+kind = "blocked"
+
+[[form]]
+id = "15i"
+page = 9
+gloss = "sell-NONPAST-1.SG"
+printed = "sɑt-i-mæn"
+back = "B . F"
+open = ". . ."
+dorsal = ". . ."
+raised = ". . ."
+out = "B . F"
+kind = "blocked"
+
+[[form]]
+id = "p18a"
+page = 18
+gloss = "disaster-PL"
+printed = "ɑpæt-lær"
+back = "B F ."
+open = ". . A"
+dorsal = ". . ."
+raised = ". . ."
+out = "B F F"
+kind = "applies"
+
+[[form]]
+id = "p18b"
+page = 18
+gloss = "disaster-3.POS-DAT"
+printed = "ɑpit-i-gæ"
+back = "B F . ."
+open = ". . . A"
+dorsal = ". . . ."
+raised = ". r . ."
+out = "B . . F"
+kind = "applies"
+
+[[form]]
+id = "p18c"
+page = 18
+gloss = "fact-DAT"
+printed = "pɑkit-qɑ"
+back = "B . ."
+open = ". . A"
+dorsal = ". K ."
+raised = ". . ."
+out = "B . B"
+kind = "applies"
+
+[[form]]
+id = "p19a"
+page = 19
+gloss = "devil-3.POS-DAT"
+printed = "ʃæjtin-i-ʁɑ"
+back = "F B . ."
+open = ". . . A"
+dorsal = ". . . ."
+raised = ". r . ."
+out = "F . . B"
+kind = "applies"
+
+[[form]]
+id = "37a"
+page = 19
+gloss = "side-DAT"
+printed = "jɑn-ʁɑ"
+back = "B ."
+open = ". A"
+dorsal = ". ."
+raised = ". ."
+out = "B B"
+kind = "applies"
+
+[[form]]
+id = "37b"
+page = 19
+gloss = "side-3.POS-DAT"
+printed = "jen-i-ʁɑ"
+back = "B . ."
+open = ". . A"
+dorsal = ". . ."
+raised = "r . ."
+out = ". . B"
+kind = "applies"
+
+[[form]]
+id = "37c"
+page = 19
+gloss = "go-PERF"
+printed = "bɑr-ʁɑn"
+back = "B ."
+open = ". A"
+dorsal = ". ."
+raised = ". ."
+out = "B B"
+kind = "applies"
+
+[[form]]
+id = "37d"
+page = 19
+gloss = "go-GER-DAT"
+printed = "ber-iʃ-qɑn"
+back = "B . ."
+open = ". . A"
+dorsal = ". . ."
+raised = "r . ."
+out = ". . B"
+kind = "applies"
+note = "Glossed as a dative but printed with a final n. Only the vowel is used"
+
+[[form]]
+id = "37e"
+page = 19
+gloss = "body-DAT"
+printed = "tæn-gæ"
+back = "F ."
+open = ". A"
+dorsal = ". ."
+raised = ". ."
+out = "F F"
+kind = "applies"
+
+[[form]]
+id = "37f"
+page = 19
+gloss = "body-3.POS-DAT"
+printed = "ten-i-gæ"
+back = "F . ."
+open = ". . A"
+dorsal = ". . ."
+raised = "r . ."
+out = ". . F"
+kind = "applies"
+
+[[form]]
+id = "37g"
+page = 19
+gloss = "give-PERF"
+printed = "bær-gæn"
+back = "F ."
+open = ". A"
+dorsal = ". ."
+raised = ". ."
+out = "F F"
+kind = "applies"
+
+[[form]]
+id = "37h"
+page = 19
+gloss = "give-GER-DAT"
+printed = "ber-iʃ-kæ"
+back = "F . ."
+open = ". . A"
+dorsal = ". . ."
+raised = "r . ."
+out = ". . F"
+kind = "applies"
+
+[[form]]
+id = "38a"
+page = 19
+gloss = "fish-LOC"
+printed = "beliq-tɑ"
+back = ". . ."
+open = ". . A"
+dorsal = ". Q ."
+raised = ". . ."
+out = ". . B"
+kind = "applies"
+note = "Once bɑliq"
+
+[[form]]
+id = "38b"
+page = 19
+gloss = "field-LOC"
+printed = "etiz-dɑ"
+back = ". . ."
+open = ". . A"
+dorsal = ". . ."
+raised = ". . ."
+out = ". . B"
+kind = "applies"
+note = "Once ɑtiz"
+
+[[form]]
+id = "38c"
+page = 19
+gloss = "governor-LOC"
+printed = "hekim-dæ"
+back = ". . ."
+open = ". . A"
+dorsal = ". K ."
+raised = ". . ."
+out = ". . F"
+kind = "applies"
+note = "Once hækim"
+
+[[form]]
+id = "38d"
+page = 19
+gloss = "martyr-LOC"
+printed = "ʃehit-tæ"
+back = ". . ."
+open = ". . A"
+dorsal = ". . ."
+raised = ". . ."
+out = ". . F"
+kind = "applies"
+note = "Once ʃæhit"
+
+[[form]]
+id = "39a"
+page = 20
+gloss = "I (humble)-LOC"
+printed = "peqir-dɑ"
+back = ". . ."
+open = ". . A"
+dorsal = ". Q ."
+raised = ". . ."
+out = ". . B"
+kind = "applies"
+note = "Once pæqir"
+
+[[form]]
+id = "39b"
+page = 20
+gloss = "ocean-LOC"
+printed = "deŋiz-dɑ"
+back = ". . ."
+open = ". . A"
+dorsal = ". . ."
+raised = ". . ."
+out = ". . B"
+kind = "applies"
+note = "Once dæŋiz"
+
+[[form]]
+id = "39c"
+page = 20
+gloss = "land-PL"
+printed = "zemin-lɑr"
+back = ". . ."
+open = ". . A"
+dorsal = ". . ."
+raised = ". . ."
+out = ". . B"
+kind = "applies"
+note = "Once zæmin"
+
+[[form]]
+id = "39d"
+page = 20
+gloss = "fat-PL"
+printed = "semiz-lɑr"
+back = ". . ."
+open = ". . A"
+dorsal = ". . ."
+raised = ". . ."
+out = ". . B"
+kind = "applies"
+note = "Once sæmiz"
+
+[[form]]
+id = "9a"
+page = 5
+gloss = "x.ray-DAT"
+printed = "rentigen-ʁɑ / -gæ"
+kind = "applies"
+needs = ["two attested outputs"]
+
+[[form]]
+id = "9b"
+page = 5
+gloss = "plaster-DAT"
+printed = "gips-qɑ / -kæ"
+kind = "applies"
+needs = ["two attested outputs"]
+
+[[form]]
+id = "12a"
+page = 6
+gloss = "soviet-PL"
+printed = "sowet-lær / -lɑr"
+kind = "applies"
+needs = ["two attested outputs"]
+
+[[form]]
+id = "12b"
+page = 6
+gloss = "ocean shore-3.POS-DAT"
+printed = "deŋiz sɑhil-i-gæ / -ʁɑ"
+kind = "applies"
+needs = ["two attested outputs"]
+
+[[form]]
+id = "14a"
+page = 8
+gloss = "logical"
+printed = "mæntiq-liq"
+kind = "applies"
+needs = ["a second surface tier"]
+
+[[form]]
+id = "14b"
+page = 8
+gloss = "intelligent"
+printed = "æqil-liq"
+kind = "applies"
+needs = ["a second surface tier"]
+
+[[form]]
+id = "14d"
+page = 8
+gloss = "paid (adj.)"
+printed = "hæq-liq"
+kind = "applies"
+needs = ["a second surface tier"]
+
+[[form]]
+id = "15j"
+page = 9
+gloss = "Ghulja-DELIM"
+printed = "/ʁuldʒɑ-Gitʃæ/ -> ʁuldʒɑ-ʁitʃæ"
+kind = "applies"
+needs = ["a second surface tier"]
+
+[[form]]
+id = "15k"
+page = 9
+gloss = "Ürümchi-DELIM"
+printed = "/yrymtʃi-Gitʃæ/ -> yrymtʃi-gitʃæ"
+kind = "applies"
+needs = ["a second surface tier"]
+
+[[form]]
+id = "36a"
+page = 19
+gloss = "cheap (one)-3.POS-DAT"
+printed = "/ærzɑn-i-GA/ -> ærzin-i-gæ / ærzin-i-ʁɑ"
+kind = "applies"
+needs = ["two attested outputs"]
+
+[[form]]
+id = "36b"
+page = 19
+gloss = "call to prayer-3.POS-DAT"
+printed = "/æzɑn-i-GA/ -> æzin-i-ʁɑ / æzin-i-gæ"
+kind = "applies"
+needs = ["two attested outputs"]
