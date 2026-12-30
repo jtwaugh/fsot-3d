@@ -50,7 +50,7 @@ We test how much shorter a Finnish dictionary becomes (measured in **bits**, yes
 
 There is a catch. A flat machine with no separate layer that simply remembers the most recent vowel in its memory states (situations it can tell apart) makes the same predictions and costs only 101 bits more to write down. So this test proves that vowel harmony pays for itself overwhelmingly; it does not prove that a separate layer beats memory states.
 
-This is a weighted probability model over a Finnish dictionary, not one of the prioritized (strictly ranked) multi-layer grammars in our 11-language database, and Finnish is not one of those 11 languages.
+This is a weighted probability model over a Finnish dictionary, not one of the prioritized (strictly ranked) multi-layer grammars in our multi-language database, and Finnish is not one of the languages in that database.
 """
 source = "lit/finnish.md"
 words = []
@@ -85,11 +85,11 @@ title = "Which layers can each language do without?"
 question = "Each word in our database is split into parallel sound layers (tiers), such as pitch (tone), consonant voicing (whether a consonant buzzes), stress, and word-piece boundaries. If every extra layer is deleted, do two words with different spoken outputs collapse into the same stored starting form (input)? Any single-output grammar must then get at least one of them wrong."
 status = "measurement"
 unit = "words that must be missed"
-verdict = "Seven of the twelve word lists need at least one extra layer."
+verdict = "Eight of the fourteen word lists need at least one extra layer."
 body = """
-Our database covers 11 languages in 12 word lists (Tlingit, an Indigenous language of Alaska and northwestern Canada, has two disagreeing published sources). Each bar counts the minimum number of words any single-output grammar must get wrong if it can see only the target layer being changed (for example, pitch alone). The “With every layer” column shows the unavoidable misses that still remain even when every recorded layer is visible.
+Our database covers 13 languages in 14 word lists (Tlingit, an Indigenous language of Alaska and northwestern Canada, has two disagreeing published sources). Each bar counts the minimum number of words any single-output grammar must get wrong if it can see only the target layer being changed (for example, pitch alone). The “With every layer” column shows the unavoidable misses that still remain even when every recorded layer is visible.
 
-This was checked exhaustively over every entered word, as we coded it. It is a lower bound: a language with zero forced misses may simply have too few comparable words (words sharing the exact same stored starting form on the target layer). In the last five lists, only 6 of 59 words could be compared at all.
+This was checked exhaustively over every entered word, as we coded it. It is a lower bound: a language with zero forced misses may simply have too few comparable words (words sharing the exact same stored starting form on the target layer). In the five zero-miss lists, only 6 of 59 words could be compared at all. Tsua is the opposite case: all 15 clashes remain even with every present-day layer visible, because the consonant contrast that originally separated them has already vanished in modern Tsua.
 
 Two cautions. First, our Paraguayan Guarani nasal layer records only nasal vowels and leaves out nasal consonants, so the layer recording the consonant that starts each syllable supplies part of the nasality signal. Second, the Tlingit stem labels (marking whether a word stem gives up its high tone to a suffix or keeps it) were added after reading the forms, and one stem was relabelled later, so they had a chance to fit the data.
 """
@@ -107,7 +107,7 @@ verdict = "No. We believed this, tested it, and dropped it."
 body = """
 Given a fixed set of rules, picking one fitting ordering—or one fitting set of weights—out of all possibilities costs `−log₂(p)` bits (yes-or-no answers), where `p` is the share of rankings or weightings that get the words right (for example, 1 in 4 costs 2 bits, and 1 in 8 costs 3 bits). The smaller that share, the more bits you pay.
 
-Our database holds 14 hand-written language grammars across 8 languages, including 2 deliberately weaker test variants that fail to fit (for Western Bade and Guarani) and 3 rival repairs of the Kinyarwanda grammar, added later. Of the remaining 9 main grammars (leaving aside the few known out-of-scope misses in Kinyarwanda and Tlingit), we tested 7 and left out the two largest (Copperbelt Bemba and Kinyarwanda). Strict rankings took fewer bits in four grammars, numerical weights took fewer in two, and one was a tie. The smallest counterexample has just three rules: 0.58 bits for the ranking against 0.42 bits for the weights, because two weaker rules can team up under weighting.
+When we ran this test on our earlier 8-language set (before Uyghur was added), it held 14 hand-written language grammars, including 2 deliberately weaker test variants that fail to fit (for Western Bade and Guarani) and 3 rival repairs of the Kinyarwanda grammar, added later. Of the remaining 9 main grammars (leaving aside the few known out-of-scope misses in Kinyarwanda and Tlingit), we tested 7 and left out the two largest (Copperbelt Bemba and Kinyarwanda). Strict rankings took fewer bits in four grammars, numerical weights took fewer in two, and one was a tie. The smallest counterexample has just three rules: 0.58 bits for the ranking against 0.42 bits for the weights, because two weaker rules can team up under weighting.
 
 So economy (description length) does not explain strict ranking on its own. Weight shares were estimated from 300,000 random draws per grammar.
 """
