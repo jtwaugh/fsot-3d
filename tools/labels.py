@@ -29,7 +29,8 @@ GIVEN = {
     "fuzhou-min": {"tone": "printed", "vowel": "printed", "word": "printed"},
     "copperbelt-bemba": {
         "tone": "printed", "syllable": "printed", "word": "printed", "phrase": "phrasing the source describes",
-        "vowel": "the word is printed with a vowel first", "last": "the last word of the utterance"},
+        "iphrase": "phrasing the source describes", "vowel": "the word is printed with a vowel first",
+        "last": "the last word of the utterance"},
     "paraguayan-guarani": {
         "nasal": "printed", "onset": "class of the printed onset", "stress": "roots and suffixes the source stresses",
         "domain": "words and suffixes the source divides"},

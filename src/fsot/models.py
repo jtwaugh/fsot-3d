@@ -168,7 +168,8 @@ _FUZHOU = ("series", "one_step", "no_glottal_inside", "tight_inside", "ident")
 
 def _bemba(without=(), full=False):
     """Slots are moras. Hs spread rightward only, and "." is toneless.
-    full: add the vowel, last and noun tiers and the five constraints that need them or were found with them.
+    full: add the iphrase, vowel, last and noun tiers and the seven constraints that need them or were found with
+    them, and stop cross_word at the edge of an intonational phrase.
     Without them this is the grammar of C-007."""
 
     def begins(x, tier):
@@ -244,9 +245,24 @@ def _bemba(without=(), full=False):
         own = o["noun"] is not None and (was_H or (state[0] and not begins(o, "noun")))
         return (own, toned(o) and not was_H), 0
 
+    def one_mora(one, was_H, o):
+        """one: the slot before is the first mora of an H. It is charged unless this slot continues that H."""
+        return toned(o) and begins(o, "tone"), int(one and not (toned(o) and not begins(o, "tone")))
+
     tiers = {"tone": [None, "H"], "syllable": ["s"], "word": ["w"], "phrase": ["p"]}
     if full:
         constraints |= {
+            # H on the last mora of a word goes on to the next word of the same intonational phrase (KB15's 46).
+            "cross_word": banned_fragments(
+                *(Fragment.parse({"tone": f"{a} .", "word": f"{w} w", "iphrase": f"{p} -"})
+                  for a in ("H", "-H") for w in ("w", "-w") for p in ("i", "-i"))
+            ),
+            # No H that covers both sides of an intonational phrase edge (KB15's CRISP EDGE-H,I).
+            "crisp_edge": banned_fragments(
+                *(Fragment.parse({"tone": f"{a} -", "iphrase": f"{p} i"}) for a in ("H", "-H") for p in ("i", "-i"))
+            ),
+            # No H on one mora only (KB15's *MONOMORAIC HTS).
+            "one_mora": correspondence(False, one_mora, toned, int),
             # No H on the first mora of a word after an input-toneless mora, unless that mora continues an H.
             "quiet_start": correspondence(False, quiet_start, toned),
             # No H that starts on an input-toneless mora right before an input H.
@@ -259,15 +275,15 @@ def _bemba(without=(), full=False):
             "initial_vowel": per_slot(lambda i, o: int(bool(o["vowel"]) and not o["last"] and toned(o))),
         }
         constraints = {n: constraints[n] for n in _BEMBA_FULL}
-        tiers |= {"vowel": [None, "v"], "last": [None, "l"], "noun": [None, "n"]}
+        tiers = tiers | {"iphrase": ["i"], "vowel": [None, "v"], "last": [None, "l"], "noun": [None, "n"]}
     constraints = {n: c for n, c in constraints.items() if n not in without}
     return FragmentGrammar(tiers, {"tone": [None, "H"]}, constraints)
 
 
 _BEMBA = ("keep", "bounded", "cross_word", "double", "ocp", "nonfinal", "spread")
 _BEMBA_FULL = (
-    "bounded", "cross_word", "second_half", "noun_end", "double", "quiet_start", "late_start", "initial_vowel", "keep",
-    "ocp", "nonfinal", "spread",
+    "bounded", "cross_word", "crisp_edge", "second_half", "noun_end", "double", "quiet_start", "late_start",
+    "initial_vowel", "keep", "one_mora", "ocp", "nonfinal", "spread",
 )  # fmt: skip
 
 
@@ -568,10 +584,12 @@ def models():
                 "H spreads as far right as it can. Unless it is the last H of a word that ends its phrase, "
                 "it stops at the first mora of the syllable after the next mora. An initial vowel loses its H to "
                 "that spread unless its word is the last. Built here from Bickmore and Kula's rules, not a "
-                "published ranking. noun_end is tentative: it was made to fit three nouns that hold back at the "
-                "end of an utterance",
+                "published ranking, with three of Kula and Bickmore's (2015) constraints. noun_end is tentative: it "
+                "was made to fit three nouns that hold back at the end of an utterance, and the next noun entered, "
+                "in KB15-26a, does not. No ranking of these constraints gives BK13-9",
                 _bemba(full=True),
                 _BEMBA_FULL,
+                frozenset({"BK13-9", "KB15-26a"}),
             )
         },
         "paraguayan-guarani": lambda: {

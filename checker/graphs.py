@@ -186,20 +186,22 @@ def bemba(tone, syllable, word, phrase, out):
     )
 
 
-def bemba_full(tone, syllable, word, phrase, vowel, last, noun, out):
-    """Violations: bounded, cross_word, second_half, noun_end, double, quiet_start, late_start, initial_vowel, keep, ocp,
-    nonfinal, spread."""
-    keep, bounded, cross_word, double, *rest = bemba(tone, syllable, word, phrase, out)
+def bemba_full(tone, syllable, word, phrase, iphrase, vowel, last, noun, out):
+    """Violations: bounded, cross_word, crisp_edge, second_half, noun_end, double, quiet_start, late_start,
+    initial_vowel, keep, one_mora, ocp, nonfinal, spread."""
+    keep, bounded, _, double, *rest = bemba(tone, syllable, word, phrase, out)
     was, now, vowels, final = ({k for _, a, b in g for k in range(a, b + 1)} for g in (tone, out, vowel, last))
     begins = {a for _, a, _ in out}
     # Moras that an H reaches from the left.
     reached = {k for _, a, b in out for k in range(a + 1, b + 1)}
     inside = {k for _, a, b in syllable for k in range(a + 1, b + 1)}
     end = word[-1][2]
+    seams = {a for _, a, _ in iphrase}
     ends_in_noun = any(b == end and was & set(range(a, b + 1)) for _, a, b in noun)
     return (
         bounded,
-        cross_word,
+        sum(a - 1 in now and a not in now and a not in seams for _, a, _ in word),
+        len(seams & reached),
         sum(k in now - was and k + 1 in was for k in inside),
         int(ends_in_noun and end in now - was),
         double,
@@ -207,6 +209,7 @@ def bemba_full(tone, syllable, word, phrase, vowel, last, noun, out):
         len({k + 1 for k in begins - was} & was),
         len((now & vowels) - final),
         keep,
+        sum(a == b for _, a, b in out),
         *rest,
     )
 
@@ -362,7 +365,7 @@ def bemba_table(form, most=None):
     violations. A form with a vowel row is scored by bemba_full, any other by bemba."""
     count, tiers = bemba, ["tone", "syllable", "word", "phrase"]
     if "vowel" in form:
-        count, tiers = bemba_full, tiers + ["vowel", "last", "noun"]
+        count, tiers = bemba_full, tiers + ["iphrase", "vowel", "last", "noun"]
     tone, *rest = (read(form[t]) for t in tiers)
     n = len(form["tone"].split())
     graphs = tier_graphs(n, "H", empty=True) if most is None else bemba_near(tone, n, most)

@@ -6,6 +6,8 @@ A whole language here has 10 to 93 different forms, which cost 17 to 664 bits to
 
 ## Conclusions
 
+**Dated note, 2026-12-29.** The Bemba figures here are for 96 forms and twelve constraints. Eleven forms and two constraints were added later that day, and `cross_word` changed. The figures have not been rerun.
+
 1. **Bemba, Kinyarwanda, Fuzhou and Guarani save about 3 to 5 bits a form more than on shuffled outputs.** Triqui, Bade and Tsonga save 1 to 3. The two Tlingit grammars save no more than chance.
 2. **Kinyarwanda: any of the three rules is shorter than leaving four exceptions,** by 12 to 24 bits. The suffix-length rule comes out shortest, by 8 and 12 bits, only because the other two need a label we made up.
 3. **Guarani leans to unstressed-target and Bade to any-link,** by 4 and 9 bits. Neither is safe. Guarani flips if constraints cost 1.21 times as much, and Bade if they cost 0.42 times as much.

@@ -102,6 +102,8 @@ Kinyarwanda is the outlier: 9 of its 13 constraints have no window, against 2 of
 | `to_om` all-or-none | 75 | 15 |
 | Both all-or-none | 73 | 17 |
 
+**Later, 2026-12-29:** a different local constraint does replace `reach_radical` with no form lost: *an object-marker mora must carry the radical's H*. `to_om` still resists. See `ot-audit.md`, batch 3.
+
 McCarthy's claim is that categorical constraints are enough. This tests one replacement for each constraint, not all of them, so it does not refute him. It does say where to look: `to_om` carries most of the load, and `8s-1` shows why. Its suffixal H is kept off the only object marker, so it lands on the very next mora. An all-or-none constraint is already violated there and cannot say "the nearest one left".
 
 ### The two candidates for the four missing forms

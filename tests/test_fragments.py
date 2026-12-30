@@ -470,10 +470,10 @@ class Fuzhou(unittest.TestCase):
 
 
 class Bemba(unittest.TestCase):
-    TIERS = ("tone", "syllable", "word", "phrase", "vowel", "last", "noun")
+    TIERS = ("tone", "syllable", "word", "phrase", "iphrase", "vowel", "last", "noun")
     FULL = 8  # longest form for which compare lists every output graph
     WHOLE = 12  # the same for the listed ranking, which needs no contenders
-    LOST = 2  # most keep violations of a winner that is longer than that
+    LOST, MOST_LOST = 2, 4  # keep violations to allow at first, and at most, for one that is longer than that
 
     def setUp(self):
         _, forms = evidence.load(BEMBA)
@@ -502,10 +502,11 @@ class Bemba(unittest.TestCase):
         for _ in range(60):
             rows = {t: [] for t in self.TIERS}
             for k in range(rng.randint(1, 7)):
-                phrase = k == 0 or rng.random() < 0.15
+                iphrase = k == 0 or rng.random() < 0.1
+                phrase = iphrase or rng.random() < 0.15
                 word = phrase or rng.random() < 0.25
                 syllable = word or rng.random() < 0.7
-                for tier, starts in (("phrase", phrase), ("word", word), ("syllable", syllable)):
+                for tier, starts in (("iphrase", iphrase), ("phrase", phrase), ("word", word), ("syllable", syllable)):
                     rows[tier].append(tier[0] if starts else "-")
                 held = k and rows["tone"][-1] != "."
                 rows["tone"].append(rng.choice([".", ".", "H"] + ["-"] * bool(held)))
@@ -531,10 +532,13 @@ class Bemba(unittest.TestCase):
         right = set()
         for f in self.forms:
             long = len(f["tone"].split()) > self.WHOLE
-            table = graphs.bemba_table(f, most=self.LOST if long else None)
-            if long:  # Nothing above keep is violated, so an output with more keep violations cannot win.
-                keep = self.analysis.ranking.index("keep")
-                self.assertFalse(any(min(table)[:keep]))
+            most, keep = self.LOST if long else None, self.analysis.ranking.index("keep")
+            table = graphs.bemba_table(f, most=most)
+            # Once nothing above keep is violated, an output with more keep violations cannot win.
+            while long and any(min(table)[:keep]):
+                most += 1
+                self.assertLessEqual(most, self.MOST_LOST, f["id"])
+                table = graphs.bemba_table(f, most=most)
             if table[min(table)] == {tuple(f["out"].split())}:
                 right.add(f["id"])
         self.assertEqual({f["id"] for f in self.forms} - right, self.analysis.misses)
@@ -548,6 +552,32 @@ class Bemba(unittest.TestCase):
         self.assertTrue(fits(self.analysis.grammar))
         for name in self.analysis.ranking:
             self.assertFalse(fits(_bemba(without=(name,), full=True)), name)
+
+    def test_no_ranking_gives_the_misses(self):
+        """By the checker's counts. Leaving out outputs with many keep violations cannot make a ranking fail."""
+        def losers(i):
+            f = next(f for f in self.forms if f["id"] == i)
+            want = tuple(f["out"].split())
+            for most in range(self.MOST_LOST + 1):
+                table = graphs.bemba_table(f, most=most)
+                if mine := [p for p, outs in table.items() if want in outs]:
+                    return [[b - a for a, b in zip(mine[0], p)] for p in table if p != mine[0]]
+
+        def rankable(rows):
+            left = set(range(len(self.analysis.ranking)))
+            while rows:
+                top = {c for c in left if all(r[c] >= 0 for r in rows)}
+                if not top:
+                    return False
+                left -= top
+                rows = [r for r in rows if not any(r[c] > 0 for c in top)]
+            return True
+
+        self.assertFalse(rankable(losers("BK13-9")))
+        thing, doctor, name = map(losers, ("KB15-26a", "KB15-29c", "KB15-26b"))
+        self.assertTrue(rankable(thing))
+        self.assertFalse(rankable(thing + doctor))
+        self.assertFalse(rankable(thing + name))
 
     def test_the_vowel_row_is_needed(self):
         # Without it these two forms have the same rows and different outputs.

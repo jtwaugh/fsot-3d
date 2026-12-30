@@ -88,7 +88,9 @@ STATEMENTS = {
         "ident": [("no", "!vowel=")],
     },
     "copperbelt-bemba": {
-        "cross_word": [("next", "out.tone", "word+ & !out.tone")],
+        "cross_word": [("next", "out.tone", "word+ & !iphrase+ & !out.tone")],
+        "crisp_edge": [("no", "iphrase+ & out.tone-")],
+        "one_mora": [("next", "out.tone+", "!out.tone-"), ("no", "last1 & out.tone+")],
         "second_half": [("next", "out.tone & !in.tone & syllable-", "in.tone")],
         "noun_end": [("run", "every", "in.tone & noun", "noun+ & !in.tone", "last1 & noun- & out.tone & !in.tone")],
         "double": [("next", "in.tone", "!in.tone & !word+ & !out.tone")],

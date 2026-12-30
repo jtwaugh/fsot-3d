@@ -67,6 +67,8 @@ With this and the rule for long vowels, the grammar gets **all 96 forms**, and a
 
 We also don't know *why* these nouns would behave this way.
 
+**Update, 2026-12-29: the rule fails its first new test.** We entered eleven more forms, and two end in a noun not built from a verb. *Búúpè* holds back again (KB15-26b), but that is a word we already had. *Éfíí-ntú* "things" (KB15-26a) spreads its high to the end, and the printed page confirms it. No order of the rules gets it together with "doctor" or with *Búúpè*. We entered it as a miss and did not narrow the label a second time. One difference may matter: the high of "things" is on its prefix, and the highs of the three nouns that hold back are on the stem. That is a guess, made after seeing the answer. The rest of this page describes the 96 forms we had on 2026-12-28.
+
 **What it would take.** Other words with a high tone early in the stem, at the end of an utterance. The accounts disagree about them:
 
 | Account | A new plain noun | A new noun built from a verb | A new adjective |
