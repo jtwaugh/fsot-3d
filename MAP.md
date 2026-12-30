@@ -66,6 +66,7 @@ Must never import from `src/fsot`.
 | `tests/test_native.py` | The Rust port against the Python engine |
 | `tests/test_dashboard.py` | The site's data, and that `site/` is up to date |
 | `tests/test_tiers.py` | `tools/tiers.py` against the raw files |
+| `tests/test_language_log.py` | That every language added by the loop has a finished entry in the log |
 | `tests/test_map.py` | This file |
 
 ## Site
@@ -92,6 +93,7 @@ Must never import from `src/fsot`.
 | `lit/finnish.md` | The principle applied to Finnish harmony |
 | `lit/tsua.md` | The principle applied to Tsua depression |
 | `lit/score.md` | How much each grammar saves over shuffled outputs, and which rival is shorter |
+| `lit/language-log.md` | How each new language was chosen and what came of it, one entry per round of the `next-language` skill |
 | `lit/remaining-20.md` | The last 20 forms missed, explained for a general reader |
 | `lit/leftovers.md` | The forms the listed models get wrong. Its scripts are in `lit/leftovers/` |
 | `lit/cua-prompt.md` | Brief for a new session: Cua. Not run |
