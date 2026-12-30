@@ -117,6 +117,7 @@ What is left is a question: **which data make ranking the cheaper choice?** In t
 Two searches, summaries and snippets only.
 
 - Scoring OT grammars by total description length is **known**: [Rasin & Katzir 2016](https://dspace.mit.edu/handle/1721.1/106917).
+- Phonologically active classes as "historical residues" (**known**, without a bit price): Mielke 2008. Borrowed strata counting only where they do synchronic work in the grammar (**known**, for Japanese, without a bit price): Itô & Mester 1999 (see `architecture.md`).
 - That richer representation buys simpler computation is **known**: discussed in [work on multi-input strict locality](https://lingbuzz.net/lingbuzz/005582/current.pdf). [Burness's thesis](https://ruor.uottawa.ca/bitstreams/3e080c5c-1c98-4d78-8533-0ca91218a1d7/download) warns that unrestricted tiers are too powerful.
 - Not found, but barely searched: pricing strata and states in one currency, and the split between derived and lexical strata. No novelty claim until there is a proper search and a row in `novelty.md`.
 

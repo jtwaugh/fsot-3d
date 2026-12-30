@@ -118,9 +118,9 @@ A grammar may name some tiers as contour tiers. On every other tier nothing chan
 
 ## 7. Evidence
 
-`evidence/<language>/forms.toml` holds published data, never analyses. Models live in `src/fsot/models.py`. `tools/evidence.py` finds every language folder and runs each model for it.
+`evidence/<source>/forms.toml` holds published data, never analyses. The unit is a **source** (not a single idealized "language": where two sources disagree or print different forms, as in Tlingit and Min, each gets its own folder). Models live in `src/fsot/models.py`. `tools/evidence.py` finds every folder and runs each model for it.
 
-**File.** `[language]` gives `name`, `family`, `slot`, `surface` (the tier that is compared), `source`, `read` and `[language.tiers]` (the labels allowed on each tier). Each `[[form]]` has:
+**File.** `[language]` gives `name`, `family`, `slot`, `surface` (the tier that is compared), `source`, `read`, optional `entry_kind` (`model` by default, or `cline` for a diachronic cline entry; see below), and `[language.tiers]` (the labels allowed on each tier). Each `[[form]]` has:
 
 | Field | Meaning |
 |---|---|
@@ -129,6 +129,7 @@ A grammar may name some tiers as contour tiers. On every other tier nothing chan
 | one row per tier | The input fragment, in the notation above |
 | `out` | The attested label of each slot on the surface tier |
 | `linked` | Optional. The surface tier of the output as a graph, in the notation above. Given only where the source prints the association lines. Its labels must equal `out` |
+| `variation` | Optional. Alternate outputs or free variation reported by the source (a list of label strings or a short note). Not used by the single-winner engine, but recorded so attested variation is not dropped |
 | `kind` | `applies` (the surface tier changes), `blocked` (a process could apply and does not) or `control` |
 | `needs` | Anything section 6 cannot represent, such as `["slot loss"]`. The rows are then left out |
 | `note` | Coding choices that the source does not settle |
@@ -149,7 +150,7 @@ A grammar may name some tiers as contour tiers. On every other tier nothing chan
 | 6 | Ngizim (Chadic) | tone, laryngeal, phrase | Close to Bade, but glottalized onsets block lowering too. Tests one changed constraint | Lee 2009, p. 120 n. 12. Read, no forms seen |
 | 7 | Quiaviní Zapotec (Otomanguean, Mexico) | tone, laryngeal | Breathy voice goes with low and falling tone | [Chávez-Peón](https://ailla-legacy.lib.utexas.edu/sites/default/files/documents/Chavez_CILLA_V.pdf). Snippet |
 | 8 | Tlingit (Na-Dene, Alaska and Canada) | tone, morph (class of stem and suffix) | An inflectional suffix takes the tone opposite to the last stem vowel, unless the stem is of a class that lowers instead. A test of tone acting on tone. The second tier holds classes of stem and suffix, not sounds, and which stems lower is a list, so it meets the first requirement below only loosely. `blocked` forms come from the dictionary only | [Crippen 2010 draft](https://tlingitlanguage.com/wp-content/uploads/2015/01/Grammar-of-Tlingit-Language.pdf); [Twitchell 2018 dictionary](https://tlingitlanguage.com/wp-content/uploads/2018/07/dictionary.pdf). Both read in part. **Entered** |
-| 9 | Copperbelt Bemba (Bantu, Zambia) | tone, syllable, word, phrase, vowel (starts the word), last (last word), noun (a noun not built from a verb) | H spreads two or three moras. Syllable, word and phrase edges decide how far, and a following H can stop it. An initial vowel can lose its H when another word follows. No fully unchanged `blocked` form was found, because the first step of spreading almost always applies | [Bickmore & Kula 2013](https://repository.essex.ac.uk/11417/1/3736-7438-1-PB.pdf); [Kula & Bickmore 2015](https://repository.essex.ac.uk/14769/1/Kula___Bickmore_2015_Phonology.pdf), manuscript. Data sections read. **Entered** |
+| 9 | Copperbelt Bemba (Bantu, Zambia) | tone, syllable, word, phrase, iphrase (intonational phrase), vowel (starts the word), last (last word), noun (a noun not built from a verb) | H spreads two or three moras. Syllable, word and phrase edges decide how far, and a following H can stop it. An initial vowel can lose its H when another word follows. No fully unchanged `blocked` form was found, because the first step of spreading almost always applies | [Bickmore & Kula 2013](https://repository.essex.ac.uk/11417/1/3736-7438-1-PB.pdf); [Kula & Bickmore 2015](https://repository.essex.ac.uk/14769/1/Kula___Bickmore_2015_Phonology.pdf), manuscript. Data sections read. **Entered** |
 | 10 | Taiwanese and Xiamen Southern Min (Sinitic) | tone, phrase | The Min tone circle: before another syllable 55 → 33 → 21 → 51 → 55 and 24 → 33. The standard hard case for OT, because each output is itself an input that changes. The second tier is only phrase position, and no `blocked` form is entered | [Wee 2020](https://spilplus.journals.ac.za/pub/article/view/755/811); [Mortensen 2006](https://escholarship.org/uc/item/0sp1b9w8) for Xiamen. Data pages read. **Entered, no model** |
 | 11 | Fuzhou (Sinitic, Min) | tone, vowel, word | Tone conditions the vowel: a non-final syllable with a rising-falling or falling-rising tone changes its vowel, others do not. Output tones are not compared, since a set has one surface tier | [Jiang-King 1996, ROA 266](https://roa.rutgers.edu/files/266-0698/266-0698-JIANG-KING-9-0.PDF). Data pages read, with phonetic symbols lost in the PDF. **Entered** |
 | 12 | Paraguayan Guarani (Tupian) | nasal, onset, stress, domain | Nasality spreads left from a nasal vowel and from a nasal consonant. A stressed oral syllable stops it, and it does not leave or enter a suffix. First set with no tone | [Estigarribia 2020](https://discovery.ucl.ac.uk/10107709/1/A-Grammar-of-Paraguayan-Guarani.pdf); [Cabrera Sanchez 2023](https://escholarship.org/uc/item/75s541nd). Data pages read. **Entered** |
@@ -161,13 +162,15 @@ A grammar may name some tiers as contour tiers. On every other tier nothing chan
 
 ### Choosing more languages
 
-A language must have all of these:
+A modelled source (`entry_kind = "model"`, the default) must have all of these:
 
 1. A categorical alternation in which one tier conditions another. A phonetic tendency is not enough. Controls are the exception: there the tiers must be shown to be independent.
 2. Published input and output forms, with page or example numbers.
 3. Forms where the process fails to apply. Without them almost any spreading rule fits.
 4. A source someone here has opened. Search snippets can nominate a language but not supply data.
 5. Inputs that the source gives or that other forms of the same word show. An input we infer is marked in `note`.
+
+**Diachronic clines (`entry_kind = "cline"`).** Rule 1 admits only finished strata. A source whose interest is a stage in a historical cline (such as Khoe: Bade/Tsonga with live triggers → Tsua with vanished triggers → Khoekhoe) may still be entered with `entry_kind = "cline"` under rules 2, 4 and 5, even without synchronic alternations or `blocked` forms, so the stages can be priced alongside modelled sources.
 
 Among those, prefer a language that:
 

@@ -136,6 +136,62 @@ function machineGraph(machine) {
     s("text", { class: "side", x: start - 68, y: y - 14 }, "start"), nodes, words));
 }
 
+// ---- architecture diagram & stratigraphic deposit column
+
+function architectureDiagram() {
+  const arrowTip = (x, y) => s("path", { d: "M0 0L-7 -3.5L-7 3.5Z", class: "tip", transform: `translate(${x} ${y})` });
+  const linkBox = (href, cls, x, y, w, hi, head, sub) => s("a", { href: "#" + href, class: "arch-node" },
+    s("rect", { class: cls, x, y, width: w, height: hi, rx: 6 }),
+    s("text", { class: "arch-th", x: x + w / 2, y: y + 19 }, head),
+    s("text", { class: "arch-ts", x: x + w / 2, y: y + 39 }, sub));
+  const sideBox = (x, y, w, hi, head, lines) => s("g", {},
+    s("rect", { class: "arch-box", x, y, width: w, height: hi, rx: 6 }),
+    s("text", { class: "arch-th", x: x + w / 2, y: y + 24 }, head),
+    ...lines.map((t, i) => s("text", { class: "arch-ts", x: x + w / 2, y: y + 46 + i * 17 }, t)));
+  const conn = (x1, x2, y) => s("g", {}, s("line", { class: "arch-arr", x1, y1: y, x2: x2 - 6, y2: y }), arrowTip(x2, y));
+  return h("figure", {},
+    s("svg", { class: "arch-svg", viewBox: "0 0 680 492", role: "img", "aria-label": "Six stacked layers of fsot, from Evidence at the bottom to Site at the top. Solid green layers are deposited over time; dashed purple layers are fixed in form. A loop of agents and a person on the left writes to Evidence, Grammars and Account, and each writes to a Log on the right." },
+      linkBox("start", "arch-box", 190, 24, 300, 56, "Site", "Built, never edited by hand"),
+      linkBox("note-architecture", "arch-dep", 190, 92, 300, 56, "Account", "What a constraint may be"),
+      linkBox("comparisons", "arch-fix", 190, 160, 300, 56, "Measure", "Every rule priced in bits"),
+      linkBox("grammars", "arch-dep", 190, 228, 145, 56, "Grammars", "Rivals kept"),
+      linkBox("claims", "arch-fix", 345, 228, 145, 56, "Checker", "Written twice"),
+      linkBox("claims", "arch-fix", 190, 296, 300, 56, "Engine", "Ranking, weights, finite memory"),
+      linkBox("languages", "arch-dep", 190, 364, 300, 56, "Evidence", "Published forms, by source"),
+      sideBox(36, 92, 114, 328, "Loop", ["Agents and", "a person", "enter, fit,", "audit, price"]),
+      sideBox(530, 24, 114, 396, "Log", ["Dated, killed,", "dropped —", "only grows"]),
+      conn(150, 188, 120), conn(150, 188, 256), conn(150, 188, 392),
+      conn(490, 528, 120), conn(490, 528, 256), conn(490, 528, 392),
+      s("rect", { class: "arch-dep", x: 190, y: 446, width: 14, height: 14, rx: 3 }),
+      s("text", { class: "arch-ts side", x: 212, y: 453 }, "Deposited over time"),
+      s("rect", { class: "arch-fix", x: 368, y: 446, width: 14, height: 14, rx: 3 }),
+      s("text", { class: "arch-ts side", x: 390, y: 453 }, "Fixed in form")),
+    h("figcaption", {}, "Click any layer to jump to its records. Solid layers are historical deposits; dashed layers are the thin formal apparatus."));
+}
+
+function depositColumn() {
+  const all = DATA.deposits || [];
+  if (!all.length) return null;
+  const box = h("div", {});
+  let onlyRepairs = false;
+  const paint = () => {
+    const shown = onlyRepairs ? all.filter((d) => d.kind !== "initial") : all;
+    box.replaceChildren(
+      h("div", { class: "row", role: "group", "aria-label": "Filter deposits" },
+        [["All deposits (" + all.length + ")", false], ["Repairs & rivals (" + all.filter((d) => d.kind !== "initial").length + ")", true]].map(([label, on]) =>
+          h("button", { class: "pill", "aria-pressed": String(onlyRepairs === on), onclick: () => { onlyRepairs = on; paint(); } }, label))),
+      table(["Date", "Source", "Deposit", "Kind", "What put it there"], shown.map((d) => [
+        h("code", {}, d.date),
+        languages[d.language] ? go(slug("source", d.language), languages[d.language].name) : d.language,
+        [h("code", {}, d.name), h("small", {}, d.item_type)],
+        h("span", { class: `dep-tag ${d.kind}` }, d.kind),
+        d.why,
+      ])));
+  };
+  paint();
+  return [h("h2", {}, "Stratigraphic deposit column"), h("p", { class: "muted" }, "Every modelled tier and constraint with the date it entered the repository and the forms or source that forced it."), box];
+}
+
 // ---- addresses
 
 // Every record has a plain address, such as #word-tsonga-16a, and may add a part of its page: #word-tsonga-16a--why.
@@ -374,6 +430,7 @@ const SUFFIXES = { o: "suffix ending in a vowel", c: "suffix ending in a consona
 const LABELS = {
   tone: TONES, stress: { S: "stressed" }, nasal: { N: "nasal" }, onset: { M: "starts with a nasal consonant" },
   syllable: { s: "start of a syllable" }, word: { w: "start of a word" }, phrase: { p: "start of a phrase" }, domain: { d: "start of a domain" },
+  "copperbelt-bemba iphrase": { i: "start of an intonational phrase" },
   "copperbelt-bemba noun": { n: "noun not built from a verb" },
   "kinyarwanda morph": { neg: "negative", inf: "infinitive", sm: "subject marker", tm: "tense marker", om: "object marker", root: "verb root", suf: "suffix" },
   "kinyarwanda marker": { aga: "the ending -aga", focus: "tense marker of a focused past" },
@@ -666,8 +723,8 @@ function grammarRecord(g) {
       g.run ? part("misses", "Words it gets wrong", missesPart(g)) : null,
       rivals.length ? part("rival", rivals.length > 1 ? "Beside its rivals" : "Beside its rival", rivals.map((o) => [rivals.length > 1 ? h("h3", {}, ruleName(o.analysis)) : null, rivalPart(g, o)])) : null,
       part("rules", "Rules in order", h("p", {}, "Most important first. A lower rule matters only when every rule above it is tied.", g.run ? " A rule rules a candidate out when it is the highest rule on which that candidate does worse than the winner. It settles a word when that candidate is the runner-up." : ""),
-        h("div", { class: "scroll" }, h("table", { class: "ranking" }, h("thead", {}, h("tr", {}, ["", "Rule", ...(g.run ? ["Words where it rules a candidate out", "Words it settles"] : [])].map((t) => h("th", { scope: "col" }, t)))),
-          h("tbody", {}, g.rules.map((r) => h("tr", {}, h("td", { class: "n" }, r.rank), h("th", { scope: "row" }, go(r.slug, ruleName(r.name)), h("small", {}, r.about)), g.run ? [h("td", { class: "n" }, r.excludes.length), h("td", { class: "n" }, r.decides.length)] : null))))),
+        h("div", { class: "scroll" }, h("table", { class: "ranking" }, h("thead", {}, h("tr", {}, ["", "Rule", ...(g.run ? ["Words where it rules a candidate out", "Words it settles", "Deposited"] : [])].map((t) => h("th", { scope: "col" }, t)))),
+          h("tbody", {}, g.rules.map((r) => h("tr", {}, h("td", { class: "n" }, r.rank), h("th", { scope: "row" }, go(r.slug, ruleName(r.name)), h("small", {}, r.about)), g.run ? [h("td", { class: "n" }, r.excludes.length), h("td", { class: "n" }, r.decides.length), h("td", {}, r.deposit ? [h("span", { class: `dep-tag ${r.deposit.kind}` }, r.deposit.date), h("small", {}, r.deposit.why)] : "")] : null))))),
         g.forbidden && g.forbidden.length ? h("p", {}, "Outputs may not contain: ", h("code", {}, g.forbidden.join("  "))) : null),
       g.run ? part("words", "Every word it judges", h("p", {}, "How often each winner breaks each rule."),
         h("div", { class: "scroll" }, h("table", { class: "tableau" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Word"), g.rules.map((r) => h("th", { scope: "col" }, go(r.slug, ruleName(r.name)))))),
@@ -774,7 +831,10 @@ function sourceRecord(x) {
   });
 }
 
-const noteRecord = (n) => record({ name: n.title, badges: [title(n.kind)], body: [prose(n.body), further(n.links)] });
+const noteRecord = (n) => record({
+  name: n.title, badges: [title(n.kind)],
+  body: [n.id === "architecture" ? architectureDiagram() : null, prose(n.body), n.id === "architecture" ? depositColumn() : null, further(n.links)],
+});
 
 // ---- the first page: each heading is a question the last answer raises
 
@@ -963,11 +1023,11 @@ function start() {
           [h("span", { class: "ipa" }, "ɡǁuu"), h("span", { class: "ipa" }, "ɡǁuu"), "chest", "Voiced click lowered the following pitch as usual."],
         ], "prose tsua"),
         h("p", { class: "key" }, "Reading the symbols: ", h("code", {}, "ǁ"), " is a lateral click (like the sound used to urge a horse); ", h("code", {}, "ŋ"), " marks a nasal click and ", h("code", {}, "ɡ"), " a voiced one; acute accent (", h("code", {}, "ó"), ") is high pitch, macron (", h("code", {}, "ē"), ") is mid pitch, and unmarked vowels (", h("code", {}, "uu"), ") are low."),
-        h("p", {}, "The consonant contrast vanished, yet the pitch split outlived it—a process linguists call ", h("b", {}, "phonologization"), ". Now price what a modern learner should store across the 212 Tsua roots in Mathes’s 2015 counts where lowering is expected (41 unlowered). Every analysis pays the same bits to record which roots resist lowering, so they differ only in the rule overhead. Keeping a vanished starting nasal in memory plus an extra rule to erase it before speaking loses by 12 to 30 bits across two ways of coding rules. This echoes, in bits, linguist Paul Kiparsky’s 1968 argument against “abstract” stored sounds that are never heard in any form of a word. Storing a pitch directly or storing a plain dictionary tag (a lexical mark) both beat the vanished nasal (and tie each other). History lays down the difference; economy keeps only the residue that pays for itself.")),
+        h("p", {}, "The consonant contrast vanished, yet the pitch split outlived it—what linguist Larry Hyman calls ", h("b", {}, "phonemicization"), ", the second step after ", h("b", {}, "phonologization"), " (where a physical pitch by-product becomes a rule while its consonant trigger is still present, as in Bade and Tsonga). Now price what a modern learner should store across the 212 Tsua roots in Mathes’s 2015 counts where lowering is expected (41 unlowered). Every analysis pays the same bits to record which roots resist lowering, so they differ only in the rule overhead. Keeping a vanished starting nasal in memory plus an extra rule to erase it before speaking loses by 12 to 30 bits across two ways of coding rules. This echoes, in bits, linguist Paul Kiparsky’s 1968 argument against “abstract” stored sounds that are never heard in any form of a word. Storing a pitch directly or storing a plain dictionary tag (a lexical mark) both beat the vanished nasal (and tie each other). History lays down the difference; economy keeps only the residue that pays for itself.")),
 
       stage("step-6", "06", "Active difference, strata, and why formal grammars still matter alongside AI",
         h("p", {}, "Formal phonology often begins from a preset table of static on/off switches (", h("code", {}, "[±voice]"), ", ", h("code", {}, "[±nasal]"), "). French philosopher ", h("b", {}, "Gilles Deleuze"), " flips that order in ", h("i", {}, "Difference and Repetition"), " (1968): static oppositions are the cooled-down residue of active difference, live physical and historical forces pulling sounds apart. In ", h("i", {}, "A Thousand Plateaus"), " (1980), Deleuze and psychoanalyst and philosopher ", h("b", {}, "Félix Guattari"), " borrow the geological term ", h("b", {}, "strata"), " for settled layers locked into repeatable code. Put phonological tiers and economy beside that image and the division of labour is plain: the scoring yardstick (compression) is general, but the categories are not. They emerge as historical sediment, kept only while they pay for themselves in bits."),
-        h("p", {}, "Deleuze and Guattari would still object. They reject Chomsky’s formal linguistics and formal rule-systems alike, whereas economy here descends from Chomsky’s own 1950s simplicity metric (", go("note-chomsky", "where Chomsky is still right"), "). And this reading is an interpretive lens, not a theorem: as Step 04 showed, economy often ties between layers, memory states, and plain dictionary marks. The fuller discussion is in ", go("note-deleuze", "Deleuze, Guattari, and phonological strata"), "."),
+        h("p", {}, "Deleuze and Guattari would still object. They reject Chomsky’s formal linguistics and formal rule-systems alike, whereas economy here descends from Chomsky’s own 1950s simplicity metric (", go("note-chomsky", "where Chomsky is still right"), "). And this reading is an interpretive lens, not a theorem: as Step 04 showed, economy often ties between layers, memory states, and plain dictionary marks. The fuller discussion is in ", go("note-deleuze", "Deleuze, Guattari, and phonological strata"), ". A second essay, ", go("note-architecture", "What kind of object this project is"), ", lays out the layered architecture of the repository itself—Universal Grammar as the stratifying apparatus, why history lives in the bit-length ties, and the blind spot where a flat bit price cannot yet tell a constraint from its unattested mirror image."),
         deeper("Go deeper: Continuous variation, and the wall it meets",
           h("p", {}, "In Chapter 4 of ", h("i", {}, "A Thousand Plateaus"), " (“Postulates of Linguistics”), Deleuze and Guattari go further—and they had to do serious work to get there. Chomsky’s method of writing each language’s formal grammar from fixed universal constants worked well enough as a scientific engine that they devoted an entire chapter to challenging it. Rejecting ", h("b", {}, "tree-like"), " models—hierarchies anchored in fixed universal constants at a single root, like a branching syntax tree or a preset universal table of sound features—they proposed a ", h("b", {}, "rhizome"), " (an underground stem network with no central root or top-down hierarchy) and a ", h("b", {}, "chromatic linguistics"), " of continuous variation, more like a continuous pitch glide than a keyboard with pre-set frets. ", h("code", {}, "fsot"), " moves partway toward that goal and meets an instructive mathematical wall. Dropping preset feature menus lets historical variation supply a language’s categories, and moving from strict rankings to Harmonic Grammar lets pressures trade off instead of dominating absolutely. Yet our models are already built from discrete symbols rather than continuous sound waves, and ", go("claim-c-010", "Claim C-010"), " adds a second, structural echo: even inside a symbolic grammar, letting trade-off weights vary continuously (irrational ratios like 1 : √2) can break fixed memory over arbitrarily long words. Fixed memory forces any single finite-state grammar’s weights back onto discrete fractions.")),
         h("h3", {}, "Why formal grammars still matter alongside AI language models"),
@@ -980,13 +1040,13 @@ function start() {
         ["Long known", "Optimality Theory and Harmonic Grammar; that strict ranking can demand unbounded counting (Frank & Satta 1998); parallel sound layers (called autosegmental tiers in linguistics); arguments against abstract underlying sounds (Kiparsky 1968); phonologization and emergent-category arguments (Hyman, Blevins, Mielke); scoring grammars by description length (Goldsmith & Riggle 2012; Rasin & Katzir 2016)."],
         ["Proved here", ["Whole-number or fractional weights mark the exact fixed-memory zone for strictly local grammars (", go("claim-c-002", "C-002"), ", ", go("claim-c-010", "C-010"), "); tier-local weighted grammars with bounded carry-over stay fixed-memory (", go("claim-c-005", "C-005"), "); fixed-memory machines can still grow exponentially as banned patterns get longer (", go("claim-c-004", "C-004"), "); our ranked Tsonga tone grammar and an earlier seven-rule Copperbelt Bemba one run on fixed memory, with Bemba certified on valid tone-graph inputs (", go("claim-c-006", "C-006"), ", ", go("claim-c-007", "C-007"), "); repairing a broken ranking with one banned sound class is as hard as classic NP-complete search puzzles (", go("claim-c-009", "C-009"), "); and fixed-memory compilability matches minimum-cost machines with at most one accepting path per input (", go("claim-c-011", "C-011"), "). Each proof has been checked once by a fresh AI reader; none has been refereed by a person."]],
         ["Measured here", [`${words.length} words from ${tongues(DATA.languages)} languages (${DATA.languages.length} word lists, since Tlingit has two sources), copied from published sources and coded by us; ${built.length} hand-written grammars covering ${tongues(built.map((g) => g.lang))} of those languages (${unmodelled} languages—Mixtec, Taiwanese, and Xiamen—are entered as word lists without grammars yet) plus ${grammars.filter((g) => g.origin === "claim").length} synthetic grammars built to test claims and ${grammars.filter((g) => g.origin === "thesis").length} from my 2018 thesis (${grammars.length} grammars total); minimum error counts when layers are removed (`, go("choice-tiers", "layer-deletion test"), "); economy comparisons on our database (", go("choice-aga", "Kinyarwanda"), " and ", go("choice-ranking", "ranking vs. weights"), "); and two separate economy tests outside our 11-language database (", go("choice-finnish", "Finnish"), " and ", go("choice-tsua", "Tsua"), ")."]],
-        ["Not shown", "That our grammars predict new words. They were written by hand with these words in view, so a good fit only shows that the rules are internally consistent. Nor do we know whether real speakers rank or add up, whether economy uniquely chooses layers over memory states, or whether inborn phonological universals exist—the emergent-strata picture is a working programme, not a theorem."],
+        ["Not shown", "That our grammars predict new words. They were written by hand with these words in view, so a good fit only shows that the rules are internally consistent. Nor can our flat bit-price tell a constraint from its unattested mirror image before seeing data (such as final devoicing against final voicing), and we do not know whether real speakers rank or add up, whether economy uniquely chooses layers over memory states, or whether inborn phonological universals exist—the emergent-strata picture is a working programme, not a theorem."],
       ]),
 
       h("h2", { id: "at-essays", tabindex: "-1" }, "Where next?"),
       why([[go("note-reading", next("reading").title), next("reading").hook], [go("words", "Browse the words"), "Real words, with their layers in 3D and the competing pronunciations each one beat."], [go("comparisons", "Browse the economy comparisons"), "Bit-length comparisons on Finnish, Kinyarwanda, Tsua, layer deletion, and ranking vs. weights."], [go("note-economy", next("economy").title), next("economy").hook], [go("note-machines", next("machines").title), next("machines").hook]]),
       h("h3", {}, "Essays and philosophical notes"),
-      why(["models", "chomsky", "deleuze"].map((id) => [go("note-" + id, next(id).title), next(id).hook])),
+      why(["architecture", "models", "chomsky", "deleuze"].map((id) => [go("note-" + id, next(id).title), next(id).hook])),
       further([
         { title: "Jean Berko 1958, the study with wugs", url: "https://doi.org/10.1080/00437956.1958.11659661" },
         { title: "Optimality Theory, an overview", url: "https://en.wikipedia.org/wiki/Optimality_theory" },

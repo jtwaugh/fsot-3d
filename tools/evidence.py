@@ -28,8 +28,12 @@ def load(path):
     """
     data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
     lang, forms = data.get("language", {}), data.get("form", [])
-    if set(lang) - {"contours"} != LANGUAGE:
-        raise ValueError(f"[language] fields missing or unknown: {sorted((set(lang) - {'contours'}) ^ LANGUAGE)}")
+    if set(lang) - {"contours", "entry_kind"} != LANGUAGE:
+        raise ValueError(
+            f"[language] fields missing or unknown: {sorted((set(lang) - {'contours', 'entry_kind'}) ^ LANGUAGE)}"
+        )
+    if lang.get("entry_kind", "model") not in {"model", "cline"}:
+        raise ValueError(f"entry_kind must be 'model' or 'cline', got {lang['entry_kind']!r}")
     tiers, surface, contours = lang["tiers"], lang["surface"], lang.get("contours", [])
     if unknown := set(contours) - set(tiers):
         raise ValueError(f"contour tiers {sorted(unknown)} are not in [language.tiers]")
@@ -43,7 +47,7 @@ def load(path):
         rows = set() if f.get("needs") else set(tiers) | {"out"}
         if missing := (ALWAYS | rows) - set(f):
             raise ValueError(f"{where}: missing {sorted(missing)}")
-        if extra := set(f) - ALWAYS - rows - {"needs", "note"} - (set() if f.get("needs") else {"linked"}):
+        if extra := set(f) - ALWAYS - rows - {"needs", "note", "variation"} - (set() if f.get("needs") else {"linked"}):
             raise ValueError(f"{where}: unknown or unused fields {sorted(extra)}")
         if f["id"] in seen:
             raise ValueError(f"{where}: duplicate id")

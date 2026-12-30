@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
 
+import deposits  # noqa: E402
 import evidence  # noqa: E402
 import rivals  # noqa: E402
 import tiers  # noqa: E402
@@ -58,11 +59,14 @@ ABOUT = {
         "keep": "Every input H keeps its slots and its left edge, and no other H appears.",
         "bounded": "In a word, H goes no further than the first mora of the syllable after the next mora, "
         "unless it is the last H of a word that ends its phrase.",
-        "cross_word": "No H on the last mora of a word before a toneless first mora of the next word.",
+        "cross_word": "No H on the last mora of a word before a toneless first mora of the next word, unless a new "
+        "intonational phrase starts there.",
+        "crisp_edge": "No H that covers both sides of the edge of an intonational phrase.",
+        "one_mora": "No H on one mora only.",
         "double": "An input H also covers the next mora of its word.",
         "second_half": "No H spread to the second half of a long vowel right before an input H.",
-        "noun_end": "Tentative. In a noun that is not built from a verb and has an input H, no H spread to the last "
-        "mora of the utterance.",
+        "noun_end": "Tentative, and wrong for one of the four nouns that test it. In a noun that is not built from a "
+        "verb and has an input H, no H spread to the last mora of the utterance.",
         "quiet_start": "No H on the first mora of a word after a mora that is toneless in the input, unless that "
         "mora continues an H.",
         "late_start": "No H starting on a mora that is toneless in the input right before an input H.",
@@ -388,7 +392,15 @@ def language_grammars(folder):
                 "origin": "language",
                 "language": folder,
                 "analysis": name,
-                "constraints": [{"name": n, "about": notes[n], **fragment_constraint(a.grammar, n)} for n in a.ranking],
+                "constraints": [
+                    {
+                        "name": n,
+                        "about": notes[n],
+                        "deposit": deposits.as_dict(deposits.CONSTRAINTS[folder][n]),
+                        **fragment_constraint(a.grammar, n),
+                    }
+                    for n in a.ranking
+                ],
             }
         )
     return out
@@ -544,6 +556,7 @@ def collect():
         "choices": prose("choices.toml")["choice"],
         "notes": notes["note"],
         "plural": notes["plural"],
+        "deposits": deposits.column(),
         "deletions": deletions(folders),
         "novelty": table("lit/novelty.md", "Novelty table"),
         "background": table("lit/novelty.md", "Background"),

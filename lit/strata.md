@@ -11,13 +11,13 @@ Written 2026-12-23. Follows `economy.md`. This is a **proposal** from a discussi
 Two limits come with it:
 
 - **Economy justifies distinctions, and only sometimes tiers.** Finnish picks the two harmony classes clearly, but tier against states differs by 101 bits (`finnish.md`). In Kinyarwanda syllables or morphemes would each do, and *-aga* against counting suffix moras is a tie (`economy.md`). The same should hold for underlying forms.
-- **Economy filters; it is not a source.** It sees only present-day forms. History supplies the differences. Economy decides which are kept.
+- **Economy filters; it is not a source.** It sees only present-day forms. History supplies the differences. Economy decides which are kept. (Related prior work checked on 2026-12-29 in `architecture.md`: Mielke 2008 calls phonologically active classes "historical residues" without a bit-length metric, and Itô & Mester 1999 state for Japanese that historically borrowed strata earn synchronic recognition only as far as they do work in the grammar.)
 
 This does not say what the universal constraints are.
 
 ## Would Goldsmith agree?
 
-Probably with most of it. **His chapter has not been opened here**, so this rests on search excerpts and general knowledge.
+Probably with most of it. **His chapter has not been opened here**, so this rests on search excerpts and general knowledge. (Opened on 2026-12-29 by a subagent: see `architecture.md`. The objection below is his, under the name "Universal Grammar is free grammar". The essay says nothing about history.)
 
 - **Likely yes:** one universal measure, language-particular tiers, and no fixed list of tier types.
 - **Likely objection:** "any tier is allowed" is not free. A grammar's length depends on the machine it is written for, and a rich stock of possible tiers can be hidden in that choice. It is the point of conclusion 1 in `economy.md`: some graph makes any finite-state constraint local, so the vocabulary has to be paid for.

@@ -57,7 +57,10 @@ Must never import from `src/fsot`.
 | `tools/tiers.py` | Which layers each form forces |
 | `tools/score.py` | Prices every model in bits, against shuffled outputs and against its rivals |
 | `tools/templates.py` | The constraint templates every language shares, their price, and each constraint stated with them |
+| `tools/audit.py` | Which constraints are markedness, faithfulness or neither, and how often winners violate them |
+| `tools/critic.py` | Facts about one grammar for a critic to judge, and a packet without our notes. `python3 tools/critic.py copperbelt-bemba bounded` |
 | `tools/labels.py` | Which labels we made up, and the price of each. A new tier needs a line here |
+| `tools/deposits.py` | Deposit date, commit, and forcing forms for every modelled tier and constraint |
 | `tools/uyghur_repairs.py` | Prices the repairs and cut-down grammars tried for Uyghur |
 | `tools/rivals.py` | The smallest Kinyarwanda verb that rival rules disagree on |
 | `tools/push_public.sh` | Pushes to the public repository. Use it instead of `git push` |
@@ -67,6 +70,9 @@ Must never import from `src/fsot`.
 | `tests/test_native.py` | The Rust port against the Python engine |
 | `tests/test_dashboard.py` | The site's data, and that `site/` is up to date |
 | `tests/test_tiers.py` | `tools/tiers.py` against the raw files |
+| `tests/test_audit.py` | `tools/audit.py` against `checker/graphs.py` on short words |
+| `tests/test_critic.py` | `tools/critic.py` against `checker/graphs.py`, and on a made-up language whose grammar is right |
+| `tests/test_architecture.py` | Checks for the measurement scripts in `lit/architecture/` |
 | `tests/test_language_log.py` | That every language added by the loop has a finished entry in the log |
 | `tests/test_map.py` | This file |
 
@@ -89,8 +95,12 @@ Must never import from `src/fsot`.
 | `claims/` | One folder per claim: `card.toml`, usually `kill.py`, and `proof.md` if there is a proof |
 | `lit/novelty.md` | Each claim against the closest published result |
 | `lit/odd-constraints.md` | What makes a constraint odd |
+| `lit/ot-audit.md` | How classically OT each constraint is, one language at a time. The loop is `.claude/skills/audit-constraints/SKILL.md` |
+| `lit/critic-calibration.md` | Whether the blind critic finds what we already know. How to run it is `.claude/skills/critique-grammar/SKILL.md` |
+| `lit/meta-constraint.md` | Our current account of what a constraint may be, with a log of dropped versions |
 | `lit/economy.md` | The economy principle. Its scripts are in `lit/economy/` |
 | `lit/strata.md` | Where strata come from |
+| `lit/architecture.md` | What kind of object the project is: a fixed measure over dated deposits, the linguists it sides with, what it cannot see yet, and where the repository disagrees with itself. Its script is in `lit/architecture/` |
 | `lit/finnish.md` | The principle applied to Finnish harmony |
 | `lit/tsua.md` | The principle applied to Tsua depression |
 | `lit/score.md` | How much each grammar saves over shuffled outputs, and which rival is shorter |
