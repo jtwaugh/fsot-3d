@@ -303,6 +303,29 @@ def kinyarwanda(before, morph, after):
     )
 
 
+def uyghur(back, opened, dorsal, raised, out, n, heard):
+    """Violations: keep, fill, raise, harmony, velar, no_front."""
+    was, now = ({k: l for l, a, b in g for k in range(a, b + 1)} for g in (back, out))
+    opened, raised = ({e[1] for e in g} for g in (opened, raised))
+    velars = [a for l, a, _ in dorsal if l == "K"]
+    if heard:
+        row = [l for l, _, _ in sorted(out, key=lambda e: e[1])]
+        clashes = sum(x != y for x, y in zip(row, row[1:]))
+    else:
+        clashes = 0
+        for k, l in now.items():
+            before = [was[j] for j in range(k) if j in was]
+            clashes += len({*before[-1:], *([was[k]] if k in was else [])} - {l})
+    return (
+        sum(was.get(k) != now.get(k) for k in range(n) if k not in opened | raised),
+        len(opened - raised - set(now)),
+        len(raised & set(now)),
+        clashes,
+        sum(l == "B" and any(v < k for v in velars) for k, l in now.items()),
+        sum(l == "F" for l in now.values()),
+    )
+
+
 def tabulate(n, labels, count):
     """{violations: set of output label rows} over every fully toned output graph."""
     out = {}
@@ -354,6 +377,14 @@ def guarani_table(form, unstressed_only):
     out = {}
     for g in tier_graphs(n, "N", empty=True):
         out.setdefault(guarani(*tiers, g, unstressed_only), set()).add(heard(g, n))
+    return out
+
+
+def uyghur_table(form, heard_only):
+    tiers, n = [read(form[t]) for t in ("back", "open", "dorsal", "raised")], len(form["back"].split())
+    out = {}
+    for g in tier_graphs(n, "FB", empty=True):
+        out.setdefault(uyghur(*tiers, g, n, heard_only), set()).add(heard(g, n))
     return out
 
 

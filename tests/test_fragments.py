@@ -27,10 +27,11 @@ from fsot.fragments import (  # noqa: E402
     per_slot,
     primitives,
 )
-from fsot.models import _BEMBA, Analysis, _bemba, _guarani, _tlingit, _tsonga, models  # noqa: E402
+from fsot.models import _BEMBA, Analysis, _bemba, _guarani, _tlingit, _tsonga, _uyghur, models  # noqa: E402
 
 BADE = ROOT / "evidence" / "western-bade" / "forms.toml"
 TRIQUI = ROOT / "evidence" / "itunyoso-triqui" / "forms.toml"
+UYGHUR = ROOT / "evidence" / "uyghur" / "forms.toml"
 GUARANI = ROOT / "evidence" / "paraguayan-guarani" / "forms.toml"
 BEMBA = ROOT / "evidence" / "copperbelt-bemba" / "forms.toml"
 TLINGIT = ROOT / "evidence" / "tlingit" / "forms.toml"
@@ -553,6 +554,72 @@ class Bemba(unittest.TestCase):
         x, y = (next(f for f in self.forms if f["id"] == i) for i in ("KB15-3c", "KB15-20a"))
         self.assertEqual({t for t in self.TIERS if x[t] != y[t]}, {"vowel"})
         self.assertNotEqual(x["out"], y["out"])
+
+
+class Uyghur(unittest.TestCase):
+    TIERS = ("back", "open", "dorsal", "raised")
+    MODELS = {"input-trigger": False, "output-trigger": True}
+
+    def setUp(self):
+        _, forms = evidence.load(UYGHUR)
+        self.forms = [f for f in forms if "fragment" in f]
+        self.analyses = models()["uyghur"]
+
+    def compare(self, form):
+        for name, heard in self.MODELS.items():
+            table = graphs.uyghur_table(form, heard)
+            mine = self.analyses[name].grammar.contenders(Fragment.parse({t: form[t] for t in self.TIERS}))
+            self.assertEqual(set(mine), graphs.winners(table))
+            for p, outs in mine.items():
+                self.assertEqual({tuple(c or "." for c in y.labels("back")) for y in outs}, table[p])
+
+    def test_every_form_matches_enumeration(self):
+        for f in {tuple(f[t] for t in self.TIERS): f for f in self.forms}.values():
+            with self.subTest(f["id"]):
+                self.compare(f)
+
+    def test_random_inputs_match_enumeration(self):
+        rng = random.Random(11)
+        for _ in range(60):
+            rows = {t: [] for t in self.TIERS}
+            for _ in range(rng.randint(1, 5)):
+                vowel = rng.choice("FB.A")
+                rows["back"].append("." if vowel == "A" else vowel)
+                rows["open"].append("A" if vowel == "A" else ".")
+                rows["dorsal"].append(rng.choice(".KQ"))
+                rows["raised"].append(rng.choice("..r") if vowel != "." else ".")
+            self.compare({t: " ".join(row) for t, row in rows.items()})
+
+    def test_listed_ranking_wins_by_enumeration(self):
+        for name, heard in self.MODELS.items():
+            analysis = self.analyses[name]
+            self.assertEqual(analysis.ranking, analysis.grammar.grammar.names)
+            wrong = set()
+            for f in self.forms:
+                table = graphs.uyghur_table(f, heard)
+                if table[min(table)] != {tuple(f["out"].split())}:
+                    wrong.add(f["id"])
+            self.assertEqual(wrong, analysis.misses)
+
+    def test_no_ranking_fits_the_rest_without_any_one_constraint(self):
+        def fits(grammar, misses):
+            forms = [f for f in self.forms if f["id"] not in misses]
+            table = evidence.comparisons(Analysis("", grammar, grammar.grammar.names), forms, "back")
+            return evidence.rankable(list(table.values()))
+
+        for name, heard in self.MODELS.items():
+            misses = self.analyses[name].misses
+            self.assertTrue(fits(_uyghur(heard), misses))
+            for c in self.analyses[name].ranking:
+                self.assertFalse(fits(_uyghur(heard, without=(c,)), misses), (name, c))
+
+    def test_some_roots_need_a_label(self):
+        # The same input on every tier, and two outputs. So no constraints on these tiers can give both.
+        by_id = {f["id"]: f for f in self.forms}
+        for one, other in (("5b", "6a"), ("5d", "6b"), ("10a", "11a")):
+            a, b = by_id[one], by_id[other]
+            self.assertEqual([a[t] for t in self.TIERS], [b[t] for t in self.TIERS])
+            self.assertNotEqual(a["out"], b["out"])
 
 
 class Guarani(unittest.TestCase):

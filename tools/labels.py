@@ -33,6 +33,8 @@ GIVEN = {
     "paraguayan-guarani": {
         "nasal": "printed", "onset": "class of the printed onset", "stress": "roots and suffixes the source stresses",
         "domain": "words and suffixes the source divides"},
+    "uyghur": {
+        "back": "printed", "open": "the vowel the source writes /A/", "dorsal": "class of a printed consonant"},
     "tlingit": {
         "tone": "printed", "morph:o": "a suffix printed with a vowel last",
         "morph:c": "a suffix printed with a consonant last"},
@@ -86,6 +88,11 @@ def tlingit_stem(form):
     return [(plain(word.split("-")[0]), cells(form, "morph")[0])]
 
 
+def uyghur_stem(form):
+    """[(stem, r or None)]: what is printed before the first hyphen."""
+    return [(plain(form["printed"].split("-")[0]), "r" if "r" in cells(form, "raised") else None)]
+
+
 @dataclass(frozen=True)
 class Made:
     tier: str
@@ -101,6 +108,8 @@ MADE = {
     "kinyarwanda": tuple(Made("marker", (l,), l, kinyarwanda_morphemes, "morphemes") for l in ("aga", "focus")),
     "tlingit": _STEMS,
     "tlingit-dictionary": _STEMS,
+    # Charged until someone rules on it: which vowels raise was read off the outputs (lit/language-log.md, round 1).
+    "uyghur": (Made("raised", ("r",), "r", uyghur_stem, "stems"),),
 }
 
 

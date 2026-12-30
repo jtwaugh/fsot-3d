@@ -6,7 +6,7 @@ The twelve sets entered before 2026-12-29 have no entry. Bits are explained in `
 
 ## Round 1: Uyghur (`uyghur`)
 
-Status: open
+Status: done
 
 ### Choice
 
@@ -52,3 +52,65 @@ Written 2026-12-29, before any model.
 - Raised vowels were not in the expectations. A low vowel that surfaces as *i* or *e* still decides the suffix in most of the printed words. A constraint that sees only the output should fail there.
 - Two suffixes end in a front vowel whatever the root (*-diki-gæ*, *-niŋki-gæ*). The source treats them as suffixes that impose their own value.
 - *iz* 'trace' takes a back suffix as a noun and a front one in its verb, so a label on roots would have to split it.
+
+### Result
+
+Written 2026-12-29. Two grammars, alike in five of six constraints (`src/fsot/models.py`). In `input-trigger` a suffix agrees with the vowel the word has underlyingly, in `output-trigger` with the vowel that is heard.
+
+| Grammar | Forms right | Saves over the best shuffle | Total |
+|---|---|---|---|
+| `input-trigger` | 59 of 69 | 1.8 bits a form | 267 |
+| `output-trigger` | 55 of 69 | 1.3 bits a form | 265 |
+
+- **The two are level.** `input-trigger` gets the four forms where a raised vowel still decides the suffix (18b, 19a, 37f, 37h). Stating harmony over the input costs as much as those forms save.
+- **Ten forms are missed by both.** 6a–c, 7b (page 7) and 38d have only *i* and *e* and take a front suffix. In 11a–c a uvular wins over a front vowel. 15c and 15e have the front suffixes. No ranking of these constraints gets 38d.
+- **Neither grammar is the shortest.** Leaving out constraints and the label for raised vowels gives shorter ones:
+
+| Grammar | Missed | Total |
+|---|---|---|
+| Open vowels are back, no harmony at all | 33 | 187 |
+| The same, with harmony over what is heard | 20 | 190 |
+| All of `output-trigger` except raising | 16 | 200 |
+| `output-trigger` as listed | 14 | 265 |
+
+So on 69 forms, harmony only just fails to pay for itself, by 3 bits. The constraint on velars does not pay either, and raising is far from it. Much of what the grammars save over shuffles comes from the vowels that do not change.
+
+### Repairs
+
+Written 2026-12-29. Prices from `tools/uyghur_repairs.py`. The change is against the listed grammar, `input-trigger` first. **None pays, so none was added.**
+
+| Tried | Misses removed | Change in bits |
+|---|---|---|
+| Label the five roots that take a front suffix for no visible reason | 5 | +30, +33 |
+| Label the three roots where the uvular wins | 3 | +42, +43 |
+| Both labels | 8 | +70, +73 |
+| A velar in a suffix wins over the vowel (no label) | 2 | +15, +16 |
+| A hidden back vowel in 14 roots, with front as the default and no velar constraint | 5 | +28, +31 |
+
+The label on odd roots and the hidden vowel are the two published accounts. They come out within 2 bits of each other, so these forms do not choose between them.
+
+### Labels to rule on
+
+- **`raised`: made up or given?** It marks a low vowel that comes out as *i* or *e*, in six of the 62 roots. The source prints both shapes of each word, which speaks for "given". But it was read off the outputs, and no rule we have states it: *jɑn* raises in *jen-i-ʁɑ* and *sɑt* does not in *sɑt-i-mæn*. It is charged as made up, 32 bits, until someone rules. Ruled free, the listed grammars cost 235 and 233, still more than those without it.
+- **`open`** (a suffix vowel the source writes /A/) and **`dorsal`** (a *k g* or *q ʁ* that does not alternate) are counted as given. Both follow from what the source prints.
+
+The labels on roots in the table above are not in any listed grammar, so they need no ruling.
+
+### Outcome
+
+Written 2026-12-29.
+
+**Tentative.** The forms stay. The two grammars stay as statements of the rival accounts of raising, not as the best grammars for these forms.
+
+| Expected | Held? |
+|---|---|
+| 1. A few general constraints get every root with a front or back vowel, bar the uvular ones | Mostly. The front suffixes in 15c and 15e were not foreseen |
+| 2. Neutral-only roots cannot all be right | Yes. 5b and 6a have the same input and different outputs |
+| 3. A label for the odd roots does not pay | Yes, by 30 bits or more |
+| 4. Saves less than 1 bit a form over shuffles | No. 1.8 and 1.3 |
+
+Nothing that would have counted against the choice happened: 69 usable forms, and both grammars beat shuffles.
+
+**For the next choice.** Prefer a source with many forms per pattern. Here most patterns that cost a constraint have two to seven forms, too few to pay for one. More Uyghur words of the harmony kind would settle whether harmony pays; a corpus count of the neutral-only roots would test the two published accounts.
+
+**Not tested.** Whether the maps are finite-state.

@@ -304,6 +304,45 @@ def _guarani(unstressed_only, without=()):
 _GUARANI = ("keep_stressed", "spread_from_vowel", "spread_from_onset", "ident")
 
 
+def _uyghur(heard, without=()):
+    """Slots are syllables. F is a front vowel, B a back one, and /i e/ are empty, so harmony skips them.
+    heard: a vowel agrees with the last F or B of the output. Otherwise it agrees with the last one of the
+    input, which is a different vowel if that one was raised."""
+
+    def is_open(i):
+        return i["open"] is not None and i["raised"] is None
+
+    def label(cell):
+        return cell and cell[0]
+
+    def agree(last, seen, o):
+        # At an F or B of the input, both it and the last one before it count.
+        now = label(o["back"])
+        return seen or last, sum(now is not None and now != want for want in {last, seen} - {None})
+
+    def after_velar(met, o):
+        return met or label(o["dorsal"]) == "K", int(met and label(o["back"]) == "B")
+
+    constraints = {
+        # A vowel that is neither open nor raised is as it was in the input.
+        "keep": per_slot(lambda i, o: int(not (i["open"] or i["raised"]) and label(i["back"]) != label(o["back"]))),
+        "fill": per_slot(lambda i, o: int(is_open(i) and o["back"] is None)),
+        "raise": per_slot(lambda i, o: int(i["raised"] is not None and o["back"] is not None)),
+        "harmony": banned_on_tier("back", "FB", "BF")
+        if heard
+        else correspondence(None, agree, lambda i: label(i["back"])),
+        "velar": Machine(False, after_velar),
+        "no_front": per_slot(lambda i, o: int(label(o["back"]) == "F")),
+    }
+    constraints = {n: c for n, c in constraints.items() if n not in without}
+    tiers = {"back": [None, "F", "B"], "open": [None, "A"], "dorsal": [None, "K", "Q"], "raised": [None, "r"]}
+    return FragmentGrammar(tiers, {"back": [None, "F", "B"]}, constraints)
+
+
+_UYGHUR = ("keep", "fill", "raise", "harmony", "velar", "no_front")
+_UYGHUR_ODD = frozenset({"6a", "6b", "6c", "38d", "p7b", "11a", "11b", "11c", "15c", "15e"})
+
+
 def _tlingit(without=()):
     """Slots are syllables. The morph tier gives the kind of stem (n, b) and of suffix (o, c)."""
 
@@ -548,6 +587,26 @@ def models():
                 "Estigarribia's descriptions, not a published ranking",
                 _guarani(unstressed_only=True),
                 _GUARANI,
+            ),
+        },
+        "uyghur": lambda: {
+            "input-trigger": Analysis(
+                "A suffix vowel agrees with the last front or back vowel of the input, even one that was raised to i "
+                "or e. Without such a vowel it is front after a velar, and otherwise back. Built here from the "
+                "description of Mayer, McCollum and Eziz, not a published ranking",
+                _uyghur(heard=False),
+                _UYGHUR,
+                # Roots that take the suffix their own sounds do not lead to: four with only i and e, the verb of iz
+                # "trace", and three where a uvular wins over the vowel. Then two suffixes with a front vowel of
+                # their own. No label for them pays (lit/language-log.md, round 1).
+                _UYGHUR_ODD,
+            ),
+            "output-trigger": Analysis(
+                "The same as input-trigger, but a suffix vowel agrees with the last front or back vowel that is "
+                "heard. Fails after most raised vowels",
+                _uyghur(heard=True),
+                _UYGHUR,
+                _UYGHUR_ODD | {"p18b", "p19a", "37f", "37h"},
             ),
         },
         "tlingit": lambda: {

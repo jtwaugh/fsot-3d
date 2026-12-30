@@ -58,6 +58,7 @@ Must never import from `src/fsot`.
 | `tools/score.py` | Prices every model in bits, against shuffled outputs and against its rivals |
 | `tools/templates.py` | The constraint templates every language shares, their price, and each constraint stated with them |
 | `tools/labels.py` | Which labels we made up, and the price of each. A new tier needs a line here |
+| `tools/uyghur_repairs.py` | Prices the repairs and cut-down grammars tried for Uyghur |
 | `tools/rivals.py` | The smallest Kinyarwanda verb that rival rules disagree on |
 | `tools/push_public.sh` | Pushes to the public repository. Use it instead of `git push` |
 | `tests/test_engine.py` | The engine against `checker/brute.py` |

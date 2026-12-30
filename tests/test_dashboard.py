@@ -101,7 +101,7 @@ class Dashboard(unittest.TestCase):
                         if c["name"] in other:
                             same = c["about"] == other[c["name"]]["about"]
                             self.assertEqual(c == other[c["name"]], same, (a["id"], b["id"], c["name"]))
-        self.assertEqual(pairs, 8)
+        self.assertEqual(pairs, 9)
 
     def test_each_word_cites_the_publication_it_was_copied_from(self):
         named = {}

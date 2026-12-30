@@ -106,6 +106,14 @@ STATEMENTS = {
         "spread_from_onset": [("next", "!out.nasal", "onset+ & domain-")],
         "ident": [("no", "!nasal~")],
     },
+    "uyghur": {
+        "keep": [("no", "!open & !raised & !back~")],
+        "fill": [("no", "open & !raised & !out.back")],
+        "raise": [("no", "raised & out.back")],
+        "harmony": [("each", "back", ("run", "every", "in.back:$", "in.back & !in.back:$", "out.back & !out.back:$"))],
+        "velar": [("after", "dorsal:K", "out.back:B")],
+        "no_front": [("no", "out.back:F")],
+    },
     "tlingit": {
         "stem": [("no", "morph:n & !tone~")],
         "clash": [("next", "out.tone:H", "out.tone:H & morph+o | out.tone:H & morph+c")],
@@ -142,6 +150,9 @@ STATEMENTS["tlingit-dictionary"] = STATEMENTS["tlingit"]
 
 # Statements of one analysis that differ from its language's.
 OWN = {
+    ("uyghur", "output-trigger"): {
+        "harmony": [("tier", "back", "F", "B"), ("tier", "back", "B", "F")],
+    },
     ("western-bade", "derived-link"): {
         "no_H_on_voiced": [("no", "out.tone:H & laryngeal:D & !in.tone:H")],
         "no_L_on_voiceless": [("no", "out.tone:L & laryngeal:T & !in.tone:L")],

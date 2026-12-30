@@ -71,6 +71,18 @@ ABOUT = {
         "nonfinal": "No H spread onto the last mora of a word that does not end its phrase.",
         "spread": "An H on every mora. One violation per toneless mora.",
     },
+    "uyghur": {
+        "keep": "A vowel keeps its backness, unless it is an open suffix vowel or was raised.",
+        "fill": "An open suffix vowel comes out front or back.",
+        "raise": "A raised vowel comes out as i or e, which are neither front nor back here.",
+        "harmony": "A vowel agrees with the last front or back vowel of the input, its own slot included. i and e are "
+        "skipped.",
+        "velar": "No back vowel after a syllable with a fixed k or g.",
+        "no_front": "No front vowel, so an open vowel is back if nothing else decides.",
+    },
+    "uyghur/output-trigger": {
+        "harmony": "No front and back vowel next to each other on the backness tier. i and e are not on it.",
+    },
     "paraguayan-guarani/unstressed-target": {
         "spread_from_vowel": "No unstressed oral syllable before a nasal vowel in the same word or suffix.",
         "spread_from_onset": "No unstressed oral syllable before a nasal consonant in the same word or suffix.",
