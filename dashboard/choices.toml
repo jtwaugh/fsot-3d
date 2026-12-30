@@ -138,7 +138,7 @@ values = [6.98, 4.92]
 [[choice]]
 id = "tsua"
 title = "Why does ‘moon’ keep its high tone in Tsua?"
-question = "In Tsua, a click language of Botswana (a separate test case outside our 11-language database), certain consonants lower a following high pitch (tone). Of 212 base words (roots) where lowering is expected, 41 resist it. Should a learner store a tone directly, attach a plain dictionary mark saying “do not lower”, or memorize a vanished sound nobody hears?"
+question = "In Tsua, a click language of Botswana (entered as a diachronic cline source), certain consonants lower a following high pitch (tone). Of 212 base words (roots) where lowering is expected, 41 resist it. Should a learner store a tone directly, attach a plain dictionary mark saying “do not lower”, or memorize a vanished sound nobody hears?"
 status = "measurement"
 unit = "bits"
 codes = ["Rules written as strings of symbols", "Rules written as tables of sound properties"]
@@ -150,10 +150,10 @@ Across the 212 base words (roots) in Mathes’s 2015 counts where lowering is ex
 
 So history explains where the split came from, without obliging a modern speaker to store the vanished sound.
 
-Eleven of the 41 exceptions are predictable, because roots with two high tones are never lowered. Whether the other 30 follow from the rest of the root is unknown, since the full root list is unpublished; we worked from Mathes’s published counts. Tsua is a separate test case outside our 11-language database.
+Eleven of the 41 exceptions are predictable, because roots with two high tones are never lowered. Whether the other 30 follow from the rest of the root is unknown, since the full root list is unpublished; we worked from Mathes’s published counts, and 40 of his printed roots are entered in the database as a diachronic cline source (15 unavoidable clashes even with every present-day layer).
 """
 source = "lit/tsua.md"
-words = []
+words = ["tsua/M15-T25-3", "tsua/M15-T28-10", "tsua/M15-T25-10", "tsua/M15-T28-1"]
 [[choice.options]]
 name = "Store a tone"
 detail = "length of the rule it needs"

@@ -1,0 +1,473 @@
+# Tsua (Kalahari Khoe, Botswana): a diachronic cline entry (SPEC 7, entry_kind = "cline").
+#
+# Tsua roots do not alternate synchronically, so every input tone H below is Mathes's (2014, 2015)
+# historical/underlying reconstruction (confirmed against Gǀui and Kua cognates). Entered here as a
+# cline counterpart to Bade and Tsonga (live depressor triggers) to show the phonemicized stage where
+# the triggering contrast (nasal vs voiced click) has merged while the tonal split survives.
+#
+# Coding decisions:
+# - Two moras per root (`slot = "mora"`), matching Mathes 2015's two-TBU root melodies:
+#   HH, HM, HL (unlowered) and DH-M, DH-L (lowered, written `DH M` and `DH L`).
+# - `onset` marks the present-day initial consonant class (`V` = voiced obstruent/click; `N` = surviving
+#   nasal click). Nothing encodes the vanished historical nasal on `V` roots, so unlowered exceptions
+#   (e.g. ɡǁóē 'moon') and lowered roots (e.g. ɡǁuu 'chest') share identical present-day input rows.
+# - All 40 forms are copied from lit/economy/tsua.toml, verified from page images of Mathes (2014, 2015).
+
+[language]
+name = "Tsua"
+family = "Khoe-Kwadi (Kalahari Khoe)"
+slot = "mora"
+surface = "tone"
+entry_kind = "cline"
+source = "Mathes 2014, Tonal depressor effects in Tsua, TAL 2014, https://www.isca-archive.org/tal_2014/mathes14_tal.pdf (M14, page); Mathes 2015, Consonant-Tone Interaction in the Khoisan Language Tsua, NYU dissertation, https://ling.auf.net/lingbuzz/002725 (M15, page)"
+read = "Mathes 2014 pp. 2-4 and Mathes 2015 Tables 22-28 (pp. 122-130) and lists 24-34 (pp. 112-143), from page images."
+
+[language.tiers]
+tone = ["H", "M", "L", "DH"]
+onset = ["V", "N"]
+
+# --- Lowered roots after a voiced obstruent (applies: H -> DH) ---
+
+[[form]]
+id = "M15-T28-1"
+page = "130"
+gloss = "aardvark"
+printed = "ɡoo (DH-L)"
+tone = "H L"
+onset = "V ."
+out = "DH L"
+kind = "applies"
+note = "Underlying H reconstructed from melody class (Table 28); forms a near-minimal pair with ɡóō 'to be silent'."
+
+[[form]]
+id = "M15-T28-2"
+page = "130"
+gloss = "to throw"
+printed = "ɡam (DH-L)"
+tone = "H L"
+onset = "V ."
+out = "DH L"
+kind = "applies"
+note = "Underlying H reconstructed (Table 28)."
+
+[[form]]
+id = "M15-T28-3"
+page = "130"
+gloss = "to thatch"
+printed = "ɡari (DH-L)"
+tone = "H L"
+onset = "V ."
+out = "DH L"
+kind = "applies"
+note = "Underlying H reconstructed (Table 28)."
+
+[[form]]
+id = "M15-T28-4"
+page = "130"
+gloss = "to blow"
+printed = "ɡum (DH-L)"
+tone = "H L"
+onset = "V ."
+out = "DH L"
+kind = "applies"
+note = "Underlying H reconstructed (Table 28)."
+
+[[form]]
+id = "M15-T28-5"
+page = "130"
+gloss = "kudu"
+printed = "dua (DH-L)"
+tone = "H L"
+onset = "V ."
+out = "DH L"
+kind = "applies"
+note = "Underlying H reconstructed (Table 28)."
+
+[[form]]
+id = "M15-T28-6"
+page = "130"
+gloss = "eland"
+printed = "duu (DH-L)"
+tone = "H L"
+onset = "V ."
+out = "DH L"
+kind = "applies"
+note = "Underlying H reconstructed (Table 28)."
+
+[[form]]
+id = "M15-T28-7"
+page = "130"
+gloss = "steenbok"
+printed = "ɡãĩ (DH-M)"
+tone = "H M"
+onset = "V ."
+out = "DH M"
+kind = "applies"
+note = "Underlying H reconstructed (Table 28)."
+
+[[form]]
+id = "M15-T28-8"
+page = "130"
+gloss = "rope; trapping string"
+printed = "ɡui (DH-M)"
+tone = "H M"
+onset = "V ."
+out = "DH M"
+kind = "applies"
+note = "Underlying H reconstructed (Table 28)."
+
+[[form]]
+id = "M15-T28-9"
+page = "130"
+gloss = "thorn"
+printed = "ɡǁam (DH-M)"
+tone = "H M"
+onset = "V ."
+out = "DH M"
+kind = "applies"
+note = "Underlying H reconstructed (Table 28)."
+
+[[form]]
+id = "M15-T28-10"
+page = "130"
+gloss = "chest"
+printed = "ɡǁuu (DH-M)"
+tone = "H M"
+onset = "V ."
+out = "DH M"
+kind = "applies"
+note = "Underlying H reconstructed (Table 28). Direct clash with ɡǁóē 'moon' on present-day onset and tone rows."
+
+[[form]]
+id = "M15-24a"
+page = "112"
+gloss = "Silver tree"
+printed = "ɡǀaa (DH-L)"
+tone = "H L"
+onset = "V ."
+out = "DH L"
+kind = "applies"
+note = "Underlying H reconstructed (list 24)."
+
+[[form]]
+id = "M15-24b"
+page = "112"
+gloss = "ash"
+printed = "ɟoa (DH-L)"
+tone = "H L"
+onset = "V ."
+out = "DH L"
+kind = "applies"
+note = "Underlying H reconstructed (list 24)."
+
+[[form]]
+id = "M15-25a"
+page = "113"
+gloss = "to put in smoothly"
+printed = "ɡǀaa (DH-M)"
+tone = "H M"
+onset = "V ."
+out = "DH M"
+kind = "applies"
+note = "Underlying H reconstructed (list 25)."
+
+[[form]]
+id = "M15-33a"
+page = "141"
+gloss = "tongue"
+printed = "dam (DH-M)"
+tone = "H M"
+onset = "V ."
+out = "DH M"
+kind = "applies"
+note = "Underlying H reconstructed (list 33)."
+
+[[form]]
+id = "M15-34a"
+page = "143"
+gloss = "to burn (transitive)"
+printed = "dao (DH-L)"
+tone = "H L"
+onset = "V ."
+out = "DH L"
+kind = "applies"
+note = "Underlying H reconstructed (list 34)."
+
+# --- Unlowered exceptions after a voiced obstruent (blocked: H stays H despite V onset) ---
+
+[[form]]
+id = "M15-T25-1"
+page = "124"
+gloss = "rock; stone"
+printed = "ɡǁúá (HH)"
+tone = "H H"
+onset = "V ."
+out = "H H"
+kind = "blocked"
+note = "Voiced onset, unlowered; nasal cognate in Kua/Gǀui (Table 25). HH roots also never lower."
+
+[[form]]
+id = "M15-T25-2"
+page = "124"
+gloss = "oil"
+printed = "ɡǁúì (HL)"
+tone = "H L"
+onset = "V ."
+out = "H L"
+kind = "blocked"
+note = "Voiced onset, unlowered; nasal cognate in Kua/Gǀui (Table 25)."
+
+[[form]]
+id = "M15-T25-3"
+page = "124"
+gloss = "moon"
+printed = "ɡǁóē (HM)"
+tone = "H M"
+onset = "V ."
+out = "H M"
+kind = "blocked"
+note = "Voiced onset, unlowered; reconstructed nasal click *ŋǁóē (Table 25). Clashes with ɡǁuu 'chest'."
+
+[[form]]
+id = "M15-T25-4"
+page = "124"
+gloss = "fat"
+printed = "ɡǁúì (HL)"
+tone = "H L"
+onset = "V ."
+out = "H L"
+kind = "blocked"
+note = "Voiced onset, unlowered; nasal cognate in Kua/Gǀui (Table 25)."
+
+[[form]]
+id = "M15-T25-5"
+page = "124"
+gloss = "nephew; niece"
+printed = "ɡǁóò rì (HL)"
+tone = "H L"
+onset = "V ."
+out = "H L"
+kind = "blocked"
+note = "Melody taken from the first two vowels (Table 25)."
+
+[[form]]
+id = "M15-T25-6"
+page = "124"
+gloss = "old; to age"
+printed = "ɡǁáò (HL)"
+tone = "H L"
+onset = "V ."
+out = "H L"
+kind = "blocked"
+note = "Voiced onset, unlowered; nasal cognate in Kua/Gǀui (Table 25)."
+
+[[form]]
+id = "M15-T25-7"
+page = "124"
+gloss = "to carry on the shoulder"
+printed = "ɡǁálò (HL)"
+tone = "H L"
+onset = "V ."
+out = "H L"
+kind = "blocked"
+note = "Voiced onset, unlowered; nasal cognate in Kua/Gǀui (Table 25)."
+
+[[form]]
+id = "M15-T25-8"
+page = "124"
+gloss = "to count; to read"
+printed = "ɡǁáé (HH)"
+tone = "H H"
+onset = "V ."
+out = "H H"
+kind = "blocked"
+note = "Voiced onset, unlowered; HH melody (Table 25)."
+
+[[form]]
+id = "M15-T25-9"
+page = "124"
+gloss = "there (demonstrative)"
+printed = "ɡǀéè (HL)"
+tone = "H L"
+onset = "V ."
+out = "H L"
+kind = "blocked"
+note = "Voiced onset, unlowered; nasal cognate in Kua/Gǀui (Table 25)."
+
+[[form]]
+id = "M15-T25-10"
+page = "124"
+gloss = "to be silent"
+printed = "ɡóō (HM)"
+tone = "H M"
+onset = "V ."
+out = "H M"
+kind = "blocked"
+note = "Voiced onset, unlowered; nasal cognate in Kua/Gǀui (Table 25). Same segments as ɡoo 'aardvark'."
+
+[[form]]
+id = "M15-T25-11"
+page = "124"
+gloss = "far; to go far away"
+printed = "ɡúù (HL)"
+tone = "H L"
+onset = "V ."
+out = "H L"
+kind = "blocked"
+note = "Voiced onset, unlowered; nasal cognate in Kua/Gǀui (Table 25)."
+
+[[form]]
+id = "M15-T25-12"
+page = "125"
+gloss = "chameleon"
+printed = "ɡárò (HL)"
+tone = "H L"
+onset = "V ."
+out = "H L"
+kind = "blocked"
+note = "Voiced onset, unlowered; nasal cognate in Kua/Gǀui (Table 25)."
+
+[[form]]
+id = "M15-T25-13"
+page = "125"
+gloss = "porcupine"
+printed = "ɡóē (HM)"
+tone = "H M"
+onset = "V ."
+out = "H M"
+kind = "blocked"
+note = "Voiced onset, unlowered; nasal cognate in Kua/Gǀui (Table 25)."
+
+[[form]]
+id = "M15-T25-14"
+page = "125"
+gloss = "to clot; to freeze"
+printed = "ɡárō (HM)"
+tone = "H M"
+onset = "V ."
+out = "H M"
+kind = "blocked"
+note = "Voiced onset, unlowered; nasal cognate in Kua/Gǀui (Table 25)."
+
+[[form]]
+id = "M15-T25-15"
+page = "125"
+gloss = "to spoil"
+printed = "ɡúrī (HM)"
+tone = "H M"
+onset = "V ."
+out = "H M"
+kind = "blocked"
+note = "Voiced onset, unlowered; nasal cognate in Kua/Gǀui (Table 25)."
+
+[[form]]
+id = "M15-T25-16"
+page = "125"
+gloss = "to hide; to bury"
+printed = "ɡáò (HL)"
+tone = "H L"
+onset = "V ."
+out = "H L"
+kind = "blocked"
+note = "Voiced onset, unlowered; nasal cognate in Kua/Gǀui (Table 25)."
+
+[[form]]
+id = "M15-T25-17"
+page = "125"
+gloss = "to pass by"
+printed = "ɡáé (HH)"
+tone = "H H"
+onset = "V ."
+out = "H H"
+kind = "blocked"
+note = "Voiced onset, unlowered; HH melody (Table 25)."
+
+[[form]]
+id = "M15-T25-18"
+page = "125"
+gloss = "hut"
+printed = "dzúū (HM)"
+tone = "H M"
+onset = "V ."
+out = "H M"
+kind = "blocked"
+note = "Voiced onset, unlowered; nasal cognate in Kua/Gǀui (Table 25)."
+
+[[form]]
+id = "M15-T25-19"
+page = "125"
+gloss = "black"
+printed = "ɟúú (HH)"
+tone = "H H"
+onset = "V ."
+out = "H H"
+kind = "blocked"
+note = "Voiced onset, unlowered; HH melody (Table 25)."
+
+[[form]]
+id = "M15-T25-20"
+page = "125"
+gloss = "back; backbone"
+printed = "ɟórō (HM)"
+tone = "H M"
+onset = "V ."
+out = "H M"
+kind = "blocked"
+note = "Voiced onset, unlowered; nasal cognate in Kua/Gǀui (Table 25)."
+
+[[form]]
+id = "M15-T25-21"
+page = "125"
+gloss = "to deny"
+printed = "ɟúē (HM)"
+tone = "H M"
+onset = "V ."
+out = "H M"
+kind = "blocked"
+note = "Voiced onset, unlowered; nasal cognate in Kua/Gǀui (Table 25)."
+
+# --- Surviving nasal clicks before H (control: no lowering expected) ---
+
+[[form]]
+id = "M15-T27-1"
+page = "129"
+gloss = "to scrape"
+printed = "ŋǁáḿ (HH)"
+tone = "H H"
+onset = "N ."
+out = "H H"
+kind = "control"
+note = "Surviving nasal click before H (Table 27)."
+
+[[form]]
+id = "M15-T27-2"
+page = "129"
+gloss = "nighthawk"
+printed = "ŋǁúm̄ (HM)"
+tone = "H M"
+onset = "N ."
+out = "H M"
+kind = "control"
+note = "Surviving nasal click before H (Table 27)."
+
+[[form]]
+id = "M15-T27-3"
+page = "129"
+gloss = "to spray liquid"
+printed = "ŋǁáù (HL)"
+tone = "H L"
+onset = "N ."
+out = "H L"
+kind = "control"
+note = "Surviving nasal click before H (Table 27)."
+
+[[form]]
+id = "M14-3a"
+page = "2"
+gloss = "horn"
+printed = "ŋǁaa (HL)"
+tone = "H L"
+onset = "N ."
+out = "H L"
+kind = "control"
+note = "Surviving nasal click; tone from list (3) heading in Mathes 2014."

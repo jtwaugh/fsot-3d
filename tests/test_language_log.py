@@ -2,6 +2,7 @@
 
 import re
 import sys
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -51,7 +52,11 @@ def problems(text, entered, modelled):
 class LanguageLog(unittest.TestCase):
     def test_the_log_is_complete(self):
         text = (ROOT / "lit/language-log.md").read_text(encoding="utf-8")
-        entered = {p.parent.name for p in ROOT.glob("evidence/*/forms.toml")}
+        entered = {
+            p.parent.name
+            for p in ROOT.glob("evidence/*/forms.toml")
+            if tomllib.loads(p.read_text(encoding="utf-8")).get("language", {}).get("entry_kind", "model") != "cline"
+        }
         self.assertEqual(problems(text, entered, set(models())), [])
 
     def test_gaps_are_noticed(self):

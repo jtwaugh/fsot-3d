@@ -425,7 +425,7 @@ function slotTable(c) {
 // ---- one word
 
 // What the labels stand for. A layer not named here is explained by its own name.
-const TONES = { H: "high pitch", L: "low pitch", M: "mid pitch", HM: "pitch falling from high to mid", ML: "pitch falling from mid to low", MLM: "pitch dipping to low", MHM: "pitch peaking at high" };
+const TONES = { H: "high pitch", L: "low pitch", M: "mid pitch", DH: "depressed (lowered) high pitch", HM: "pitch falling from high to mid", ML: "pitch falling from mid to low", MLM: "pitch dipping to low", MHM: "pitch peaking at high" };
 const SUFFIXES = { o: "suffix ending in a vowel", c: "suffix ending in a consonant" };
 const LABELS = {
   tone: TONES, stress: { S: "stressed" }, nasal: { N: "nasal" }, onset: { M: "starts with a nasal consonant" },
@@ -437,6 +437,7 @@ const LABELS = {
   "tlingit morph": { b: "stem that gives up its high tone to a suffix", n: "any other stem", ...SUFFIXES },
   "tlingit-dictionary morph": { b: "stem that gives up its high tone to a suffix", n: "stem that keeps its high tone", ...SUFFIXES },
   "tsonga laryngeal": { V: "voiced stop", B: "breathy consonant", A: "aspirated consonant" },
+  "tsua onset": { V: "voiced obstruent or click", N: "surviving nasal click" },
   "western-bade laryngeal": { D: "voiced consonant", T: "voiceless consonant", G: "glottalized consonant" },
   "itunyoso-triqui syllable": { s: "stressed, final", w: "just before the stress", x: "earlier" },
 };
@@ -1017,7 +1018,7 @@ function start() {
 
       stage("step-5", "05", "Compression only filters; history supplies the differences",
         h("p", {}, "Economy filters; it does not create. Counting bits only sees today’s words and asks what compresses them. If layers and sound features are not switched on from an inborn universal menu, something else has to supply the raw distinctions: history and the physics of speech."),
-        h("p", {}, "Look at ", h("b", {}, "Tsua"), "—a separate test case outside our 11-language database—a ", h("b", {}, "click"), " language (using sharp suction consonants made with the tongue) spoken in Botswana (", go("choice-tsua", "why ‘moon’ keeps its high tone"), "). Normally, voiced clicks in Tsua lower a following high pitch. Yet “moon” starts with the exact same voiced click as “chest” today and keeps its high pitch. Comparing Tsua with closely related click languages Gǀui and Kua, linguist Timothy Mathes (2014, 2015) reconstructed that “moon” once began with a ", h("i", {}, "nasal"), " click—still heard in Gǀui and Kua—which did not lower pitch:"),
+        h("p", {}, "Look at ", h("b", {}, "Tsua"), "—entered in our database as a diachronic cline source (40 printed roots, ", go("word-tsua-M15-T25-3--structure--3d", "spin ‘moon’ in 3D"), ")—a ", h("b", {}, "click"), " language (using sharp suction consonants made with the tongue) spoken in Botswana (", go("choice-tsua", "why ‘moon’ keeps its high tone"), "). Normally, voiced clicks in Tsua lower a following high pitch. Yet “moon” starts with the exact same voiced click as “chest” today and keeps its high pitch. Comparing Tsua with closely related click languages Gǀui and Kua, linguist Timothy Mathes (2014, 2015) reconstructed that “moon” once began with a ", h("i", {}, "nasal"), " click—still heard in Gǀui and Kua—which did not lower pitch:"),
         table(["Related (Gǀui, Kua)", "Modern Tsua", "Meaning", "What happened"], [
           [h("span", { class: "ipa" }, "ŋǁóē"), h("span", { class: "ipa" }, "ɡǁóē"), "moon", "Nasal click merged into voiced click; high pitch survived."],
           [h("span", { class: "ipa" }, "ɡǁuu"), h("span", { class: "ipa" }, "ɡǁuu"), "chest", "Voiced click lowered the following pitch as usual."],

@@ -72,6 +72,23 @@ class ArchitectureScripts(unittest.TestCase):
             self.assertGreater(mir, flat)
             self.assertAlmostEqual(mir - att, 1.0, places=6)
 
+    def test_tsua_cline_loads_and_shows_unavoidable_clashes(self):
+        lang, forms = evidence.load(ROOT / "evidence" / "tsua" / "forms.toml")
+        self.assertEqual(lang["entry_kind"], "cline")
+        self.assertEqual(len(forms), 40)
+        # 'moon' and 'chest' share identical present-day input rows yet different outputs
+        by_id = {f["id"]: f for f in forms}
+        moon, chest = by_id["M15-T25-3"], by_id["M15-T28-10"]
+        self.assertEqual((moon["tone"], moon["onset"]), (chest["tone"], chest["onset"]))
+        self.assertNotEqual(moon["out"], chest["out"])
+
+    def test_replay_exact_permutations_invariant(self):
+        replay = load_script("replay")
+        stats, p_m2_m5, _, total = replay.part_b_permutations()
+        self.assertEqual(total, 362880)
+        self.assertEqual(p_m2_m5, 0.0)
+        self.assertEqual(stats["M1_nonlocal"]["median"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
