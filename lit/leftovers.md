@@ -4,7 +4,10 @@ Written 2026-12-28. A search over extra tiers and constraints, with a grammar fo
 
 **Adopted the same day:** the *vowel* and *last word* tiers with their three constraints, in the Bemba model. It now gets 85 of 96, and 20 of the 28 forms are still missed. The other groups were not adopted.
 
-**Two simpler accounts were found later that day** while writing `remaining-20.md`, which explains the 20 for a general reader. Neither is adopted. The eleven Bemba forms need one label, *noun*, and two constraints, with no word marked. Giving Tlingit *tú* the label of the determiners swaps three dictionary misses for one.
+**Later the same day**, while writing `remaining-20.md`, which explains the 20 for a general reader:
+
+- **Bemba, adopted:** a *noun* tier and two constraints, with no word marked. The model now gets 96 of 96. The label first tried, all nouns, was **killed** by *kafúndisha* "teacher" (BK13-20a), so it marks only nouns not built from a verb. The constraint on nouns is tentative.
+- **Tlingit, adopted:** a second dictionary supports giving *tú* the label of the stems that keep their H, and *áa-náx̱* is now entered in its full form. The dictionary set goes from four misses to one, *tú-dáx̱*, which looks like a slip in the source. Crippen's one miss moves from 51a to 5a. No extra tier was needed. The tables below, and the scripts, use the earlier coding.
 
 **Question.** For each form that the best listed analysis misses, which extra tier would fix it, and how few new constraints would that take?
 
@@ -12,8 +15,8 @@ Written 2026-12-28. A search over extra tiers and constraints, with a grammar fo
 
 1. **Every group can be fitted.** The five grammars below get all their forms right against every output, not a sample.
 2. **No group can be fitted without a new tier**, within the constraint space below. But the Bemba toneless mora is two groups, and its four adverb forms need only a constraint on the syllable row.
-3. **Fitting is not explaining.** The Bemba vowel loss gives a rule with support on both sides. The Bemba toneless mora has one too, resting on three nouns against one adjective. Crippen's 51a comes down to a mark on a particular word. Kinyarwanda has seven tiers that work equally well, and six more that are circular.
-4. **One form looks like an exception: áa-náx̱.** Without it the dictionary needs two extra labels and one constraint. With it, three of each.
+3. **Fitting is not explaining.** The Bemba vowel loss gives a rule with support on both sides. The Bemba toneless mora has a weaker one, resting on three nouns, and its label was narrowed once to save it. Crippen's 51a comes down to a mark on a particular word. Kinyarwanda has seven tiers that work equally well, and six more that are circular.
+4. **One form looked like an exception: áa-náx̱.** It is now known to be a short variant (see below). Without it the dictionary needs two extra labels and one constraint. With it, three of each.
 
 | Group | Missed | Extra tiers | New constraints | Right |
 |---|---|---|---|---|
@@ -69,8 +72,9 @@ BK13-24a, BK13-24b, BK13-30c, BK13-30d, BK13-31a, BK13-31b, BK13-31c, BK13-33b, 
 - **Both groups at once:** the word class also gets all 96, with five new constraints. Whether four would do was not settled.
 - **Without marking words**, the group splits in two:
   - *Sáaná* and *paanóonó* (4 forms) need no new tier. The mora is the second half of a long vowel right before another H, and one constraint covers it: no spreading there. All 21 such moras in the data stay toneless, though the older constraints already keep 17 of them so.
-  - *Mulámu*, *Búupe* and *shínganga* (7 forms) need a tier. The label *noun*, on nouns whose stem has its own H, works with one constraint: at the end of the utterance such a noun does not spread its H to the last mora. *Mu-kúlu* "big", which does, is an adjective. The label was given by gloss, but the idea came after seeing the forms.
-- **To decide:** more nouns with an H early in the stem, at the end of an utterance. `remaining-20.md` says what each account predicts.
+  - *Mulámu*, *Búupe* and *shínganga* (7 forms) need a tier. The label *noun*, on nouns whose stem has its own H, works with one constraint: at the end of the utterance such a noun does not spread its H to the last mora. *Mu-kúlu* "big", which does, is an adjective.
+  - **Killed: the label on every noun.** The list used in the search left out *ka-fúnd-ish-a* "teacher", which spreads to the end (BK13-20a). With it in, no ranking fits. The model's *noun* tier marks nouns not built from a verb, and leaves out *-limi* "farmer" too. Both cuts were made after seeing the forms. *Kapembuá* fits either way. Whether *Búupe* is built from a verb was not checked.
+- **To decide:** more words with an H early in the stem, at the end of an utterance: plain nouns, nouns built from verbs, adjectives. `remaining-20.md` says what each account predicts.
 
 ## Kinyarwanda
 
@@ -94,22 +98,37 @@ BK13-24a, BK13-24b, BK13-30c, BK13-30d, BK13-31a, BK13-31b, BK13-31c, BK13-33b, 
 - **The one checked:** *áa*; *tú*; all other stems; and *-dáx̱* apart from the other suffixes.
 - Its constraints: no H before a low suffix; *tú* is not L before a suffix other than *-dáx̱*; no H on a suffix other than *-dáx̱* after *áa*.
 - **Without áa-náx̱**, two labels and only the second constraint cover the other three misses (128 of 1,141 labellings; checked in the engine, 39 of 39). Leaving out tú-náx̱ instead saves nothing.
-- So *tú* behaves like an ordinary stem except before *-dáx̱*, and áa-náx̱ may be a contracted form listed on its own. Three labels and three constraints for four forms is close to listing exceptions.
+- So *tú* behaves like an ordinary stem except before *-dáx̱*, and áa-náx̱ is a contracted form. Three labels and three constraints for four forms is close to listing exceptions.
 
-- **A simpler change:** label *tú* like the determiners (n, not b), with the listed ranking. Then tú-g̱áa, tú-dé and tú-náx̱ come out right and tú-dáx̱ is newly wrong, so the misses are tú-dáx̱ and áa-náx̱. The same change in Crippen's data swaps 51a for 5a. `relabel.py` shows this.
+- **A simpler change, since adopted:** label *tú* like the determiners (n, not b), with the listed ranking. Then tú-g̱áa, tú-dé and tú-náx̱ come out right and tú-dáx̱ is newly wrong, so the misses are tú-dáx̱ and áa-náx̱. The same change in Crippen's data swaps 51a for 5a. `relabel.py` shows each change separately.
+
+**Recheck of the sources.** Edwards, *Dictionary of Tlingit* (Sealaska Heritage Institute, 2009), Table 1, PDF p. 20, read from the page image:
+
+| Stem | -dé | -dáx̱ | -náx̱ |
+|---|---|---|---|
+| *á* | L H | L H | short, L L |
+| *ká* | L H | L H | short, L L, or L H |
+| *yá* "face" | L H | L H | short, L L, or H H |
+| *tú* | H L | H H | H H |
+
+- *Tú* is a relational noun there too, so the label had followed the word class correctly. But the class that lowers is *á, ká, yá* "face", not all relational nouns. This is a list confirmed by a second source, not a class found without the tones.
+- *Tú-dáx̱* is H H, as the determiner label predicts. Twitchell has *tóodáx̱* on pp. 111, 175, 188, 306 and 341, and *toodáx̱* only on p. 224.
+- *Anax̱* has company in *kanax̱* and *yanax̱*, and Twitchell prints the full *aanáx̱* (L H, what the model gives) on p. 33. Our rows have the full variant for *ká* and *yá* and the short one for *á*.
+- **Adopted 2026-12-28.** *Tú* is now n and *áa-náx̱* is entered in full, so the one dictionary miss is p. 224's *toodáx̱*, kept as printed. The ranking and constraints did not change.
 
 ## Tlingit, Crippen
 
 - **51a** conflicts with 46 when stems are not told apart. One stem label and one constraint (no H on a suffix after *tú*) fix it.
 - 1,024 of 2,054 one-label splits work, all on stems. Splitting suffixes alone never does. The data separate 51a's stem from 46's and say nothing about which is special.
-- In both sources *tú* is the odd stem, but the sources disagree on *tú-dáx̱*: H L in Crippen, L H in the dictionary.
+- In both sources *tú* is the odd stem, but the sources disagree on *tú-dáx̱*: H L in Crippen, L H in the dictionary's own entry, H H elsewhere in it and in Edwards.
+- 5a may not be *tú* "inside": Twitchell lists "inner being, mind" as a separate noun (p. 225).
 
 ## Running it
 
 | Command | Time | What it does |
 |---|---|---|
 | `python3 lit/leftovers/search.py tlingit dictionary kinyarwanda bemba` | up to about 1.5 minutes each, Bemba nearly 3 | The search. Name one or more |
-| `python3 lit/leftovers/relabel.py` | a second | Tlingit *tú* labelled as a determiner |
+| `python3 lit/leftovers/relabel.py` | a second | Tlingit misses before and after each of the two changes |
 | `python3 lit/leftovers/verify.py` | about 2 minutes | The grammars above against every output |
 | `python3 lit/leftovers/refine.py loss vowel last` | about 40 seconds | Search, check, add the wrong winners, repeat |
 | `python3 lit/leftovers/refine.py all vowel last low` | about 9 minutes | The same for all 96 Bemba forms |

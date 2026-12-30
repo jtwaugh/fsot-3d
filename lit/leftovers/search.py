@@ -31,7 +31,23 @@ POP = bytes(bin(b).count("1") for b in range(256))
 
 def load(folder):
     data = tomllib.loads((ROOT / "evidence" / folder / "forms.toml").read_text(encoding="utf-8"))
-    return [f for f in data["form"] if not f.get("needs")]
+    return as_searched(folder, [f for f in data["form"] if not f.get("needs")])
+
+
+def as_searched(folder, forms):
+    """The Tlingit forms as they were coded when the search was run, on 2026-12-28. Later that day tú was
+    relabelled from b to n, and áa-náx̱ was entered in its full form."""
+    if folder.startswith("tlingit"):
+        for f in forms:
+            if f["id"].startswith("tú-") or f["id"] in ("5a", "51a"):
+                assert f["morph"].startswith("n "), f["id"]
+                f["morph"] = "b" + f["morph"][1:]
+            if f["id"] == "áa-náx̱":
+                assert f["out"] == "L H"
+                f["out"] = "L L"
+                if "target" in f:  # as tools/evidence.py reads it
+                    f["target"] = ("L", "L")
+    return forms
 
 
 # --- the search ---------------------------------------------------------------
@@ -391,7 +407,8 @@ def kinyarwanda():
 ROOT_H = ("mulámu", "mu-lámu", "Búupe", "shínganga", "sáaná", "paanóonó")  # words that keep a toneless mora
 LOW = {"mulámu": 2, "mu-lámu": 2, "Búupe": 2, "shínganga": 4, "sáaná": 1, "paanóonó": 3}  # and where, from 0
 VOWEL = "aeiouáéíóú"
-# Nouns whose stem has an H of its own, chosen by gloss and not by output.
+# Nouns not built from a verb whose stem has an H of its own. ka-fúnd-ish-a "teacher" is left out: it spreads to
+# the end (BK13-20a), and with it in, no ranking fits. So the list was not chosen by gloss alone.
 NOUNS = ("mulámu", "mu-lámu", "Búupe", "shínganga", "í-ci-báta", "í-ci-paapá", "ú-lu-tandá", "Kapembuá", "cuulá")
 ADVERB_FORMS = {"BK13-24a", "BK13-24b", "BK13-30c", "BK13-30d"}
 

@@ -5,8 +5,10 @@
 # Gaps: one tone conditions another here, and no second tier of sounds is known to interact. The source names
 # two exceptions, adessive -ḡaa (always low) and some perlatives -náx̱ (p. 61), but no example of a
 # suffix staying put after a like tone was found in it. No form is therefore marked "blocked".
-# The four morph labels were added after the forms had been read, to state a model. They follow the word
-# class and the spelling, not the outcome: (51a) is b like (5a), though it goes the other way.
+# The four morph labels were added after the forms had been read, to state a model. b is a stem
+# that gives up its H to a suffix, n one that keeps it. tú was b until 2026-12-28, as a relational noun. It is
+# now n in (5a) and (51a), as in evidence/tlingit-dictionary, because Edwards's dictionary (2009) has it keeping
+# its H before every suffix. (5b) is b as a relational noun, but has no H to lose. (5a) goes the other way and is left as printed.
 # Vowel length also changes in many of these words and is not in the rows.
 # The source is a draft marked not for distribution. Cite it, and do not copy it into this repository.
 
@@ -20,7 +22,7 @@ read = "pp. 48, 61-62, 64, 68, 145-146, 151, 162-165, 172 and 195, 2026-12-23"
 
 [language.tiers]
 tone = ["H", "L"]
-morph = ["n", "b", "o", "c"]  # stem: b relational noun or the pronoun á, n any other; suffix: o ends in a vowel, c in a consonant
+morph = ["n", "b", "o", "c"]  # stem: b gives up its H, n keeps it; suffix: o ends in a vowel, c in a consonant
 
 [[form]]
 id = "5a"
@@ -28,10 +30,10 @@ page = 48
 gloss = "my insides"
 printed = "tú-ÿí -> tuːwú"
 tone = "H H"
-morph = "b o"
+morph = "n o"
 out = "L H"
 kind = "applies"
-note = "The stem is lowered and the suffix stays high, against the rule on p. 61. Surface form printed in phonemic transcription."
+note = "The stem is lowered and the suffix stays high, against the rule on p. 61 and unlike (51a). It may be another word: Twitchell's dictionary (p. 225) lists 'inner being, mind' as a separate noun. Surface form printed in phonemic transcription."
 
 [[form]]
 id = "5b"
@@ -102,10 +104,10 @@ page = 151
 gloss = "from inside"
 printed = "tú-dáx̱ -> tóodax̱"
 tone = "H H"
-morph = "b c"
+morph = "n c"
 out = "H L"
 kind = "applies"
-note = "Same stem as (5a), which goes the other way."
+note = "The source gives the same stem in (5a), which goes the other way."
 
 [[form]]
 id = "51b"

@@ -82,13 +82,13 @@ ABOUT = {
         "ident": "No syllable changes between oral and nasal.",
     },
     "tlingit": {
-        "stem": "A stem that is not a relational noun or the pronoun á keeps its tone.",
+        "stem": "A stem keeps its tone, unless it is one of the few that give way to a suffix.",
         "clash": "No H on a suffix right after an H.",
         "suffix": "A suffix keeps its tone.",
         "ident": "Every slot keeps its tone. The forms do not show that this is needed.",
     },
     "tlingit-dictionary": {
-        "stem": "A determiner keeps its tone.",
+        "stem": "A stem keeps its tone, unless it is one of the few that give way to a suffix.",
         "closed": "A suffix that ends in a consonant keeps its tone.",
         "clash": "No H on a suffix right after an H.",
         "suffix": "A suffix keeps its tone.",

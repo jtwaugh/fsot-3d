@@ -3,9 +3,18 @@
 # H or L on each syllable; unmarked vowels are L. Inputs are the source's own bracketed analysis.
 # The source states that suffixes ending in a consonant are high, and that those ending in a vowel take the tone
 # opposite to the vowel before them (pp. 51, 56, 86, 179). Stem lowering is seen only in the forms.
-# n is what the source calls a determiner; b is a relational base, or the pronoun á.
+# b is a stem that gives up its H to a suffix, n one that keeps it. n holds the source's determiners, and tú.
+# b holds the pronoun á and the relational bases ká, yá "face" and jee (jee has no H to lose).
+# The source calls tú a relational base as well. It is n because of how it behaves: see below.
 # -wu is analysed as L in most entries and as H in jeewú, and is entered as the source has it.
 # Vowel length also changes and is not in the rows. "+" in the source marks a stem that lengthens.
+# Two entries were changed on 2026-12-28, after the model had missed them. The second source is Edwards,
+# Dictionary of Tlingit, Sealaska Heritage Institute, 2009 (Table 1, PDF p. 20).
+# - tú was b, by word class. In Edwards it keeps its H before every suffix, and only á, ká and yá "face" lower.
+#   So b is a list of stems taken from their tones, which a second source confirms. It is not predicted.
+#   toodáx̱ (p. 224) goes against it and is left as printed. Edwards has tóodáx̱, and so does p. 111 here.
+# - áa-náx̱ was entered in the short form anax̱. It is now in the full form aanáx̱, as ká-náx̱ and yá-face-náx̱
+#   already were.
 # Gaps: only paradigms with a printed analysis are entered, so there are no ordinary nouns here. Variants
 # that lose the suffix vowel (héitx̱, kaax̱) are left out, since they have no slot for its tone.
 
@@ -15,11 +24,11 @@ family = "Na-Dene"
 slot = "syllable"
 surface = "tone"
 source = "Twitchell (ed.), Tlingit Dictionary, 2018-07-23, https://tlingitlanguage.com/wp-content/uploads/2018/07/dictionary.pdf (page = printed page, PDF page less 22), nouns mostly from Leer and verbs from Eggleston"
-read = "suffix entries on pp. 51, 56, 86, 179, 225 and 255, and the paradigms on pp. 16, 40, 103, 105, 122, 132, 224-225, 244, 264-265 and 270, 2026-12-23"
+read = "suffix entries on pp. 51, 56, 86, 179, 225 and 255, and the paradigms on pp. 16, 40, 103, 105, 122, 132, 224-225, 244, 264-265 and 270, 2026-12-23; pp. 33 and 111, 2026-12-28"
 
 [language.tiers]
 tone = ["H", "L"]
-morph = ["n", "b", "o", "c"]  # stem: b relational base or the pronoun á, n determiner; suffix: o ends in a vowel, c in a consonant
+morph = ["n", "b", "o", "c"]  # stem: b gives up its H, n keeps it; suffix: o ends in a vowel, c in a consonant
 
 [[form]]
 id = "hé-dáx̱"
@@ -290,7 +299,7 @@ page = 224
 gloss = "pleasing"
 printed = "[tú+-g̱áa] -tóog̱aa"
 tone = "H H"
-morph = "b o"
+morph = "n o"
 out = "H L"
 kind = "applies"
 
@@ -300,10 +309,10 @@ page = 224
 gloss = "from inside"
 printed = "[tú+-dáx̱] -toodáx̱"
 tone = "H H"
-morph = "b c"
+morph = "n c"
 out = "L H"
 kind = "applies"
-note = "Crippen's (51a) has tóodax̱."
+note = "Entered as printed, though it is the one form with this stem lowered. Crippen's (51a) has tóodax̱. Edwards 2009 has tóodáx̱, and so does this source on p. 111. Perhaps a slip."
 
 [[form]]
 id = "tú-dé"
@@ -311,7 +320,7 @@ page = 225
 gloss = "towards the inside of"
 printed = "[tú+-dé] -tóode"
 tone = "H H"
-morph = "b o"
+morph = "n o"
 out = "H L"
 kind = "applies"
 
@@ -321,10 +330,10 @@ page = 225
 gloss = "through the inside of"
 printed = "[tú+-náx̱] -tóonáx̱"
 tone = "H H"
-morph = "b c"
+morph = "n c"
 out = "H H"
 kind = "blocked"
-note = "Same input rows as tú-dáx̱ and ká-náx̱, which lower the stem."
+note = "Same input rows as tú-dáx̱, which is printed with the stem lowered."
 
 [[form]]
 id = "tú-wu"
@@ -332,7 +341,7 @@ page = 225
 gloss = "located inside"
 printed = "[tú+-wu] -tóowu"
 tone = "H L"
-morph = "b o"
+morph = "n o"
 out = "H L"
 kind = "control"
 
@@ -408,14 +417,14 @@ kind = "applies"
 
 [[form]]
 id = "áa-náx̱"
-page = 16
+page = 33
 gloss = "through it"
-printed = "[áa-náx̱] anax̱"
+printed = "[áa-náx̱] aanáx̱"
 tone = "H H"
 morph = "b c"
-out = "L L"
+out = "L H"
 kind = "applies"
-note = "Both tones are lost."
+note = "The analysis is from p. 16, which prints only the short form anax̱, with no high tone. Page 33 prints both in the same expression."
 
 [[form]]
 id = "áa-wu"

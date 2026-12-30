@@ -90,7 +90,7 @@ Must never import from `src/fsot`.
 | `lit/finnish.md` | The principle applied to Finnish harmony |
 | `lit/tsua.md` | The principle applied to Tsua depression |
 | `lit/score.md` | Whether each grammar is shorter than a list of its forms |
-| `lit/remaining-20.md` | The 20 forms still missed, explained for a general reader |
+| `lit/remaining-20.md` | The last 20 forms missed, explained for a general reader |
 | `lit/leftovers.md` | The forms the listed models get wrong. Its scripts are in `lit/leftovers/` |
 | `lit/cua-prompt.md` | Brief for a new session: Cua. Not run |
 | `lit/khoekhoe-prompt.md` | Brief for a new session: Khoekhoe. Not run |

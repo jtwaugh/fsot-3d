@@ -723,20 +723,18 @@ class Tlingit(unittest.TestCase):
     def test_one_input_with_two_outputs(self):
         # Neither source can be fitted in full over these tiers, whatever the constraints.
         forms = self.sets["tlingit-dictionary"][2]
-        for x, y in (("tú-dáx̱", "tú-náx̱"), ("ká-dé", "tú-dé"), ("ká-náx̱", "áa-náx̱")):
-            self.assertEqual([forms[x][t] for t in self.TIERS], [forms[y][t] for t in self.TIERS])
-            self.assertNotEqual(forms[x]["out"], forms[y]["out"])
-        forms = self.sets["tlingit"][2]
-        self.assertEqual([forms["46"][t] for t in self.TIERS], [forms["51a"][t] for t in self.TIERS])
-        self.assertNotEqual(forms["46"]["out"], forms["51a"]["out"])
+        crippen = self.sets["tlingit"][2]
+        for x, y in ((forms["tú-dáx̱"], forms["tú-náx̱"]), (crippen["5a"], crippen["14a"])):
+            self.assertEqual([x[t] for t in self.TIERS], [y[t] for t in self.TIERS])
+            self.assertNotEqual(x["out"], y["out"])
 
     def test_the_sources_disagree(self):
         x, y = self.sets["tlingit"][2]["51a"], self.sets["tlingit-dictionary"][2]["tú-dáx̱"]
         self.assertEqual([x[t] for t in self.TIERS], [y[t] for t in self.TIERS])
         self.assertEqual((x["out"], y["out"]), ("H L", "L H"))
 
-    def test_only_yaanax_separates_the_two_models(self):
-        """Each model tried on the other source. One Crippen form (73a) tells against the dictionary's model."""
+    def test_two_forms_separate_the_two_models(self):
+        """Each model tried on the other source. Crippen's 51a and 73a tell against the dictionary's model."""
 
         def wrong(grammar, forms):
             out = set()
@@ -747,8 +745,9 @@ class Tlingit(unittest.TestCase):
             return out
 
         crippen, dictionary = (s[2] for s in self.sets.values())
-        self.assertEqual(wrong(_tlingit(), crippen), {"51a", "73a"})
-        blocked = {f"{d}-{s}" for d in ("hé", "wé", "yá", "yú") for s in ("dáx̱", "náx̱")}
+        self.assertEqual(wrong(_tlingit(), crippen), {"5a", "51a", "73a"})
+        blocked = {i for i, f in dictionary.items() if f["kind"] == "blocked"}
+        self.assertEqual(len(blocked), 9)
         misses = self.sets["tlingit-dictionary"][0].misses
         self.assertEqual(wrong(_tlingit(without=("closed",)), dictionary), misses | blocked)
 

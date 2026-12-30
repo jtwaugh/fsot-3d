@@ -1,19 +1,19 @@
-# The 20 words our grammars still get wrong
+# The 20 words our grammars got wrong
 
-Written 2026-12-28. The search behind this is in [leftovers.md](leftovers.md).
+Written 2026-12-28 and updated the same day, after two Bemba rules were added and two Tlingit entries were changed. The search behind this is in [leftovers.md](leftovers.md).
 
-We enter words from published descriptions of tone languages, write a grammar for each language, and check whether the grammar gives the tones the source prints. Across the first grammar we settled on for each data set, 20 forms still come out wrong: 11 in Copperbelt Bemba, 4 in Kinyarwanda and 5 in Tlingit.
+We enter words from published descriptions of tone languages, write a grammar for each language, and check whether the grammar gives the tones the source prints. Across the first grammar we settled on for each data set, 20 forms came out wrong: 11 in Copperbelt Bemba, 4 in Kinyarwanda and 5 in Tlingit. The Tlingit 5 now come out right, but two other Tlingit forms are wrong instead, and the main Kinyarwanda grammar still misses its 4, though three rival versions fit them.
 
 They are not 20 separate problems. They come down to four questions, and the answers so far differ in quality:
 
 | Forms | What goes wrong | Best account so far | What would settle it |
 |---|---|---|---|
-| Bemba, 11 | A high tone spreads one mora too far | A rule about long vowels (4 forms) and a rule about nouns (7) | A few more nouns |
+| Bemba, 11 | A high tone spreads one mora too far | A rule about long vowels (4 forms) and a tentative rule about some nouns (7). Both are now in the grammar | More nouns |
 | Kinyarwanda, 4 | We let a high tone cover three moras; the source has one | Three rules that fit equally well | One verb would rule out one or two of them; the last two may never be separated |
-| Tlingit *tú*, 4 | The wrong half of the word is lowered | *Tú* is in the wrong word class, with one form left over | Rechecking one word |
-| Tlingit *áa-náx̱*, 1 | Both halves are low, not one | An exception | A second word like it |
+| Tlingit *tú*, 4 | The wrong half of the word is lowered | *Tú* belongs with the stems that stay high. A second dictionary agrees, and we have moved it | Mostly settled. Two forms are now missed instead: *toodáx̱*, which looks like a slip, and *tuwú*, which may be another word |
+| Tlingit *áa-náx̱*, 1 | Both halves are low, not one | We had entered a short variant. The full form, now entered, is what our grammar gives | Settled, if the short variants are treated as contractions |
 
-**Bemba is closest to an explanation.** Kinyarwanda needs data we don't have. *Áa-náx̱* may never be more than an exception.
+**The Tlingit words now have the best explanation**, because it comes from a source we had not used. The Bemba rules fit every form but rest on very few words. Kinyarwanda needs data we don't have.
 
 ## What counts as an explanation
 
@@ -25,7 +25,7 @@ Any miss can be repaired by adding a row that marks the troublesome words. That 
 2. it covers more than the words it was invented for;
 3. it makes a prediction that new data could prove wrong.
 
-Every repair below was found after seeing the misses. Fitting them is therefore a consistency check, not evidence. The third test is the one that matters.
+Every repair below was thought of after seeing the misses. Fitting them is therefore a consistency check, not evidence. The third test is the one that matters.
 
 **Notation.** An acute accent (*á*) is a high tone and a grave accent (*à*) a low one. Kinyarwanda marks only the highs. A *mora* is a beat: a short vowel has one, a long vowel two. An underlying form is what the word is built from, before the rules apply.
 
@@ -55,17 +55,25 @@ Our first repair marked the exact mora in each word. It gets everything right an
 | *mulámu* | low high low | mú!lámù | noun |
 | *mu-kúlu* "big" | low high low | mú!kúlú | adjective |
 
-(The *!* is a slight drop in pitch between two highs. The first mora is high because the word before ends high.) The words differ in their part of speech. So label the nouns whose stem has a high tone of its own, and add: *at the end of an utterance, such a noun does not spread its high to its last mora*. With this and the rule for long vowels, the grammar gets **all 96 forms**, and our second, independent program agrees with its scoring.
+(The *!* is a slight drop in pitch between two highs. The first mora is high because the word before ends high.) The words differ in their part of speech, so our first idea was that *nouns hold back*.
 
-This label passes the first test, since anyone can see from a gloss that "doctor" is a noun. It does less well on the second: at the end of an utterance it rests on three nouns, against one adjective. And we don't know *why* nouns would behave this way.
+**That idea is wrong as stated.** Our list of nouns had left out *kafúndisha* "teacher", which spreads its high to the end like any verb (BK13-20a). With it on the list, no order of the rules fits. "Teacher" is built from the verb "teach", so we narrowed the label to nouns **not built from a verb**. The rule is now: *at the end of an utterance, such a noun does not spread its own high to its last mora*.
 
-**What it would take.** Other nouns with a high tone early in the stem, at the end of an utterance. The accounts disagree about them:
+With this and the rule for long vowels, the grammar gets **all 96 forms**, and a second, independent program agrees. Both rules are in the Bemba grammar, and the noun rule is marked tentative there, for three reasons:
 
-| Account | A new noun of this shape | A new adjective of this shape |
-|---|---|---|
-| Nouns hold back | last mora low | last mora high |
-| These three words are exceptions | last mora high | last mora high |
-| *Mu-kúlu* is the exception | last mora low | last mora low |
+- It rests on three nouns that hold back: *mulámu*, *Búupe* and *shínganga*.
+- "Not built from a verb" can be judged without looking at the tones, but we thought of it because of the tones, after a simpler label had failed.
+- *Búupe* may itself come from a verb, "give". We have not checked. If it does, the label fails again.
+
+We also don't know *why* these nouns would behave this way.
+
+**What it would take.** Other words with a high tone early in the stem, at the end of an utterance. The accounts disagree about them:
+
+| Account | A new plain noun | A new noun built from a verb | A new adjective |
+|---|---|---|---|
+| Plain nouns hold back | last mora low | last mora high | last mora high |
+| These three words are exceptions | last mora high | last mora high | last mora high |
+| *Mu-kúlu* and *kafúndisha* are the exceptions | last mora low | last mora low | last mora low |
 
 Two or three of each would go a long way. For the adverbs, the test is any other word with a long vowel that is high on its first half and followed by a high.
 
@@ -112,52 +120,62 @@ One caution. The source prints only the spoken forms, and we built the underlyin
 
 ## Tlingit *tú* "inside": 4 forms, one stem
 
-When a high stem meets a high suffix in Tlingit, one of them usually lowers. Which one depends on the stem. After a determiner such as *yá* "right here", the suffix lowers or nothing does. With a stem like *ká* "top", the stem lowers. *Tú* was entered with the second group, but it mostly acts like the first:
+When a high stem meets a high suffix in Tlingit, one of them usually lowers. Which one depends on the stem. After a determiner such as *yá* "right here", the suffix lowers or nothing does. With a stem like *ká* "top", the stem lowers. We first entered *tú* with the second group, because the dictionary calls both relational bases, but it mostly acts like the first:
 
 | Suffix | *yá* "right here" | *ká* "top" | *tú* "inside" |
 |---|---|---|---|
-| *-dé* "towards" | yáade | kaadé | **tóode** (missed) |
-| *-náx̱* "through" | yáanáx̱ | kaanáx̱ | **tóonáx̱** (missed) |
+| *-dé* "towards" | yáade | kaadé | **tóode** (was missed) |
+| *-náx̱* "through" | yáanáx̱ | kaanáx̱ | **tóonáx̱** (was missed) |
 | *-dáx̱* "from" | yáadáx̱ | kaadáx̱ | toodáx̱ |
 
-The third miss from this source, the dictionary, is *tóog̱aa* "pleasing" (*tú-g̱áa*). It also keeps the stem high.
+The third miss from this source, Twitchell's dictionary, is *tóog̱aa* "pleasing" (*tú-g̱áa*). It also keeps the stem high.
 
-The simplest repair is to move *tú* to the first group. That fixes all three and adds no labels or constraints, but *toodáx̱*, which was right, becomes wrong. So the puzzle shrinks from three forms to one.
+Moving *tú* to the first group fixes all three, but *toodáx̱*, which was right, becomes wrong. If *tú* really belongs with *yá*, that word should be *tóodáx̱*, with both halves high. When we first wrote this, we had not seen that form in either source.
 
-That one form is also where our sources disagree. The dictionary has *toodáx̱* "from inside". Crippen's grammar has *tóodax̱*, which is the fourth miss (51a). Moving *tú* fixes that one too, but Crippen also has *tuwú* "my insides" (5a), with the stem low. That form then becomes wrong, so nothing is gained there.
+**We have now found it, in two places.** Edwards's *Dictionary of Tlingit* (2009), which we had not used before, has a table of these suffixes. It gives *tóodáx̱*, and there *tú* keeps its high before every suffix, while *á*, *ká* and *yá* "face" lower. Twitchell also prints *tóodáx̱* in other entries (pp. 111, 175, 188, 306 and 341). So *toodáx̱* on p. 224 is the odd one out, and may be a slip.
 
-We can fit every *tú* form by treating *tú* as a class of its own, with a special case for *-dáx̱* in the dictionary. That is a class with one member, so it fails the second test.
+What this settles, and what it doesn't:
 
-**What it would take.**
+- *Tú* is a relational noun. We had not misread its word class. What was wrong was our assumption that all relational nouns lower.
+- The group that lowers is a short list of words that speakers must learn. A second dictionary confirms the list, but it was drawn up from the tones, so it fails our first test. It doesn't explain why *ká* lowers and *tú* does not.
+- It is not proof that *toodáx̱* is a mistake. Some speakers may say it.
+- The two dictionaries may share sources, so they are not fully independent.
 
-- **Check "from inside" first.** Is it *toodáx̱*, *tóodax̱*, or both, depending on the speaker or dialect? If *tú* really belongs with *yá*, the dictionary should have *tóodáx̱*, with both halves high. Neither source prints that, so hearing it would be strong support.
-- **Look for other stems that switch sides** depending on the suffix. If *tú* has company, its class is real. If not, it is an exception that speakers simply learn.
+The fourth miss is from Crippen's grammar: *tóodax̱* "from inside" (51a). Moving *tú* fixes that one too, but Crippen also has *tuwú* "my insides" (5a), with the stem low, and that then becomes wrong. The two may not be the same word: Twitchell lists *toowú* "inner being, mind" separately from "inside" (p. 225). If so, 5a is no evidence about *tú* "inside".
+
+**We have now moved *tú* to the group that stays high, in both sources.** The grammar's rules did not change. That fixes the four forms above and leaves two others, which we keep as printed:
+
+- *toodáx̱* "from inside" (Twitchell, p. 224), where the grammar gives *tóodáx̱*, the form Edwards has.
+- *tuwú* "my insides" (Crippen, 5a), where the grammar keeps the stem high.
 
 ## Tlingit *áa-náx̱* "through it": 1 form
 
-The dictionary prints *anax̱* (p. 16), with both halves low. Our grammar gives a low stem and a high suffix, as in the same word's other forms, *aadé* "towards it" and *aadáx̱* "from it". It lowers one of two clashing highs, and nothing pushes it to lower both.
+The dictionary prints *anax̱* (p. 16), with both halves low, and that is what we first entered. Our grammar gives a low stem and a high suffix, *aanáx̱*, as in the same word's other forms, *aadé* "towards it" and *aadáx̱* "from it".
 
-A repair exists, but it needs a label for this one stem and two constraints added just for it. That is an exception with extra steps.
+**That full form exists.** Twitchell prints *aanáx̱* on p. 33, next to *anax̱*, in the same expression for buttoning up a shirt. The other two stems that lower have the same pair:
 
-There is a hint of something better. The vowel is short here and long in *aadé* and *aadáx̱*. The dictionary also has short, toneless variants of two similar words, *-kanax̱* and *-yanax̱*. A short vowel is not enough by itself, since *áwu* "located at it" is short and keeps its high. Still, *anax̱* may be a worn-down form that speakers store whole, and not something the grammar builds.
+| Stem | Full | Short |
+|---|---|---|
+| *á* "it" | aanáx̱ | anax̱ |
+| *ká* "top" | kaanáx̱ | kanax̱ |
+| *yá* "face" | yaanáx̱ | yanax̱ |
 
-**What it would take.** Show that shortening and losing the high go together: find out whether every shortened *-nax̱* word is low throughout, and whether a full form *aanáx̱* also exists. If so, the form belongs in a list of contractions and the grammar is right not to produce it.
+The short forms have a short vowel and no high tone. (Edwards's table also has all three short forms, but prints the full form of *yá* as *yáanáx̱*.) So *anax̱* is not a lone exception. We had entered the full form for *ká* and *yá* and the short one for *á*, and only the short one was missed. We now enter *aanáx̱*, and the grammar gets it right.
+
+Our grammar still doesn't say how the short forms arise. They look like contractions that speakers store whole. The rule to test is that every shortened *-nax̱* word is low throughout.
 
 ## What to do next, in order
 
-1. **Collect more Bemba nouns and adjectives.** This has the best chance of paying off: 11 of the 20 forms, a clear prediction, and only a few words needed. The two rules could go into the Bemba model now, labelled as untested, or wait for the new words.
-2. **Check "from inside" in Tlingit.** It is one word, and the whole puzzle about *tú* in the dictionary now rests on it.
-3. **Look for the Kinyarwanda verb** *tu ra ki mu bon an ir a*, or one like it, in another description or by asking a speaker. Until then, picking one of the three rules would be a guess.
-4. **Leave *áa-náx̱* as a listed exception.**
-
-If all of this went well, 11 Bemba and 4 Kinyarwanda forms would be explained. Some Tlingit forms would probably remain as words that speakers memorize, and a grammar that says so is more honest than one that hides them behind labels.
+1. **Collect more Bemba nouns and adjectives**, and check where *Búupe* comes from. The noun rule makes a clear prediction, and only a few words are needed.
+2. **Look for the Kinyarwanda verb** *tu ra ki mu bon an ir a*, or one like it, in another description or by asking a speaker. Until then, picking one of the three rules would be a guess.
 
 ## How sure we are
 
 - **"No grammar fits" is not a theorem.** It means none of the constraints we searched: every pattern over one or two neighbouring moras or syllables, added to the existing grammar, in any order. For Kinyarwanda the marks were searched with one-mora patterns only.
 - **"Gets all the forms right" is exact for the entered data.** The Bemba and Tlingit winners were scored again by a second program, with no disagreements. The Kinyarwanda ones were checked by that second program alone.
-- **The noun rule is new** and has had less checking than the rest. Which words are nouns was decided from the glosses, by us.
+- **The noun label is ours.** We decided from the glosses and the printed word parts which nouns are not built from a verb. No specialist has checked it.
+- **The Tlingit spellings** that matter here were read off the page images, except those on pp. 175, 188, 306 and 341, which were read from the extracted text.
 
-**Sources.** Bemba: Bickmore & Kula 2013 (BK13) and Kula & Bickmore 2015 (KB15). Kinyarwanda: Goldsmith & Mpiranya. Tlingit: Twitchell's dictionary (2018) and Crippen's draft grammar (2010). Links and page numbers are in `evidence/`.
+**Sources.** Bemba: Bickmore & Kula 2013 (BK13) and Kula & Bickmore 2015 (KB15). Kinyarwanda: Goldsmith & Mpiranya. Tlingit: Twitchell's dictionary (2018), Crippen's draft grammar (2010), and Edwards's [*Dictionary of Tlingit*](https://sealaskaheritage.org/wp-content/uploads/2024/03/Tlingit_dictionary_web-1.pdf) (Sealaska Heritage Institute, 2009; Table 1, page 20 of the PDF). Other links and page numbers are in `evidence/`.
 
 To rerun the checks: `python3 lit/leftovers/verify.py` (about two minutes) and `python3 lit/leftovers/relabel.py`.

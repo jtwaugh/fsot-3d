@@ -86,6 +86,7 @@ class Test:
         marks(form): {tier: one label per slot}."""
         self.surface, self.order, self.new, self.violations, self.marks = surface, order, new, violations, marks
         _, self.forms = evidence.load(ROOT / "evidence" / folder / "forms.toml")
+        search.as_searched(folder, self.forms)
         self.forms = [f for f in self.forms if "fragment" in f and (only is None or f["id"] in only)]
         self.seen = []  # every wrong winner met: (id, graph)
         (labels, free, constraints), more = base_model(make)
@@ -250,7 +251,7 @@ def tlingit(folder, closed, stems, suffixes, new, skip=()):
 L = "low=y out=H"
 LOSS = ["in=none out=not- | word=w* out=H", "in=none out=H* | in=H", "vowel=y last=n out=H"]
 HALF = "in=none syllable=s- out=H | in=H"  # no spreading to the second half of a long vowel before an H
-NOUN = "in=none noun=y out=H | #"  # no spreading to the last mora of the utterance in a noun whose stem has an H
+NOUN = "in=none noun=y out=H | #"  # no spreading to the last mora of the utterance in a listed noun (search.NOUNS)
 V3 = "vowel=y last=n out=H | out=H- | in=none word=w- out=H-"
 GRAMMARS = {
     "bemba": bemba(("vowel", "last", "low"), [L, *LOSS]),

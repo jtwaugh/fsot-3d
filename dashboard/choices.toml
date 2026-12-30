@@ -91,7 +91,7 @@ Our database covers 11 languages in 12 word lists (Tlingit, an Indigenous langua
 
 This was checked exhaustively over every entered word, as we coded it. It is a lower bound: a language with zero forced misses may simply have too few comparable words (words sharing the exact same stored starting form on the target layer). In the last five lists, only 6 of 59 words could be compared at all.
 
-Two cautions. First, our Paraguayan Guarani nasal layer records only nasal vowels and leaves out nasal consonants, so the layer recording the consonant that starts each syllable supplies part of the nasality signal. Second, the Tlingit word-class labels (marking whether a word stem is a noun, pronoun, or determiner) were added after reading the forms, so they had a chance to fit the data.
+Two cautions. First, our Paraguayan Guarani nasal layer records only nasal vowels and leaves out nasal consonants, so the layer recording the consonant that starts each syllable supplies part of the nasality signal. Second, the Tlingit stem labels (marking whether a word stem gives up its high tone to a suffix or keeps it) were added after reading the forms, and one stem was relabelled later, so they had a chance to fit the data.
 """
 source = "lit/economy.md"
 words = []
@@ -107,7 +107,7 @@ verdict = "No. We believed this, tested it, and dropped it."
 body = """
 Given a fixed set of rules, picking one fitting ordering—or one fitting set of weights—out of all possibilities costs `−log₂(p)` bits (yes-or-no answers), where `p` is the share of rankings or weightings that get the words right (for example, 1 in 4 costs 2 bits, and 1 in 8 costs 3 bits). The smaller that share, the more bits you pay.
 
-Our database holds 14 hand-written language grammars across 8 languages, including 2 deliberately weaker test variants that fail to fit (for Western Bade and Guarani) and 3 rival repairs of the Kinyarwanda grammar, added later. Of the remaining 9 main grammars (leaving aside the few known out-of-scope misses in Bemba, Kinyarwanda, and Tlingit), we tested 7 and left out the two largest (Copperbelt Bemba and Kinyarwanda). Strict rankings took fewer bits in four grammars, numerical weights took fewer in two, and one was a tie. The smallest counterexample has just three rules: 0.58 bits for the ranking against 0.42 bits for the weights, because two weaker rules can team up under weighting.
+Our database holds 14 hand-written language grammars across 8 languages, including 2 deliberately weaker test variants that fail to fit (for Western Bade and Guarani) and 3 rival repairs of the Kinyarwanda grammar, added later. Of the remaining 9 main grammars (leaving aside the few known out-of-scope misses in Kinyarwanda and Tlingit), we tested 7 and left out the two largest (Copperbelt Bemba and Kinyarwanda). Strict rankings took fewer bits in four grammars, numerical weights took fewer in two, and one was a tie. The smallest counterexample has just three rules: 0.58 bits for the ranking against 0.42 bits for the weights, because two weaker rules can team up under weighting.
 
 So economy (description length) does not explain strict ranking on its own. Weight shares were estimated from 300,000 random draws per grammar.
 """

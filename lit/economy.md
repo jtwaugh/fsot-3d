@@ -33,23 +33,23 @@ Drop a tier from the input rows and look for two forms that become the same but 
 | Language | Forms | Surface tier alone must miss | All tiers must miss | Smallest sets of extra tiers that do as well as all |
 |---|---|---|---|---|
 | Kinyarwanda | 94 | 7 | 0 | syllable, **or** morph |
-| Copperbelt Bemba | 96 | 10 | 0 | syllable, vowel, and word **or** last |
+| Copperbelt Bemba | 96 | 10 | 0 | syllable, vowel, and word, last **or** noun |
 | Paraguayan Guarani | 59 | 21 | 0 | onset and stress |
-| Tlingit, dictionary | 40 | 16 | 4 | morph |
+| Tlingit, dictionary | 40 | 15 | 1 | morph |
 | Tlingit, Crippen | 18 | 3 | 1 | morph |
 | Tsonga | 29 | 4 | 0 | laryngeal |
 | Western Bade | 23 | 4 | 0 | laryngeal |
 | Triqui, Fuzhou, Taiwanese, Xiamen, Mixtec | 59 | 0 | 0 | nothing shown |
 
 - **Kinyarwanda needs something besides tone, but not a particular tier.** Syllables alone or morphemes alone remove every clash. In five of the seven clashes the stem starts on the same mora, and the third mora is an object marker in one word and the second half of a long tense vowel in the other (`5H-2`, `19Hs-1`). Either tier shows that. Using both has to be argued from economy.
-- **Bemba needs three extra tiers and Guarani two**, given the tiers on offer. For Bemba, *vowel* and *last* were added on 2026-12-28 to fit forms the model missed; *word* and *last* can stand in for each other here. Without those two tiers the count was 1, with syllable and word.
+- **Bemba needs three extra tiers and Guarani two**, given the tiers on offer. For Bemba, *vowel* and *last* were added on 2026-12-28 to fit forms the model missed, and so was *noun*; *word*, *last* and *noun* can stand in for each other here. Without those three tiers the count was 1, with syllable and word.
 - **Phrase (Bemba, Bade) and domain (Guarani) are not forced.** They may still make a grammar shorter.
 - **The five languages with no clash show almost nothing.** Only 6 of their 59 forms, all Triqui, share a surface-tier input with another form, so the rest could not have clashed.
 
 Limits:
 
 - The result is about the rows as coded. A richer input on the surface tier could remove a clash without a new tier. In Guarani the nasal row leaves out nasal consonants, so part of what "onset" supplies is nasality.
-- The Tlingit labels were added after the forms were read, to state a model.
+- The Tlingit labels were added after the forms were read, to state a model. On 2026-12-28 *tú* was moved to the other stem label and *áa-náx̱* entered in full, which took the dictionary's row from 16 and 4 to 15 and 1.
 - No clash does not mean a tier set is enough for any reasonable grammar. With all tiers only 2 of the 94 Kinyarwanda forms share an input (4 without `marker`).
 
 ## The test case

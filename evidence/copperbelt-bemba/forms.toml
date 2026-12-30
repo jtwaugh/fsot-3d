@@ -13,6 +13,10 @@
 # - "vowel" has v on the first mora of a word that starts with a vowel, read off the printed input.
 #   "last" has one element over the last word of the utterance. Both were added on 2026-12-28, after
 #   seeing which forms the model got wrong (lit/leftovers.md).
+# - "noun" has one element over each noun that is not built from a verb. It was added on 2026-12-28 for
+#   the same reason. Nouns were first marked by gloss alone, but ka-fúnd-ish-a "teacher" (BK13-20a) spreads
+#   to the end of the utterance, so nouns built from a verb (that one and -limi "farmer") were then left out.
+#   That cut was made after seeing the outputs. Whether Búupe is itself built from a verb was not checked.
 # - kó is put in the word of the verb, as in Kula & Bickmore, footnote 4. The 2013 paper treats it as
 #   a separate constituent after the verb.
 # - Vowels before a nasal and consonant are long on the surface but short in the printed underlying
@@ -42,8 +46,8 @@
 #   stake. A constraint would have to see the context. Useful new data: vowel-initial words with one H
 #   that end the utterance after a toneless word, or stand inside it after an H.
 # - The nouns mulámu, Búupe and shínganga keep a toneless last mora, and the adverbs sáaná and paanóonó
-#   keep one between their two Hs, where the rules above predict H. The sources do not comment. The
-#   notes mark these 11 forms.
+#   keep one between their two Hs, where the rules above predict H. The sources do not comment.
+#   These are 11 forms. The model now gets them with two rules, one for each group (lit/remaining-20.md).
 # - The rules above, applied by script to the inputs, give every other entered output, apart from the
 #   lost initial H.
 # - Forms in which vowels merge across words (KB15 25, 26, 29a, 31a) are left out.

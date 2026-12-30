@@ -552,11 +552,11 @@ def models():
         },
         "tlingit": lambda: {
             "clash": Analysis(
-                "A suffix is not H after an H. It gives way to an ordinary stem, but a relational noun or the "
-                "pronoun á gives way to it. Built here from Crippen's forms, not a published ranking",
+                "A suffix is not H after an H. It gives way to an ordinary stem, but a few relational nouns and the "
+                "pronoun á give way to it. Built here from Crippen's forms, not a published ranking",
                 _tlingit(without=("closed",)),
                 tuple(n for n in _TLINGIT if n != "closed"),
-                frozenset({"51a"}),  # tú- keeps its H here and loses it in 5a.
+                frozenset({"5a"}),  # tú- loses its H here and keeps it in 51a.
             )
         },
         "tlingit-dictionary": lambda: {
@@ -565,8 +565,8 @@ def models():
                 "Built here from the dictionary's paradigms, not a published ranking",
                 _tlingit(),
                 _TLINGIT,
-                # tú acts like a determiner except in tú-dáx̱, and anax̱ loses both its H tones.
-                frozenset({"tú-g̱áa", "tú-dé", "tú-náx̱", "áa-náx̱"}),
+                # tú keeps its H in every other form. The source prints this one differently elsewhere.
+                frozenset({"tú-dáx̱"}),
             )
         },
         "kinyarwanda": lambda: {
