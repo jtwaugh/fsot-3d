@@ -89,6 +89,17 @@ Written 2026-12-29. Prices from `tools/uyghur_repairs.py`. The change is against
 
 The label on odd roots and the hidden vowel are the two published accounts. They come out within 2 bits of each other, so these forms do not choose between them.
 
+**Added 2026-12-30: the search.** The five repairs above were picked by hand. `lit/leftovers/search.py uyghur` now tries every constraint of one or two neighbouring syllables, with a mark for suffix syllables and one label on roots (`lit/leftovers.md`, "Uyghur").
+
+| Tried | Misses removed | Change in bits |
+|---|---|---|
+| Any such constraints, no label on roots | No grammar gets all 69, under either listed grammar | – |
+| `input-trigger`, one label on 12 roots, three constraints | 10 | +90 |
+| `input-trigger`, one label on 13 roots, three constraints | 10 | +76 |
+| `output-trigger`, one label on roots | No grammar gets all 69, or the 65 left when its four extra misses are set aside | – |
+
+**Neither pays, so nothing was added,** and the outcome stands. The 13-root label is close to the hidden-vowel account: it marks ten of that account's 14 roots, the ones with only *i* and *e* and no uvular, and the three where a uvular wins over a front vowel. Fitting everything costs more than either smaller label did, because a label on 13 of 62 roots is 49 bits by itself.
+
 ### Labels to rule on
 
 - **`raised`: made up or given?** It marks a low vowel that comes out as *i* or *e*, in six of the 62 roots. The source prints both shapes of each word, which speaks for "given". But it was read off the outputs, and no rule we have states it: *jɑn* raises in *jen-i-ʁɑ* and *sɑt* does not in *sɑt-i-mæn*. It is charged as made up, 32 bits, until someone rules. Ruled free, the listed grammars cost 235 and 233, still more than those without it.

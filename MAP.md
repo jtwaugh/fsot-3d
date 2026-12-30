@@ -104,9 +104,9 @@ Must never import from `src/fsot`.
 | `lit/finnish.md` | The principle applied to Finnish harmony |
 | `lit/tsua.md` | The principle applied to Tsua depression |
 | `lit/score.md` | How much each grammar saves over shuffled outputs, and which rival is shorter |
-| `lit/language-log.md` | How each new language was chosen and what came of it, one entry per round of the `next-language` skill |
+| `lit/language-log.md` | How each new language was chosen and what came of it, one entry per round of the `next-language` skill. Its repair step is the `repair-misses` skill |
 | `lit/remaining-20.md` | The last 20 forms missed, explained for a general reader |
-| `lit/leftovers.md` | The forms the listed models get wrong. Its scripts are in `lit/leftovers/` |
+| `lit/leftovers.md` | The forms the listed models get wrong, and the search for tiers and constraints that fix them. Its scripts are in `lit/leftovers/`. How to run it on a language is `.claude/skills/repair-misses/SKILL.md` |
 | `lit/cua-prompt.md` | Brief for a new session: Cua. Not run |
 | `lit/khoekhoe-prompt.md` | Brief for a new session: Khoekhoe. Not run |
 | `lit/uyghur-prompt.md` | Brief for a new session: Uyghur. Not run |

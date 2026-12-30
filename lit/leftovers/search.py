@@ -406,6 +406,7 @@ def kinyarwanda():
 # --- Uyghur ---------------------------------------------------------------------
 
 UYGHUR_VOWELS = "yøæuoɑie"
+UYGHUR_OLD = ("keep", "fill", "raise", "harmony", "velar", "no_front")  # as checker/graphs.py counts them
 
 
 def count(pattern, slots):
@@ -415,10 +416,21 @@ def count(pattern, slots):
     return sum(all(fits(c, word[j + k]) for k, c in enumerate(pattern)) for j in range(len(word) - len(pattern) + 1))
 
 
-def confirm(rows, patterns):
-    """True if some ranking of the old constraints and these patterns is right against these rows."""
+def confirm(rows, patterns, old=None):
+    """A ranking of the old constraints and these patterns that is right against these rows, as strata from the
+    top, or None. Old constraints are named by old, or numbered; a pattern is shown as itself."""
     space = Space(rows)
-    return not settle(space.all, [*space.old(), *(space.erc([count(p, r[1]) for r in rows]) for p in patterns)])
+    todo = dict(zip(old or map(str, range(len(rows[0][2]))), space.old()))
+    todo |= {show(p): space.erc([count(p, r[1]) for r in rows]) for p in patterns}
+    left, strata = space.all, []
+    while todo:
+        ready = [n for n, (_, l) in todo.items() if not l & left]
+        if not ready:
+            return None
+        for n in ready:
+            left &= ~todo.pop(n)[0]
+        strata.append(ready)
+    return None if left else strata
 
 
 def uyghur():
@@ -448,7 +460,7 @@ def uyghur():
     def run(name, heard, tier=None):
         enough, _, ways = report(name, rows(heard, tier))
         if enough and ways:
-            exact = sum(confirm(rows(heard, tier, every=True), w) for w in ways)
+            exact = sum(confirm(rows(heard, tier, every=True), w) is not None for w in ways)
             print(f"      against every output: {exact} of {len(ways)} way(s) still right", flush=True)
         return enough
 
@@ -468,18 +480,25 @@ def uyghur():
             print("      " + "  against  ".join(f"{out}: {' '.join(sorted(roots))}" for out, roots in c))
         jobs = [[c[side][1] for c, side in zip(clashes, sides)] for sides in product(*(range(len(c)) for c in clashes))]
 
+        def labelled(marked):
+            return lambda f: join(suffix(f), marks("odd", [stem(f) in marked and k < root(f) for k in range(size(f))]))
+
         def job(groups):
-            marked = set().union(*groups)
-            label = lambda f: join(suffix(f), marks("odd", [stem(f) in marked and k < root(f) for k in range(size(f))]))  # noqa: E731
+            label = labelled(set().union(*groups))
             enough, size_, ways = try_tiers(rows(heard, label), 3)[:3]
             return enough, size_, [w for w in ways if confirm(rows(heard, label, every=True), w)]
 
         found = spread(job, jobs) if jobs else []
         fits = sorted(((n or 99, len(set().union(*g)), sorted(set().union(*g)), ways) for g, (ok, n, ways) in zip(jobs, found) if ok and ways), key=lambda x: x[:2])
-        print(f"    one label, on one side of each set: {len(fits)} of {len(jobs)} choices work against every output")
+        some = sum(ok for ok, _, _ in found)
+        print(f"    one label, on one side of each set: {len(fits)} of {len(jobs)} choices work against every output "
+              f"with up to 3 new constraints; {len(jobs) - some} have no grammar at all on the sample")
         for n, _, marked, ways in fits[:4]:
+            way = min(ways, key=lambda w: sum(len(s) for p in w for s in p))
             print(f"      odd = {' '.join(marked)}: {n} new constraint(s)")
-            print("          " + "\n        + ".join(show(p) for p in min(ways, key=lambda w: sum(len(s) for p in w for s in p))))
+            print("          " + "\n        + ".join(show(p) for p in way))
+            strata = confirm(rows(heard, labelled(set(marked)), every=True), way, UYGHUR_OLD)
+            print("          ranking: " + "  >  ".join(", ".join(layer) for layer in strata))
 
 
 # --- Copperbelt Bemba -------------------------------------------------------------

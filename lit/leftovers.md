@@ -123,11 +123,52 @@ BK13-24a, BK13-24b, BK13-30c, BK13-30d, BK13-31a, BK13-31b, BK13-31c, BK13-33b, 
 - In both sources *tú* is the odd stem, but the sources disagree on *tú-dáx̱*: H L in Crippen, L H in the dictionary's own entry, H H elsewhere in it and in Edwards.
 - 5a may not be *tú* "inside": Twitchell lists "inner being, mind" as a separate noun (p. 225).
 
+## Uyghur
+
+Added 2026-12-30. The first run on a language from the loop, and the first that prices what it finds. How to do the same for another language is `.claude/skills/repair-misses/SKILL.md`.
+
+**Missed by both listed grammars:** 6a–c, p7b, 38d, 11a–c, 15c, 15e. `output-trigger` also misses p18b, p19a, 37f and 37h.
+
+**Space.** Constraints as above, over the four input rows, the output vowel, and whether it changed. Two kinds of tier:
+
+- *suffix*: the syllable is in a suffix, from the source's hyphens.
+- *odd*: one label on roots. Three sets of forms have the same rows and different outputs, so a label is forced. One side of each set is marked, which gives 8 choices.
+
+| Same rows | One output | The other |
+|---|---|---|
+| `. A` | back: *din hejt iz sir tip* | front: *biz* |
+| `. . A` | back: *deŋiz etiz peʔil semiz zemin* | front: *bilim ʃehit* |
+| `F .Q A` | front: *mæntiq æqil* | back: *tæstiq tætqiq tæʃwiq* |
+
+Rivals are sampled: every output that leaves the fixed vowels alone, 198 in all. Each grammar found was then checked against every output of every form.
+
+| Grammar | No new tier | *suffix* | *suffix* and *odd* |
+|---|---|---|---|
+| `input-trigger` | no grammar | no grammar | 2 of the 8 choices, 3 new constraints each, 69 of 69 |
+| `output-trigger` | no grammar | no grammar | no grammar for any of the 8 |
+
+The two that work, with the ranking found. A pattern bans the second syllable right after the first.
+
+| *Odd* marks | New constraints | Bits against `input-trigger` (267) |
+|---|---|---|
+| 12 roots: the ten that take a back suffix with only *i* and *e*, and *mæntiq*, *æqil* | no front vowel after an unmarked syllable that has a uvular and no front or back vowel in the input; no back vowel after a velar in a suffix; no back vowel after an unmarked syllable | 357, +90 |
+| 13 roots: the same ten, and *tæstiq*, *tætqiq*, *tæʃwiq* | no front vowel after a marked syllable; no back vowel after a velar in a suffix; no back vowel after a syllable with no velar or uvular | 343, +76 |
+
+Both rank the first two new constraints at the top with `keep`, `fill` and `raise`, then `harmony`, then `velar` and the third, then `no_front`.
+
+- **Neither pays.** The engine gets all 69 forms with each (`tools/uyghur_repairs.py`), and each costs more than the ten misses it removes. The label is 47 or 49 bits of that.
+- **Kind of claim.** "No grammar" is exhaustive over this space, for one label placed as described. "69 of 69" is exact, from two programs. The label and *suffix* were chosen with the misses in view.
+- **`output-trigger` is not saved by a label, and its four known misses are not the reason.** Without p18b, p19a, 37f and 37h it is still 0 of 8, on 65 forms. Dropping stuck forms one at a time gives a grammar after six (12 roots) or eight (13 roots) are gone. Three of them are 37b, 37d and p19a, where the raised vowel is two syllables before the suffix, out of reach of a two-slot pattern. That removal is greedy, so the six are not the only set that would do. Not followed further; it bears on the audit of `harmony` (`ot-audit.md`, batch 8).
+- **A slip in the search was fixed first.** When the longest word had 6, 14, … slots, a two-slot pattern could match the end of one word with the start of the next. Uyghur's longest has 6. The fix adds a spare bit; see "Running it" for the earlier languages.
+- **To decide:** more roots, not more constraints. A label on 13 of 62 roots costs 49 bits; the same share of 300 roots would have to be paid for by many more forms. A corpus count of neutral-only roots (`uyghur-prompt.md`) is the test.
+
 ## Running it
 
 | Command | Time | What it does |
 |---|---|---|
 | `python3 lit/leftovers/search.py tlingit dictionary kinyarwanda bemba` | up to about 1.5 minutes each, Bemba nearly 3 | The search. Name one or more |
+| `python3 lit/leftovers/search.py uyghur` | two seconds | The Uyghur search |
+| `python3 tools/uyghur_repairs.py` | under a minute | Prices every Uyghur repair, the two from the search included |
 | `python3 lit/leftovers/relabel.py` | a second | Tlingit misses before and after each of the two changes |
 | `python3 lit/leftovers/verify.py` | about 2 minutes | The grammars above against every output |
 | `python3 lit/leftovers/refine.py loss vowel last` | about 40 seconds | Search, check, add the wrong winners, repeat |
