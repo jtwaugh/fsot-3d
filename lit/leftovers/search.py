@@ -1,6 +1,6 @@
 """Search extra tiers and constraints for the forms the listed models get wrong.
 
-    python3 lit/leftovers/search.py [tlingit] [dictionary] [kinyarwanda] [bemba]
+    python3 lit/leftovers/search.py [tlingit] [dictionary] [kinyarwanda] [bemba] [uyghur]
 
 The hypothesis space is finite and stated in full:
 - a tier is a mark (+ or -) on every slot. The candidate tiers are listed per language below;
@@ -59,7 +59,8 @@ class Space:
 
     def __init__(self, rows, longest=2):
         self.rows = rows
-        self.bytes = (max(len(r[1]) for r in rows) + 2 + 7) // 8
+        # Two edges and one spare bit, so that a two-slot pattern cannot match across two words.
+        self.bytes = (max(len(r[1]) for r in rows) + 3 + 7) // 8
         self.stride = 8 * self.bytes
         self.longest = longest
         good = {r[0]: k for k, r in enumerate(rows) if r[3]}
@@ -402,6 +403,85 @@ def kinyarwanda():
             print("        " + "\n      + ".join(show(p) for p in min(ways, key=lambda w: sum(len(s) for p in w for s in p))))
 
 
+# --- Uyghur ---------------------------------------------------------------------
+
+UYGHUR_VOWELS = "yøæuoɑie"
+
+
+def count(pattern, slots):
+    """How often a pattern found by Space occurs in one word, counted without Space."""
+    word = [{"edge": {"#"}}, *slots, {"edge": {"#"}}]
+    fits = lambda cell, slot: all(v in slot.get(f, ()) for f, v in (c.split("=", 1) for c in cell))  # noqa: E731
+    return sum(all(fits(c, word[j + k]) for k, c in enumerate(pattern)) for j in range(len(word) - len(pattern) + 1))
+
+
+def confirm(rows, patterns):
+    """True if some ranking of the old constraints and these patterns is right against these rows."""
+    space = Space(rows)
+    return not settle(space.all, [*space.old(), *(space.erc([count(p, r[1]) for r in rows]) for p in patterns)])
+
+
+def uyghur():
+    """Both listed grammars. Rivals are sampled (every output that leaves the fixed vowels alone), and each
+    grammar found is then confirmed against every output of every form."""
+    forms = load("uyghur")
+    print(f"\nUyghur: {len(forms)} forms")
+    stem = lambda f: f["printed"].split("-")[0]  # noqa: E731
+    size = lambda f: len(f["back"].split())  # noqa: E731
+    # izli is the root iz with a suffix that has no open vowel; its verb takes front suffixes (6e).
+    root = lambda f: 1 if stem(f) == "izli" else sum(c in UYGHUR_VOWELS for c in stem(f))  # noqa: E731
+    cell = lambda name, row: [{name: {"none" if c == "." else c}} for c in row.split()]  # noqa: E731
+    tables = {(f["id"], heard): graphs.uyghur_table(f, heard) for f in forms for heard in (False, True)}
+
+    def rows(heard, tier=None, every=False):
+        out = []
+        for f in forms:
+            want, was = tuple(f["out"].split()), f["back"].split()
+            base = join(*(cell(t, f[t]) for t in ("back", "open", "dorsal", "raised")), tier(f) if tier else [{}] * size(f))
+            for v, outputs in tables[f["id"], heard].items():
+                for o in outputs:
+                    if every or o == want or not v[0]:  # v[0] is keep: a fixed vowel has changed
+                        now = [{"out": {"none" if x == "." else x}, "same": {str(x == y)}} for x, y in zip(o, was)]
+                        out.append((f["id"], join(base, now), v, o == want))
+        return out
+
+    def run(name, heard, tier=None):
+        enough, _, ways = report(name, rows(heard, tier))
+        if enough and ways:
+            exact = sum(confirm(rows(heard, tier, every=True), w) for w in ways)
+            print(f"      against every output: {exact} of {len(ways)} way(s) still right", flush=True)
+        return enough
+
+    suffix = lambda f: marks("suffix", [k >= root(f) for k in range(size(f))])  # noqa: E731
+    for heard, title in ((False, "input-trigger"), (True, "output-trigger")):
+        print(f"  {title}")
+        if run("no new tier", heard) or run("suffix: the slot is in a suffix", heard, suffix):
+            continue
+        # A label on roots. Forms with the same rows and different outputs force one: mark one side of each.
+        same = {}
+        for f in forms:
+            key = tuple(f[t] for t in ("back", "open", "dorsal", "raised")) + tuple(suffix(f)[k]["suffix"] == {"+"} for k in range(size(f)))
+            same.setdefault(key, {}).setdefault(f["out"], set()).add(stem(f))
+        clashes = [list(by_out.items()) for by_out in same.values() if len(by_out) > 1]
+        print(f"    {len(clashes)} set(s) of forms with the same rows and different outputs")
+        for c in clashes:
+            print("      " + "  against  ".join(f"{out}: {' '.join(sorted(roots))}" for out, roots in c))
+        jobs = [[c[side][1] for c, side in zip(clashes, sides)] for sides in product(*(range(len(c)) for c in clashes))]
+
+        def job(groups):
+            marked = set().union(*groups)
+            label = lambda f: join(suffix(f), marks("odd", [stem(f) in marked and k < root(f) for k in range(size(f))]))  # noqa: E731
+            enough, size_, ways = try_tiers(rows(heard, label), 3)[:3]
+            return enough, size_, [w for w in ways if confirm(rows(heard, label, every=True), w)]
+
+        found = spread(job, jobs) if jobs else []
+        fits = sorted(((n or 99, len(set().union(*g)), sorted(set().union(*g)), ways) for g, (ok, n, ways) in zip(jobs, found) if ok and ways), key=lambda x: x[:2])
+        print(f"    one label, on one side of each set: {len(fits)} of {len(jobs)} choices work against every output")
+        for n, _, marked, ways in fits[:4]:
+            print(f"      odd = {' '.join(marked)}: {n} new constraint(s)")
+            print("          " + "\n        + ".join(show(p) for p in min(ways, key=lambda w: sum(len(s) for p in w for s in p))))
+
+
 # --- Copperbelt Bemba -------------------------------------------------------------
 
 ROOT_H = ("mulámu", "mu-lámu", "Búupe", "shínganga", "sáaná", "paanóonó")  # words that keep a toneless mora
@@ -558,3 +638,5 @@ if __name__ == "__main__":
         kinyarwanda()
     if "bemba" in asked:
         bemba()
+    if "uyghur" in asked:
+        uyghur()

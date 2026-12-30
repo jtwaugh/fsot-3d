@@ -29,7 +29,7 @@ Every search finished. Constraints shared by two analyses of a language are coun
 
 Recounted 2026-12-29, after Uyghur and two more Bemba constraints were added. The two Tlingit sets are counted separately. Uyghur `harmony` is markedness in the rival analysis.
 
-- **GEN always offers the unchanged candidate**, except in Triqui, whose inputs are underspecified.
+- **GEN always offers the unchanged candidate**, except in Triqui, whose inputs are underspecified. Batch 4 shows how to put it back.
 - **No circular chain shifts turned up.** Moreton proves that a classical grammar cannot turn A into B and B back into A. We fed each winner back in as an input until it stopped changing. No entered input went in a circle, and the longest chain took 6 steps (Bemba). This covers entered inputs only, and follows one winner when several tie. Kinyarwanda is left out, because its outputs cannot be read as inputs.
 
 ## Progress
@@ -39,8 +39,8 @@ Recounted 2026-12-29, after Uyghur and two more Bemba constraints were added. Th
 | 1 | Paraguayan Guarani, Western Bade | done 2026-12-29 |
 | 2 | Copperbelt Bemba | done 2026-12-29 |
 | 3 | Kinyarwanda | done 2026-12-29 |
-| 4 | Itunyoso Triqui | next |
-| 5 | Tsonga | |
+| 4 | Itunyoso Triqui | done 2026-12-30 |
+| 5 | Tsonga | next |
 | 6 | Fuzhou | |
 | 7 | Tlingit, both sets | |
 | 8 | Uyghur. Its `harmony` is the best candidate so far for a real third type, see `meta-constraint.md` | |
@@ -175,6 +175,55 @@ The three rival grammars each add one markedness constraint at the top, and with
 - **What is left is a preference for the nearest place.** `to_om` and `near` both choose the closest slot that is still free. A local constraint can say that a place is bad, but not which of several bad places is least bad.
 - **Six of the thirteen are never violated by a winner,** the same share as in Bemba.
 - **Five constraints name both an H's owner and the morpheme it sits on or heads for:** `stay_in_stem`, `suffix_not_on_first_om`, `suffix_not_early`, `to_om` and `reach_radical`. The replacement for `reach_radical` does too. This is where the grammar is most tied to one language, and neither the type nor the window shows it.
+
+## Batch 4: Itunyoso Triqui
+
+**Verdict: classical constraints, on a stage that is not.** Six markedness constraints fight two faithfulness constraints, and seven of the eight look at one or two moras. What is unusual lies outside the constraints: inputs leave moras toneless and outputs may not, so the unchanged candidate is often missing.
+
+All 20 forms are right, and every constraint is needed: drop any one and no ranking fits (recomputed with `checker/graphs.py`).
+
+| Constraint | Type | Winner violates it | How OT |
+|---|---|---|---|
+| `realize` | faithfulness | 0 | Medium as written. It asks whether each input tone survives, but it searches a stretch of any length. Local once links are drawn, see below |
+| `no_4_outside_foot` | markedness | 0 | High. A tone banned in a weak position |
+| `spread_1` | markedness | 0 | Medium. Two moras, output only. It is a local stand-in for "align tone 1 to the left", and it names one tone |
+| `no_rise` | markedness | 1 | High. It is violated when `realize` leaves no choice (10c) |
+| `few` | markedness | 20 | High. Every winner violates it |
+| `ident` | faithfulness | 5 | Highest |
+| `default` | markedness | 18 | High. It penalizes starting any tone but 3 |
+| `no_3` | markedness | 17 | High. It pulls against `default`: 3 is the tone to insert and also the tone to keep short. Letting ranking settle that is what OT is for |
+
+No constraint has an "unless" clause, and none looks like two complaints joined.
+
+**The missing candidate can be put back.** Let outputs have toneless moras too, and add one markedness constraint, "every mora has a tone". The unchanged candidate is then always there, all nine constraints are classical, one ranking fits the 20 forms, and each of the nine is needed.
+
+**`realize` can be made local by drawing links.** Let each output tone be linked to the input tones it comes from. Then "no input tone is lost" can replace `realize`, and nothing else changes: one ranking fits the 20 forms and each of the eight is needed. Off the entered forms the two are different grammars. Under the listed ranking, on every input of up to four moras:
+
+| In place of `realize` | Words of 2 moras (29) | 3 moras (169) | 4 moras (985) |
+|---|---|---|---|
+| No input tone is lost | same | same | 191 differ |
+| Also: where an input tone started, no earlier tone lingers; and no unlinked tone sits where the input had a tone | same | same | 5 differ |
+
+The five are inputs such as `. 3 3 1`, with two equal tones side by side before tone 1. `realize` gives 3 3 3 1. The linked version lets the two 3s merge and gives 3 1 1 1. No entered form decides.
+
+**Two constraints are wider than their evidence.** `spread_1` lists all four tones before 1, and `no_rise` lists all six rises. The forms need only 3 before 1 and the rise 1 3. With the narrow versions, the linked grammar still fits, but it differs from the wide one on 180 of the 985 four-mora inputs. The wide versions are the natural guess and have not been tested.
+
+**The inputs do hidden work.** Every entered output of three or four moras can be had from an input with tones on the last syllable only. Allow tones anywhere in the input, as OT asks (richness of the base), and the same grammar gives many more patterns:
+
+| Shape | Outputs entered | From inputs toned only on the last syllable | From all inputs |
+|---|---|---|---|
+| `w s -` | 9 | 16 | 55 |
+| `x w s -` | 4 | 18 | 202 |
+
+If the language lacks those extra patterns, our grammar does not say so; our choice of inputs does. We have not checked the source for which patterns are missing, and 20 forms are too few to tell.
+
+**What it teaches**
+
+- **Locality depends on what is drawn.** The same demand has no window on a string of slots and a window of one tone when links are drawn. The links must then be paid for as part of the representation.
+- **A restriction can hide in the inputs.** The type test, the window and the count of complaints all look at constraints, so none of them can see it.
+- **No chain shifts.** Each winner fed back in as an input comes out unchanged.
+
+The scripts are not in the repository, and `models.py` has not been changed. The linked version was enumerated by one program only.
 
 ## The undo test
 

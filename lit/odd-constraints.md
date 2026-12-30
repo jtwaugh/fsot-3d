@@ -82,7 +82,7 @@ The eleven with no window are not equally odd. This column is judged by hand.
 |---|---|---|
 | `suffix_not_on_first_om` | An object marker can be any length in our alphabet | Local. With morphemes of at most two moras the window is 3 (computed) |
 | `one_each`, `keep_H` | They match an H with its owner anywhere in the word | Probably local if input and output elements are linked |
-| `realize` | The same, for Triqui tones | Probably local with those links |
+| `realize` | The same, for Triqui tones | Local with those links, on the 20 entered forms (2026-12-30). See `ot-audit.md`, batch 4 |
 | `radical_on_feet` | It tracks odd and even moras from the word's start | Local if feet are drawn. We do not draw them |
 | `some_H` | It asks whether anything exists | Not a ban on a piece |
 | `bounded` | One constraint bundles several conditions | Should be split before it is judged |
